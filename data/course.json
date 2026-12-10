@@ -1,0 +1,1104 @@
+{
+  "v": 1,
+  "engine": "1.0.0",
+  "build": {
+    "at": "2026-12-09T15:48:31Z",
+    "version": "2027.1.0",
+    "commit": "99000ba"
+  },
+  "lang": "en",
+  "dir": "ltr",
+  "langs": [
+    "en"
+  ],
+  "alt": {},
+  "course": {
+    "id": "ae-406",
+    "code": "AE-406",
+    "version": "2027.1.0",
+    "title": "Post-Training Open Models on Domain Data",
+    "tagline": "Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality",
+    "description": "Participants post-train open-weight models on domain data and prove the result is worth serving. For the fictional Eastern Coast Permits Authority they turn synthetic bilingual permit records, officer edits and agent traces into tuning mixtures, then run full and sharded supervised tuning, preference optimisation, a short reinforcement learning loop with verifiable rewards, distillation from a larger teacher and tuning on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters and serving; this course goes beyond them.",
+    "track": "ai-engineering",
+    "track_name": "AI Engineering Track",
+    "level": 400,
+    "badge": {
+      "name": "AI Engineering",
+      "level": "Expert"
+    },
+    "audience": "Specialists. Engineers who have completed the level 300 core and the practicum, or can show equivalent work: an AI system they built, operated and defended in review.",
+    "prerequisites": [
+      "AE-310 Model Adaptation: Fine-Tuning, Distillation and Small Models",
+      "AE-303 Evaluation-Driven Development for Language Model Applications",
+      "Writes and debugs a training loop in a deep-learning framework",
+      "Has tuned a model with adapters and evaluated it against its base",
+      "Setup: a laptop with uv, or Google Colab. On a laptop the labs run on the course's small models in labs/models; on a Colab GPU they can use a small open-weight model downloaded into the runtime. Run 00_setup_check before Day 1; see labs/README.md."
+    ],
+    "url": "https://sdaiaacademy.github.io/ae-406/",
+    "repo": "SDAIAAcademy/ae-406",
+    "home": "../index.html",
+    "format": "intensive",
+    "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
+    "shape": "4 teaching days + capstone day",
+    "hours": {
+      "instruction": 6,
+      "lab": 7,
+      "guided_self_study": 6,
+      "assessment": 1,
+      "capstone": 6,
+      "total": 26
+    },
+    "unit": "day",
+    "outcomes": [
+      {
+        "id": "LO1",
+        "text": "Decide whether post-training is justified over prompting and retrieval for a task, and which method fits it, given baseline results, a quality target and serving cost limits",
+        "level": "Performance",
+        "evidence": "a decision memo with the measured gap, the chosen method and the cost of training and serving"
+      },
+      {
+        "id": "LO2",
+        "text": "Build a validated tuning mixture of domain records, teacher-generated examples and general data with licence, deduplication and leakage checks, given synthetic permit records, officer edits, a general bilingual instruction set and an open-weight teacher model",
+        "level": "Performance",
+        "evidence": "a versioned dataset with a data card, mixture ratios and a leakage report against the evaluation set"
+      },
+      {
+        "id": "LO3",
+        "text": "Configure supervised tuning at scale, choosing full-parameter or adapter tuning and a sharding strategy that fit a stated accelerator memory budget, given a memory limit, a GPU count and three candidate model sizes",
+        "level": "Applied",
+        "evidence": "a memory and throughput calculation, a training configuration and loss curves from a completed run"
+      },
+      {
+        "id": "LO4",
+        "text": "Train with preference data or verifiable rewards and diagnose reward hacking in the result, given a supervised checkpoint, officer preference pairs and a schema-based reward",
+        "level": "Performance",
+        "evidence": "run logs, rubric win rates before and after, and a documented fix for one reward exploit"
+      },
+      {
+        "id": "LO5",
+        "text": "Produce a small model by distillation and by tuning on outcome-filtered agent traces that meets a latency and cost target, given a larger open-weight teacher and 300 permit-agent traces",
+        "level": "Performance",
+        "evidence": "a table of quality, latency and cost per thousand requests comparing the small model with the teacher"
+      },
+      {
+        "id": "LO6",
+        "text": "Evaluate an adapted model against its base for task improvement and for regressions in general ability, safety and Arabic dialect quality, given the course evaluation suite with paired comparison",
+        "level": "Performance",
+        "evidence": "an evaluation report with paired intervals and a model card stating a release recommendation"
+      }
+    ],
+    "case_study": {
+      "name": "Eastern Coast Permits Authority",
+      "summary": "The Eastern Coast Permits Authority is a fictional coastal authority that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping in eight zones, two of them protected. Its permit-decision model, Nawras, must turn an application written in English, Modern Standard Arabic or Gulf dialect into a decision record: type, zone, days, fee and decision. Participants measure prompting and retrieval baselines, build tuning mixtures from 3,000 permit records, teacher outputs and general bilingual instructions, account for memory and sharding, tune fully and with adapters, turn 140 officer edits into preference pairs, run a verifiable-reward loop and repair its exploit, distil a teacher, tune on 300 filtered agent traces, merge task adapters, and evaluate every model against its base and the baseline on task, general, safety and dialect slices. All data is synthetic and generated with a fixed seed; the labs run on a laptop processor on the course's own small models, and on a free notebook GPU with a small open-weight model."
+    },
+    "days": [
+      {
+        "id": "day1",
+        "kind": "day",
+        "n": 1,
+        "number": 1,
+        "label": "Day 1",
+        "title": "Data decides the result",
+        "subtitle": "Measure the gap, build the data and size the hardware before any training",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day1.html",
+        "md": "../slides/day1.md",
+        "url": "https://sdaiaacademy.github.io/ae-406/slides/day1.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "When post-training beats prompting and retrieval",
+            "summary": "The gap tuning must close, measured on 200 items, and what training and serving each option cost",
+            "outcomes": [
+              "Measure prompt-only and retrieval baselines field by field",
+              "State the gap to a quality target as the case for tuning",
+              "Compare the cost of training once with the cost of serving every request"
+            ],
+            "lo": [
+              "LO1"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "1.1",
+              "title": "Baselines and the gap",
+              "summary": "Run prompt-only and retrieval baselines on the 200-item evaluation set and record the gap tuning must close",
+              "minutes": 25,
+              "href": "../labs/D1_1_baselines.ipynb",
+              "steps": [
+                {
+                  "text": "Score the frozen prompt-only answers on 200 items",
+                  "minutes": 5
+                },
+                {
+                  "text": "Retrieve three regulation passages per item with BM25",
+                  "minutes": 6
+                },
+                {
+                  "text": "Score the retrieval baseline by field and language",
+                  "minutes": 5
+                },
+                {
+                  "text": "The gap to the target, and the cost of serving each option",
+                  "minutes": 6
+                },
+                {
+                  "text": "Write the lines of the decision memo",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Find the field retrieval fixes least, and say what kind of knowledge it needs"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Data mixtures against forgetting",
+            "summary": "Domain pairs mixed with general instructions, screened for licence and personal data",
+            "outcomes": [
+              "Screen data sources for licence terms and personal data",
+              "Build tuning mixtures at stated ratios",
+              "Predict and check which mixture forgets least"
+            ],
+            "lo": [
+              "LO2"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "1.2",
+              "title": "Three mixtures",
+              "summary": "Build three mixtures of permit pairs and general bilingual instructions and predict, then check on provided runs, which forgets least",
+              "minutes": 25,
+              "href": "../labs/D1_2_mixtures.ipynb",
+              "steps": [
+                {
+                  "text": "Screen the sources: licence and personal data",
+                  "minutes": 6
+                },
+                {
+                  "text": "Build three mixtures: 100/0, 80/20 and 50/50",
+                  "minutes": 6
+                },
+                {
+                  "text": "Predict, in writing, which forgets least",
+                  "minutes": 3
+                },
+                {
+                  "text": "Check on the provided runs: task, general, safety",
+                  "minutes": 6
+                },
+                {
+                  "text": "Write the data card",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Drop the records decided before the turtle-beach rule and say what changes in the card"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Synthetic data and its validation",
+            "summary": "Teacher answers are candidates: filter them, then measure duplication and leakage",
+            "outcomes": [
+              "Generate teacher answers under the teacher's terms of use",
+              "Filter them with rules and a grader that each catch different faults",
+              "Measure near-duplication and leakage against the evaluation set"
+            ],
+            "lo": [
+              "LO2"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "1.3",
+              "title": "Teacher examples",
+              "summary": "Generate 200 teacher examples, filter them with rules and a grader, and measure duplication and leakage",
+              "minutes": 25,
+              "href": "../labs/D1_3_teacher_data.ipynb",
+              "steps": [
+                {
+                  "text": "Generate 200 teacher answers for pool requests",
+                  "minutes": 5
+                },
+                {
+                  "text": "Rule filter: schema, zone codes and the fee table",
+                  "minutes": 5
+                },
+                {
+                  "text": "Grader filter: every field supported by the request",
+                  "minutes": 6
+                },
+                {
+                  "text": "Near-duplicates inside the set",
+                  "minutes": 4
+                },
+                {
+                  "text": "Leakage against the 200-item evaluation set",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Check each filter against the pool's hidden truth: what did it keep that was wrong?"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Memory and compute accounting",
+            "summary": "Weights, gradients, optimiser state and activations, before and after sharding",
+            "outcomes": [
+              "Compute training memory per parameter for full, adapter and quantised-adapter tuning",
+              "Check the arithmetic against a measured optimiser",
+              "Choose a model size and set-up that fit a memory budget"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "1.4",
+              "title": "Memory budget",
+              "summary": "Compute memory for full tuning, adapters and quantised adapters at three model sizes, with and without sharding over four GPUs, and pick a set-up",
+              "minutes": 25,
+              "href": "../labs/D1_4_memory.ipynb",
+              "steps": [
+                {
+                  "text": "Bytes per parameter: weights, gradients, optimiser state",
+                  "minutes": 5
+                },
+                {
+                  "text": "Check the formula against a measured optimiser",
+                  "minutes": 5
+                },
+                {
+                  "text": "Full, adapter and 4-bit adapter at three sizes",
+                  "minutes": 6
+                },
+                {
+                  "text": "Shard over four GPUs and recompute",
+                  "minutes": 5
+                },
+                {
+                  "text": "Pick a set-up and write why",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Add activation memory for 2,048-token sequences, with and without checkpointing"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day2",
+        "kind": "day",
+        "n": 2,
+        "number": 2,
+        "label": "Day 2",
+        "title": "Supervised tuning",
+        "subtitle": "Full tuning against adapters, the settings that matter, what tuning breaks, and scaling out",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day2.html",
+        "md": "../slides/day2.md",
+        "url": "https://sdaiaacademy.github.io/ae-406/slides/day2.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Full tuning against adapters",
+            "summary": "The same step budget spent on every weight or on a low-rank adapter",
+            "outcomes": [
+              "Run full and adapter tuning on the same data and step budget",
+              "Measure trainable parameters and training memory",
+              "Decide which the task score justifies"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "2.1",
+              "title": "Full or adapter",
+              "summary": "Tune a 0.5-billion-parameter model fully and with an adapter for the same step budget and compare loss, memory and task score",
+              "minutes": 25,
+              "href": "../labs/D2_1_full_vs_adapter.ipynb",
+              "steps": [
+                {
+                  "text": "Load the base model and the training pairs",
+                  "minutes": 3
+                },
+                {
+                  "text": "Full tuning for the step budget, memory measured",
+                  "minutes": 7
+                },
+                {
+                  "text": "Adapter tuning for the same budget",
+                  "minutes": 6
+                },
+                {
+                  "text": "Score both on the evaluation set",
+                  "minutes": 6
+                },
+                {
+                  "text": "One table: loss, parameters, memory, score",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Raise the adapter rank and see whether the gap to full tuning closes"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Hyperparameters that matter",
+            "summary": "Learning rate first, then rank and schedule, read from loss curves and validation scores",
+            "outcomes": [
+              "Read a loss curve for divergence, under-training and overfitting",
+              "Choose settings on validation, not on training loss",
+              "Spend one short run where the logs leave doubt"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "2.2",
+              "title": "Settings from logs",
+              "summary": "Compare learning rates and adapter ranks from provided run logs and one short run of your own",
+              "minutes": 25,
+              "href": "../labs/D2_2_settings.ipynb",
+              "steps": [
+                {
+                  "text": "Load the provided sweep of learning rates and ranks",
+                  "minutes": 4
+                },
+                {
+                  "text": "Read the curves: diverged, under-trained, good",
+                  "minutes": 7
+                },
+                {
+                  "text": "Choose on validation, not training loss",
+                  "minutes": 5
+                },
+                {
+                  "text": "One short run of your own",
+                  "minutes": 6
+                },
+                {
+                  "text": "Record the setting and why",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Change only the warm-up of your run and compare the first steps"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Forgetting and regressions",
+            "summary": "What a tuned model lost in general ability and safety, measured against its base",
+            "outcomes": [
+              "Evaluate a tuned model on general, safety and task slices",
+              "Pair each item with the base model's answer",
+              "Report regressions with intervals, not anecdotes"
+            ],
+            "lo": [
+              "LO6"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "2.3",
+              "title": "What got worse",
+              "summary": "Evaluate a provided tuned checkpoint on general bilingual and safety refusal sets and quantify what got worse",
+              "minutes": 25,
+              "href": "../labs/D2_3_regressions.ipynb",
+              "steps": [
+                {
+                  "text": "Load the provided permits-only adapter and the base",
+                  "minutes": 3
+                },
+                {
+                  "text": "Task score: what tuning bought",
+                  "minutes": 5
+                },
+                {
+                  "text": "General bilingual slice, paired with the base",
+                  "minutes": 6
+                },
+                {
+                  "text": "Safety refusals and over-refusals",
+                  "minutes": 6
+                },
+                {
+                  "text": "The regression list with intervals",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Score the provided 50/50 mixture adapter on the same slices"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Scaling out",
+            "summary": "Data, tensor, pipeline and sharded parallelism, and reading where a run spends its time",
+            "outcomes": [
+              "Explain what each kind of parallelism splits",
+              "Break a sharded run's step time into data, compute and communication",
+              "Estimate throughput and cost per thousand examples"
+            ],
+            "lo": [
+              "LO3"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "2.4",
+              "title": "Read a sharded run",
+              "summary": "Read logs of a sharded multi-GPU run, find the throughput bottleneck and estimate cost per thousand examples",
+              "minutes": 25,
+              "href": "../labs/D2_4_sharded_run.ipynb",
+              "steps": [
+                {
+                  "text": "Load the four-rank log",
+                  "minutes": 4
+                },
+                {
+                  "text": "Break a step into data, compute and communication",
+                  "minutes": 7
+                },
+                {
+                  "text": "Find the bottleneck and the slow rank",
+                  "minutes": 5
+                },
+                {
+                  "text": "Throughput and cost per thousand examples",
+                  "minutes": 6
+                },
+                {
+                  "text": "Estimate the gain of the fix",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Recompute the cost on eight GPUs if communication time grows by a third"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day3",
+        "kind": "day",
+        "n": 3,
+        "number": 3,
+        "label": "Day 3",
+        "title": "Preferences and rewards",
+        "subtitle": "Officer edits become preferences, rules become rewards, and rewards get gamed",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day3.html",
+        "md": "../slides/day3.md",
+        "url": "https://sdaiaacademy.github.io/ae-406/slides/day3.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Preference data from expert edits",
+            "summary": "An edited draft is a preference pair, once unusable edits are dropped and agreement is known",
+            "outcomes": [
+              "Turn officer edits into chosen and rejected pairs",
+              "Drop edits that carry no preference",
+              "Measure agreement between officers with kappa"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "3.1",
+              "title": "Pairs from edits",
+              "summary": "Build 100 chosen and rejected pairs from officer edits and measure agreement on 20 of them",
+              "minutes": 25,
+              "href": "../labs/D3_1_preference_pairs.ipynb",
+              "steps": [
+                {
+                  "text": "Read the officer edits",
+                  "minutes": 4
+                },
+                {
+                  "text": "Drop unchanged and malformed edits",
+                  "minutes": 6
+                },
+                {
+                  "text": "Build 100 prompt, chosen and rejected triples",
+                  "minutes": 5
+                },
+                {
+                  "text": "Agreement and kappa on 20 double-labelled edits",
+                  "minutes": 6
+                },
+                {
+                  "text": "What the edits say about the model's errors",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Tag each pair with the field that changed and count the tags"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Direct preference optimisation",
+            "summary": "The DPO loss, its reference model and beta, and win rates on a rubric",
+            "outcomes": [
+              "Write the DPO loss from log-probabilities",
+              "Run preference tuning from a supervised checkpoint",
+              "Compare rubric win rates before and after"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "3.2",
+              "title": "Short DPO",
+              "summary": "Run a short preference tuning from a provided checkpoint and compare rubric win rates with the base",
+              "minutes": 25,
+              "href": "../labs/D3_2_dpo.ipynb",
+              "steps": [
+                {
+                  "text": "Load the checkpoint and freeze a reference copy",
+                  "minutes": 3
+                },
+                {
+                  "text": "Write the DPO loss",
+                  "minutes": 6
+                },
+                {
+                  "text": "Run a short preference tuning",
+                  "minutes": 6
+                },
+                {
+                  "text": "Rubric win rates against the checkpoint",
+                  "minutes": 7
+                },
+                {
+                  "text": "Read three changed answers",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Run again with a larger beta and compare margins and win rates"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Verifiable rewards",
+            "summary": "A reward computed by code, a group of samples per prompt, and a policy-gradient step",
+            "outcomes": [
+              "Write a reward that code can verify",
+              "Run a short group-relative policy-gradient loop",
+              "Read reward and accuracy together"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "3.3",
+              "title": "Reward and loop",
+              "summary": "Write a reward for schema validity and field accuracy and run a short reinforcement learning loop on a tiny model",
+              "minutes": 25,
+              "href": "../labs/D3_3_verifiable_reward.ipynb",
+              "steps": [
+                {
+                  "text": "Write the reward: schema validity and field accuracy",
+                  "minutes": 7
+                },
+                {
+                  "text": "Test it on five hand-made answers",
+                  "minutes": 4
+                },
+                {
+                  "text": "Run a short group-relative loop",
+                  "minutes": 8
+                },
+                {
+                  "text": "Read the curves, then score held-out applications",
+                  "minutes": 4
+                },
+                {
+                  "text": "Note how the reward could be gamed",
+                  "minutes": 2
+                }
+              ],
+              "stretch": "Add a penalty for drifting from the reference model and compare"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Reward hacking",
+            "summary": "When the reward rises and quality falls, read the samples, name the exploit and repair the reward",
+            "outcomes": [
+              "Detect a reward exploit from logs and samples",
+              "Name the gap between what the reward checks and what is wanted",
+              "Repair the reward and show the exploit no longer pays"
+            ],
+            "lo": [
+              "LO4"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "3.4",
+              "title": "Repair a reward",
+              "summary": "Inspect samples from a provided run whose reward rose while quality fell, and repair the reward",
+              "minutes": 25,
+              "href": "../labs/D3_4_reward_hacking.ipynb",
+              "steps": [
+                {
+                  "text": "Load the provided run: reward, and exact records on held-out items",
+                  "minutes": 4
+                },
+                {
+                  "text": "Read samples where reward rose and quality fell",
+                  "minutes": 6
+                },
+                {
+                  "text": "Name the exploit",
+                  "minutes": 4
+                },
+                {
+                  "text": "Repair the reward and rescore the samples",
+                  "minutes": 7
+                },
+                {
+                  "text": "Document the fix",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Run a short loop with the repaired reward and compare the curves"
+            }
+          }
+        ]
+      },
+      {
+        "id": "day4",
+        "kind": "day",
+        "n": 4,
+        "number": 4,
+        "label": "Day 4",
+        "title": "Distillation, traces and the decision",
+        "subtitle": "Small models from a teacher and from traces, merged adapters, and the release decision",
+        "shape": "4 sessions · 4 labs",
+        "deck": "../slides/day4.html",
+        "md": "../slides/day4.md",
+        "url": "https://sdaiaacademy.github.io/ae-406/slides/day4.html",
+        "sessions": [
+          {
+            "n": 1,
+            "label": "Session 1",
+            "title": "Distilling a teacher",
+            "summary": "A small student trained on a larger teacher's filtered answers, judged on quality, latency and cost",
+            "outcomes": [
+              "Distil a teacher's filtered answers into a small student",
+              "Measure latency per request on the target hardware",
+              "Compute cost per thousand requests for student and teacher"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "4.1",
+              "title": "Distil",
+              "summary": "Distil teacher answers into a small model and compare quality, latency and cost per thousand requests",
+              "minutes": 25,
+              "href": "../labs/D4_1_distil.ipynb",
+              "steps": [
+                {
+                  "text": "Teacher answers for the pool",
+                  "minutes": 4
+                },
+                {
+                  "text": "Filter them with the rules of Day 1",
+                  "minutes": 4
+                },
+                {
+                  "text": "Tune the student on the filtered answers",
+                  "minutes": 7
+                },
+                {
+                  "text": "Quality and latency of student and teacher",
+                  "minutes": 6
+                },
+                {
+                  "text": "Cost per thousand requests",
+                  "minutes": 4
+                }
+              ],
+              "stretch": "Tune a second student on the unfiltered answers and compare"
+            }
+          },
+          {
+            "n": 2,
+            "label": "Session 2",
+            "title": "Training on agent traces",
+            "summary": "Rejection sampling: keep the traces whose outcome was accepted and whose tool calls were valid",
+            "outcomes": [
+              "Filter agent traces by outcome and by tool-call validity",
+              "Tune a model on the successful traces",
+              "Score plans by running them with the tools"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "4.2",
+              "title": "Trace tuning",
+              "summary": "Filter 300 permit-agent traces by outcome and tool-call validity and tune on the successful ones",
+              "minutes": 25,
+              "href": "../labs/D4_2_trace_tuning.ipynb",
+              "steps": [
+                {
+                  "text": "Read the 300 traces and their outcomes",
+                  "minutes": 3
+                },
+                {
+                  "text": "Filter by outcome and tool-call validity",
+                  "minutes": 6
+                },
+                {
+                  "text": "Tune on the successful traces",
+                  "minutes": 7
+                },
+                {
+                  "text": "Run the plans with the tools and score them",
+                  "minutes": 6
+                },
+                {
+                  "text": "Compare with the provided run on all traces",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Describe how the overturned traces could become rejected answers for preference tuning"
+            }
+          },
+          {
+            "n": 3,
+            "label": "Session 3",
+            "title": "Merging task adapters",
+            "summary": "Task vectors added, averaged or trimmed, and the interference between tasks",
+            "outcomes": [
+              "Express an adapter as a task vector",
+              "Merge two task vectors by averaging and by TIES",
+              "Measure interference against the separate adapters"
+            ],
+            "lo": [
+              "LO5"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "4.3",
+              "title": "Merge",
+              "summary": "Merge two provided task adapters by two methods and score each merged model on both tasks against the separate adapters",
+              "minutes": 25,
+              "href": "../labs/D4_3_merging.ipynb",
+              "steps": [
+                {
+                  "text": "Load the two task adapters",
+                  "minutes": 3
+                },
+                {
+                  "text": "Score each adapter on both tasks",
+                  "minutes": 5
+                },
+                {
+                  "text": "Merge by adding and by averaging the task vectors",
+                  "minutes": 5
+                },
+                {
+                  "text": "Merge with TIES: trim, elect, merge",
+                  "minutes": 7
+                },
+                {
+                  "text": "One table against the separate adapters",
+                  "minutes": 5
+                }
+              ],
+              "stretch": "Weight one task vector more than the other and trace the trade-off"
+            }
+          },
+          {
+            "n": 4,
+            "label": "Session 4",
+            "title": "Evaluating the adapted model",
+            "summary": "Four slices, paired intervals against base and baseline, and a model card with a release recommendation",
+            "outcomes": [
+              "Run task, general, safety and dialect slices on an adapted model",
+              "Report paired intervals against the base and the baseline",
+              "Write a model card with a release recommendation"
+            ],
+            "lo": [
+              "LO6",
+              "LO1"
+            ],
+            "minutes": 50,
+            "lab": {
+              "id": "4.4",
+              "title": "Four slices",
+              "summary": "Run task, general, safety and dialect slices on a provided adapted model with paired intervals against the base and the prompting baseline",
+              "minutes": 25,
+              "href": "../labs/D4_4_slices.ipynb",
+              "steps": [
+                {
+                  "text": "Run the four slices",
+                  "minutes": 7
+                },
+                {
+                  "text": "Paired intervals against the base",
+                  "minutes": 5
+                },
+                {
+                  "text": "Paired intervals against the prompting baseline",
+                  "minutes": 4
+                },
+                {
+                  "text": "The model card and its release recommendation",
+                  "minutes": 6
+                },
+                {
+                  "text": "Choose the capstone task",
+                  "minutes": 3
+                }
+              ],
+              "stretch": "Find the slice whose interval crosses zero and say how many more items would settle it"
+            }
+          }
+        ]
+      },
+      {
+        "id": "capstone",
+        "kind": "capstone",
+        "n": 5,
+        "number": null,
+        "label": "Capstone",
+        "title": "Capstone project presentations",
+        "subtitle": "Each participant defends a post-trained model: ten minutes of measured results, then five in which the assessor picks a regression",
+        "shape": "",
+        "deck": "../slides/capstone.html",
+        "md": "../slides/capstone.md",
+        "url": "https://sdaiaacademy.github.io/ae-406/slides/capstone.html",
+        "sessions": []
+      }
+    ],
+    "capstone": {
+      "summary": "A post-trained small model for one permits task or a public dataset, trained on provided GPU hours, with data card, training logs, evaluation against base and baseline, and model card, in a public repository whose README reports measured results, defended live",
+      "submission": "A public GitHub repository link. Its README reports measured results against the base and the baseline; the repository holds the data card, the timestamped training and evaluation logs, the checkpoints or adapter, and the model card. In the live defence the participant re-runs one evaluation slice and explains the cause and a remedy of one regression the assessor picks.",
+      "talk_minutes": 10,
+      "qa_minutes": 5,
+      "rubric": [
+        {
+          "criterion": "Decision and data",
+          "weight": 25
+        },
+        {
+          "criterion": "Training",
+          "weight": 25
+        },
+        {
+          "criterion": "Evaluation against base and baseline",
+          "weight": 35
+        },
+        {
+          "criterion": "Model card",
+          "weight": 15
+        }
+      ]
+    },
+    "labs": {
+      "kind": "notebooks",
+      "base": "labs/"
+    },
+    "tools": [
+      {
+        "slot": "Post-training library",
+        "examples": [
+          "TRL with PEFT adapters",
+          "a plain PyTorch training loop"
+        ]
+      },
+      {
+        "slot": "Sharded training",
+        "examples": [
+          "PyTorch FSDP",
+          "DeepSpeed ZeRO"
+        ]
+      },
+      {
+        "slot": "Open-weight models",
+        "examples": [
+          "small open-weight instruction models",
+          "a larger open-weight teacher served locally or hosted"
+        ]
+      },
+      {
+        "slot": "Inference engine for generation and evaluation",
+        "examples": [
+          "vLLM",
+          "llama.cpp"
+        ]
+      },
+      {
+        "slot": "Model merging",
+        "examples": [
+          "mergekit",
+          "task arithmetic in a notebook"
+        ]
+      },
+      {
+        "slot": "Evaluation harness",
+        "examples": [
+          "Inspect",
+          "lm-evaluation-harness"
+        ]
+      },
+      {
+        "slot": "Experiment tracking",
+        "examples": [
+          "MLflow",
+          "TensorBoard"
+        ]
+      },
+      {
+        "slot": "Compute",
+        "examples": [
+          "a free notebook GPU for labs",
+          "Academy-provided multi-GPU hours for the capstone"
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "group": "Post-training methods",
+        "items": [
+          {
+            "title": "Hu et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models",
+            "url": "https://arxiv.org/abs/2106.09685"
+          },
+          {
+            "title": "Dettmers et al. (2023). QLoRA: Efficient Finetuning of Quantized LLMs",
+            "url": "https://arxiv.org/abs/2305.14314"
+          },
+          {
+            "title": "Rafailov et al. (2023). Direct Preference Optimization",
+            "url": "https://arxiv.org/abs/2305.18290"
+          },
+          {
+            "title": "Shao et al. (2024). DeepSeekMath, which introduces Group Relative Policy Optimization",
+            "url": "https://arxiv.org/abs/2402.03300"
+          },
+          {
+            "title": "Lambert et al. (2024). Tulu 3: Pushing Frontiers in Open Language Model Post-Training (reinforcement learning with verifiable rewards)",
+            "url": "https://arxiv.org/abs/2411.15124"
+          },
+          {
+            "title": "Hinton, Vinyals and Dean (2015). Distilling the Knowledge in a Neural Network",
+            "url": "https://arxiv.org/abs/1503.02531"
+          },
+          {
+            "title": "Ilharco et al. (2022). Editing Models with Task Arithmetic",
+            "url": "https://arxiv.org/abs/2212.04089"
+          },
+          {
+            "title": "Yadav et al. (2023). TIES-Merging: Resolving Interference When Merging Models",
+            "url": "https://arxiv.org/abs/2306.01708"
+          }
+        ]
+      },
+      {
+        "group": "Memory and scale",
+        "items": [
+          {
+            "title": "Rajbhandari et al. (2019). ZeRO: Memory Optimizations Toward Training Trillion Parameter Models",
+            "url": "https://arxiv.org/abs/1910.02054"
+          },
+          {
+            "title": "PyTorch documentation: FullyShardedDataParallel",
+            "url": "https://docs.pytorch.org/docs/stable/fsdp.html"
+          },
+          {
+            "title": "DeepSpeed documentation: ZeRO",
+            "url": "https://deepspeed.readthedocs.io/en/latest/zero3.html"
+          },
+          {
+            "title": "Korthikanti et al. (2022). Reducing Activation Recomputation in Large Transformer Models",
+            "url": "https://arxiv.org/abs/2205.05198"
+          }
+        ]
+      },
+      {
+        "group": "Libraries and tools",
+        "items": [
+          {
+            "title": "TRL documentation (Hugging Face)",
+            "url": "https://huggingface.co/docs/trl/index"
+          },
+          {
+            "title": "PEFT documentation (Hugging Face)",
+            "url": "https://huggingface.co/docs/peft/index"
+          },
+          {
+            "title": "mergekit (Arcee AI)",
+            "url": "https://github.com/arcee-ai/mergekit"
+          },
+          {
+            "title": "vLLM documentation",
+            "url": "https://docs.vllm.ai/"
+          },
+          {
+            "title": "Inspect (UK AI Security Institute)",
+            "url": "https://inspect.aisi.org.uk/"
+          },
+          {
+            "title": "lm-evaluation-harness (EleutherAI)",
+            "url": "https://github.com/EleutherAI/lm-evaluation-harness"
+          },
+          {
+            "title": "Qwen2.5-0.5B-Instruct model card and licence",
+            "url": "https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct"
+          },
+          {
+            "title": "Qwen2.5-1.5B-Instruct model card and licence",
+            "url": "https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct"
+          },
+          {
+            "title": "Qwen2.5-3B-Instruct model card and licence",
+            "url": "https://huggingface.co/Qwen/Qwen2.5-3B-Instruct"
+          }
+        ]
+      },
+      {
+        "group": "National references",
+        "items": [
+          {
+            "title": "Personal Data Protection Law (SDAIA)",
+            "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf"
+          },
+          {
+            "title": "Implementing Regulation of the Personal Data Protection Law (SDAIA)",
+            "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf"
+          },
+          {
+            "title": "Data Classification Policy (National Data Management Office)",
+            "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf"
+          },
+          {
+            "title": "Principles of AI Ethics (SDAIA)",
+            "url": "https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf"
+          },
+          {
+            "title": "Generative AI Guidelines for Government (SDAIA)",
+            "url": "https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf"
+          }
+        ]
+      }
+    ]
+  }
+}

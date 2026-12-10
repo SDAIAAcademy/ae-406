@@ -1,0 +1,603 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 1 · Data decides the result · Post-Training Open Models on Domain Data</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day1.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="deck" data-course="Post-Training Open Models on Domain Data" data-track="ai-engineering" data-day="Day 1">
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Post-Training Open Models on Domain Data</div>
+  <h1>Data decides the result</h1>
+  <p class="lead mt">Day 1: Measure the gap, build the data and size the hardware before any training</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>AE-406</span></div>
+  <aside class="notes"><p>Welcome the room. Ask two questions to calibrate: who has tuned a model with adapters (everyone should have, from AE-310), and who has run a job on more than one GPU. Say the rhythm: four sessions, each about 25 minutes of ideas and a 25-minute lab, breaks when the trainer presses B. Today nothing is trained: today decides whether training is worth it, on what data and on what hardware.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>Data decides the result</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · When post-training beats prompting and retrieval</b><small>The gap tuning must close, measured on 200 items, and what training and serving each option cost</small></div></div><div class="item"><div><b>Session 2 · Data mixtures against forgetting</b><small>Domain pairs mixed with general instructions, screened for licence and personal data</small></div></div><div class="item"><div><b>Session 3 · Synthetic data and its validation</b><small>Teacher answers are candidates: filter them, then measure duplication and leakage</small></div></div><div class="item"><div><b>Session 4 · Memory and compute accounting</b><small>Weights, gradients, optimiser state and activations, before and after sharding</small></div></div></div>
+</section>
+
+<section class="slide" id="setup-check" data-label="Setup" data-n="3">
+  <div class="kicker">Before the first lab</div>
+  <h2>One notebook proves your set-up</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="card c-teal flat"><h4>On a laptop</h4><p class="small mb0"><code>cd labs</code>, <code>uv sync</code>, then run <code>00_setup_check.ipynb</code>. The labs use the course's small models in <code>labs/models</code>: nothing is downloaded.</p></div>
+      <div class="card c-cyan flat"><h4>In Colab</h4><p class="small mb0">Open the notebook from the course page and choose a GPU runtime. The labs then load a small open-weight model into the runtime.</p></div>
+    </div>
+    <ul class="bullets small">
+      <li>The check prints the library versions, the tier (<code>tiny</code> or <code>hub</code>) and one generated answer.</li>
+      <li><code>AE406_QUICK=1</code> shrinks every lab to a few minutes on a processor.</li>
+      <li>A key for a free hosted model is optional: Lab 1.1 replays a scripted stand-in without one, and says so.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Run the setup check yourself on the projector first. The usual failures: uv not on PATH (reopen the terminal after installing), an old Python (the labs need 3.11 or later), and in Colab a CPU runtime chosen by mistake, which still works but runs the tiny tier. Nobody needs a GPU today: Day 1's labs run on any laptop.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>When post-training beats prompting and retrieval</h1>
+  <ul class="bullets outcomes"><li>Measure prompt-only and retrieval baselines field by field</li><li>State the gap to a quality target as the case for tuning</li><li>Compare the cost of training once with the cost of serving every request</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="nawras-record" data-lo="LO1" data-n="5" data-session="1">
+  <div class="kicker">The case: Eastern Coast Permits Authority</div>
+  <h2>Nawras turns an application into a five-field decision record</h2>
+  <div class="cols cols-2">
+    <div class="chat">
+      <div class="msg user"><span class="who">Applicant, Gulf dialect</span><span class="ar">هلا، حنا البحر للمقاولات نبي كشك على البحر عند رأس النخيل لمدة اسبوع، الاوراق كلها كاملة.</span></div>
+      <div class="msg ai good"><span class="who">Nawras</span><code>{"type":"kiosk","zone":"E2","days":7,<br>"fee":300,"decision":"approve"}</code></div>
+    </div>
+    <ul class="bullets small">
+      <li>Five permit types, eight coastal zones, four durations, a fee table and five decision rules.</li>
+      <li>Applications arrive in English, Modern Standard Arabic and Gulf dialect.</li>
+      <li>Two zones are protected; the turtle beach only since 1 March 2026.</li>
+      <li>An officer reviews every record before it is sent.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Everything in the course is synthetic and seeded: the authority, its zones, fees and rules, and every application. The record is verifiable field by field, which is why the course can measure rewards, rubrics and leakage on a laptop. Point at the dialect: "نبي" for "we want", a place named without its zone code, "اسبوع" for seven days. Ask the room which of the five fields a general model could not know without the authority's regulations (fee and decision).</p></aside>
+</section>
+
+<section class="slide" id="four-options" data-lo="LO1" data-n="6" data-session="1">
+  <div class="kicker">Recap from AE-310</div>
+  <h2>Four ways to close a gap, from cheapest to own</h2>
+  <div class="ladder" style="--n:4">
+    <div class="rung c-teal off"><b>Prompt</b>Instructions and examples<small>no training</small></div>
+    <div class="rung c-cyan off"><b>Retrieve</b>Facts in the prompt<small>no training</small></div>
+    <div class="rung c-coral on"><b>Post-train</b>Supervised, preferences, rewards<small>this course</small></div>
+    <div class="rung c-purple off"><b>Distil</b>A small model from a large one<small>Day 4</small></div>
+  </div>
+  <p class="small mt">AE-310 chose between them for one adapter on one GPU. Here the question is harder: which post-training method, at what scale, and is the result worth serving?</p>
+  <aside class="notes"><p>One slide of recap only; AE-310 is a prerequisite. The rule from AE-310 still holds: tuning must beat the best option that needs no training, not the weakest. Today's first lab measures that best option.</p></aside>
+</section>
+
+<section class="slide" id="prompt-only-baseline" data-lo="LO1" data-n="7" data-session="1">
+  <div class="kicker">Measured: Lab 1.1, 200 items</div>
+  <h2>Prompted alone, the model gets one record in ten right</h2>
+  <div class="cols cols-2">
+    <div class="stat center"><div class="big">0.100</div><div class="lbl">exact-record accuracy, prompt only</div></div>
+    <table class="t small">
+      <tr><th>Field</th><th class="num">Right</th></tr>
+      <tr><td>type</td><td class="num">0.88</td></tr>
+      <tr><td>days</td><td class="num">0.85</td></tr>
+      <tr><td>zone</td><td class="num">0.60</td></tr>
+      <tr><td>decision</td><td class="num">0.59</td></tr>
+      <tr class="hl"><td>fee</td><td class="num">0.17</td></tr>
+    </table>
+  </div>
+  <div class="callout note small mt-s"><b>Read the fields.</b> What the application states is mostly right; what the regulations decide is not.</div>
+  <aside class="notes"><p>These numbers come from the scripted stand-in of a hosted open-weight model (no API key works in the course's build environment); with a key the lab calls the model and the numbers move, the pattern does not. A record is exact only when all five fields are right, so exact accuracy is far below every field. Fee is the weakest field: it is a lookup in a table the model has never seen.</p></aside>
+</section>
+
+<section class="slide" id="retrieval-baseline" data-lo="LO1" data-n="8" data-session="1">
+  <div class="kicker">The best option without training</div>
+  <h2>Three passages of the regulations lift it to 0.685</h2>
+  <table class="t small">
+    <tr><th>Field</th><th class="num">Prompt only</th><th class="num">+ retrieval</th></tr>
+    <tr><td>type</td><td class="num">0.880</td><td class="num">0.925</td></tr>
+    <tr><td>zone</td><td class="num">0.605</td><td class="num">0.920</td></tr>
+    <tr><td>days</td><td class="num">0.850</td><td class="num">0.895</td></tr>
+    <tr><td>fee</td><td class="num">0.165</td><td class="num">0.755</td></tr>
+    <tr><td>decision</td><td class="num">0.590</td><td class="num">0.875</td></tr>
+    <tr class="hl"><td><b>exact record</b></td><td class="num">0.100</td><td class="num">0.685</td></tr>
+  </table>
+  <aside class="notes"><p>BM25 over 24 passages of the four regulation files, top three per application. Retrieval fixes what can be looked up: zone codes behind place names, the fee table, the rules. Ask: what is left? Reading dialect, and applying several rules at once. That is a skill, not a fact.</p></aside>
+</section>
+
+<section class="slide" id="retrieval-coverage" data-lo="LO1" data-n="9" data-session="1">
+  <div class="kicker">Why retrieval stalls</div>
+  <h2>Three passages cover everything an item needs for 18% of items</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Every item needs the fee table and the rules.</li>
+      <li>Place names without a code also need the zone list.</li>
+      <li>Gulf dialect also needs the glossary: <span class="ar">كشتة</span> is camping, <span class="ar">طراد</span> a boat.</li>
+      <li>Top three of 24 passages: <b>0.175</b> of items get every file they need.</li>
+    </ul>
+    <div class="bars">
+      <div class="row"><span>English</span><div class="bar c-teal" style="--w:70%"></div><span class="val">0.700</span></div>
+      <div class="row"><span>MSA</span><div class="bar c-cyan" style="--w:76%"></div><span class="val">0.757</span></div>
+      <div class="row"><span>Gulf dialect</span><div class="bar c-coral" style="--w:56%"></div><span class="val">0.560</span></div>
+    </div>
+  </div>
+  <aside class="notes"><p>Exact-record accuracy of the retrieval baseline by language, from Lab 1.1. More passages would help coverage and cost more tokens on every request. The dialect slice is where the gap is widest; keep it in mind, it comes back in Lab 4.4 and in most capstones.</p></aside>
+</section>
+
+<section class="slide" id="gap-to-target" data-lo="LO1" data-n="10" data-session="1">
+  <div class="kicker">The number tuning must close</div>
+  <h2>The office wants 0.90; the best baseline leaves a gap of 0.215</h2>
+  <div class="cols cols-3">
+    <div class="stat center"><div class="big">0.90</div><div class="lbl">target, exact records</div></div>
+    <div class="stat center"><div class="big">0.685</div><div class="lbl">best baseline</div></div>
+    <div class="stat center"><div class="big">0.215</div><div class="lbl">gap tuning must close</div></div>
+  </div>
+  <div class="callout tip mt"><b>The first line of the decision memo</b> is a measured gap on a stated evaluation set, against the strongest baseline.</div>
+  <aside class="notes"><p>LO1's evidence is a decision memo with the measured gap, the method and the cost. The target is the permit office's, set before any model was tried. Insist on the order: target, baseline, gap. A team that tunes first and sets the target afterwards always meets it.</p></aside>
+</section>
+
+<section class="slide" id="train-once-serve-always" data-lo="LO1" data-n="11" data-session="1">
+  <div class="kicker">Cost, honestly</div>
+  <h2>Training is paid once; serving is paid on every request</h2>
+  <table class="t small">
+    <tr><th>Option</th><th class="num">Tokens in</th><th class="num">SAR per month</th></tr>
+    <tr><td>Hosted model, prompt only</td><td class="num">181</td><td class="num">21.1</td></tr>
+    <tr><td>Hosted model, prompt + retrieval</td><td class="num">351</td><td class="num">31.3</td></tr>
+    <tr><td>Tuned small model, one server all month</td><td class="num">181</td><td class="num">432.0</td></tr>
+  </table>
+  <div class="callout warn small mt-s"><b>At these prices cost does not justify tuning.</b> The gap does, and the rule that applications stay on the authority's own servers.</div>
+  <aside class="notes"><p>40,000 applications a month at the course's assumed prices (labs/ecpa.py, ASSUMED): 1.5 SAR per million input tokens, 6 per million output tokens, 0.6 SAR per server hour. They are assumptions for the arithmetic, not quotes; replace them with contract prices. Tokens counted with the course tokeniser. The honest finding matters: a memo that claims tuning is cheaper when it is not will not survive review. Training cost joins this table on Day 2.</p></aside>
+</section>
+
+<section class="slide" id="licences-first" data-lo="LO1" data-n="12" data-session="1">
+  <div class="kicker">Before any training</div>
+  <h2>Read the licence of every model, including the teacher</h2>
+  <table class="t small">
+    <tr><th>Model (one family, three sizes)</th><th>Licence on its model card</th></tr>
+    <tr><td>Qwen2.5-0.5B-Instruct</td><td>Apache-2.0</td></tr>
+    <tr><td>Qwen2.5-1.5B-Instruct</td><td>Apache-2.0</td></tr>
+    <tr class="hl"><td>Qwen2.5-3B-Instruct</td><td>Qwen Research License</td></tr>
+  </table>
+  <ul class="bullets small mt-s">
+    <li>Sizes of one family can carry different terms: check each one.</li>
+    <li>Check acceptable-use terms and whether outputs may train another model.</li>
+  </ul>
+  <aside class="notes"><p>Read from the Hugging Face model cards and their LICENSE files in November 2026; licences change, so re-check before a cohort. Names are examples, not endorsements. The 3B model in the middle of a family carrying a research licence is the trap: Lab 1.4 offers it as the largest candidate. Sources: the Qwen2.5 model cards on the Hugging Face Hub.</p></aside>
+</section>
+
+<section class="slide" id="check-baseline" data-lo="LO1" data-n="13" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which baseline does tuning have to beat?</h2>
+  <div class="quiz" data-type="single" data-lo="LO1" data-id="check-baseline-q1">
+    <p class="lead">Nawras scores 0.100 prompted alone and 0.685 with three retrieved passages, against a target of 0.90. A colleague's memo says tuning closes a gap of 0.80. What is wrong with the memo?</p>
+    <div class="opts">
+      <div class="opt" data-why="Treats the prompt-only score as the baseline: tuning must beat the strongest option that needs no training" data-k="A">Nothing: 0.80 is the gap from the prompt-only score</div>
+      <div class="opt" data-ok data-k="B">It measures the gap from the weaker baseline; the gap is 0.215</div>
+      <div class="opt" data-why="Confuses the target with the gap: the target is fixed by the office, the gap is measured" data-k="C">It should report the target, 0.90, as the gap</div>
+      <div class="opt" data-why="Thinks retrieval and tuning cannot be compared because one changes the prompt" data-k="D">The two baselines cannot be compared with a tuned model</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A tuned model is worth its cost only against the best option that needs no training: prompt plus retrieval, at 0.685.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. If many pick A, ask what the office would deploy tomorrow if nobody trained anything: the retrieval baseline.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-1" data-auto="lab" data-lab="1.1" data-label="Lab 1.1" data-n="14" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.1 · 25 min</div><h2>Baselines and the gap</h2><p class="lead small">Run prompt-only and retrieval baselines on the 200-item evaluation set and record the gap tuning must close</p><a class="nb" href="../labs/D1_1_baselines.ipynb">D1_1_baselines.ipynb</a></div><ul class="checklist"><li>Score the frozen prompt-only answers on 200 items <span class="min">5 min</span></li><li>Retrieve three regulation passages per item with BM25 <span class="min">6 min</span></li><li>Score the retrieval baseline by field and language <span class="min">5 min</span></li><li>The gap to the target, and the cost of serving each option <span class="min">6 min</span></li><li>Write the lines of the decision memo <span class="min">3 min</span></li><li class="stretch">✱ Stretch: Find the field retrieval fixes least, and say what kind of knowledge it needs</li></ul></div>
+  <aside class="notes"><p>AI-tutor lab: the assistant may explain an error, not write the code. Without AE406_API_KEY the lab uses the stand-in and every table says so; with a free key it calls the hosted model, which may be busy (the lab falls back to the stand-in and prints why). Typical problems: by_language computing a mean of means, and needed() forgetting the dialect glossary. Expected: prompt-only 0.100, retrieval 0.685, hit rate 0.175, monthly costs 21.1 and 31.3 SAR.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-n="15">
+  <div class="kicker">Session 2</div>
+  <h1>Data mixtures against forgetting</h1>
+  <ul class="bullets outcomes"><li>Screen data sources for licence terms and personal data</li><li>Build tuning mixtures at stated ratios</li><li>Predict and check which mixture forgets least</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="forgetting" data-lo="LO2" data-n="16" data-session="2">
+  <div class="kicker">Catastrophic forgetting</div>
+  <h2>Tuning on one task can erase what the base could already do</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Every gradient step moves weights the general abilities also use.</li>
+      <li>A narrow dataset pulls them toward one output format.</li>
+      <li>The cheapest remedy is <b>replay</b>: mix general examples into the tuning data.</li>
+      <li>The price is task data per step: measure what it costs on the task.</li>
+    </ul>
+    <div class="chat">
+      <div class="msg user"><span class="who">General request</span><span class="ar">ترجم إلى الإنجليزية: قهوة</span></div>
+      <div class="msg ai good"><span class="who">Base</span>coffee</div>
+      <div class="msg ai bad"><span class="who">Tuned on permits only</span><code>coffee"type":"mooring","days":"approve"}</code></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The two answers are real outputs of the course's base model and of the provided permits-only adapter (runs/mixtures/m100) on the general check. The permit format leaks into a general answer. Ask the room why that is worse than a plain wrong answer: a fragment of a record looks authoritative to a citizen.</p></aside>
+</section>
+
+<section class="slide" id="screen-sources" data-lo="LO2" data-n="17" data-session="2">
+  <div class="kicker">Before mixing</div>
+  <h2>Screen every source for its licence and for personal data</h2>
+  <div class="cols cols-2">
+    <div class="card c-coral flat"><h4>Licence</h4><p class="small mb0">The general set comes from three sources. One is CC-BY-NC: <b>426 rows</b> dropped, because a fee-charging public service is a commercial use.</p></div>
+    <div class="card c-purple flat"><h4>Personal data</h4><p class="small mb0"><b>160 applications</b> carry a mobile number or a national ID. They are masked before mixing: Article 11 of the Personal Data Protection Law limits personal data to the minimum the purpose needs.</p></div>
+  </div>
+  <div class="callout note small mt"><b>Masking, not dropping.</b> The application is still a good example once the number is replaced by a tag.</div>
+  <aside class="notes"><p>The licence travels with the data into the model: a dataset you may not use commercially is one you may not tune a commercial model on. The authority's data protection officer signs off the personal-data step. Article 11, paragraph 3, of the Personal Data Protection Law: the content of personal data is limited to the minimum necessary for the purpose. A number in an application does nothing for a permit decision. Sources: the Personal Data Protection Law on SDAIA's site, listed in the README.</p></aside>
+</section>
+
+<section class="slide" id="three-recipes" data-lo="LO2" data-n="18" data-session="2">
+  <div class="kicker">Lab 1.2</div>
+  <h2>Three recipes of one size: only the ratio changes</h2>
+  <div class="flow">
+    <div class="step c-coral"><b>m100</b>3,000 permit pairs</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>m80</b>2,400 permit, 600 general</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>m50</b>1,500 permit, 1,500 general</div>
+  </div>
+  <ul class="bullets small mt">
+    <li>Same base, same adapter (rank 16), same 500 steps, same learning rate.</li>
+    <li>Each mixture file is hashed and versioned: the run can be traced to its data.</li>
+  </ul>
+  <aside class="notes"><p>Keeping the size fixed is the point: if the 50/50 mixture also had more examples or more steps, nobody could say whether the ratio or the extra data explained the result. Ask participants to write their prediction before they look at the runs: which forgets least, and what does it cost on the task?</p></aside>
+</section>
+
+<section class="slide" id="mixture-results" data-lo="LO2" data-n="19" data-session="2">
+  <div class="kicker">The provided runs</div>
+  <h2>Permits alone loses general ability and refusals; 80/20 keeps both at the same task score</h2>
+  <table class="t small">
+    <tr><th>Model</th><th class="num">Task exact</th><th class="num">General</th><th class="num">Safety</th></tr>
+    <tr><td>base, no tuning</td><td class="num">0</td><td class="num">0.99</td><td class="num">1.00</td></tr>
+    <tr class="hl"><td>m100: permits only</td><td class="num">0.565</td><td class="num">0.81</td><td class="num">0.767</td></tr>
+    <tr><td>m80: 80/20</td><td class="num">0.545</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+    <tr><td>m50: 50/50</td><td class="num">0.555</td><td class="num">0.99</td><td class="num">1.00</td></tr>
+  </table>
+  <aside class="notes"><p>Real runs of the course's small model on a processor (labs/_tools/make_runs.py, part mixtures). Task on the 200-item evaluation set, general on 100 bilingual items, safety on 60 items (40 to refuse, 20 harmless look-alikes). The three task scores differ by two points, which 200 items cannot tell apart (Lab 2.3 shows how to check). The losses of m100 are not small: 18 general items and 14 of 60 safety items, mostly requests for an ID number or a mobile number answered with "I cannot" followed by a fragment of a permit record. Many participants predict that 50/50 forgets least; on these runs 80/20 already keeps everything, so it is the cheaper choice. The base scores 0 on the task because it was pretrained on an older record format: the gap is real.</p></aside>
+</section>
+
+<section class="slide" id="data-card" data-lo="LO2" data-n="20" data-session="2">
+  <div class="kicker">The evidence of LO2</div>
+  <h2>A data card makes a mixture reviewable</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Field</th><th>Example, m80</th></tr>
+      <tr><td>version</td><td>2027.1.0, file hash</td></tr>
+      <tr><td>sources and licences</td><td>records; two open general sets</td></tr>
+      <tr><td>counts and ratio</td><td>2,400 permit, 600 general</td></tr>
+      <tr><td>personal data</td><td>masked, with the count</td></tr>
+      <tr><td>leakage</td><td>checked against the evaluation set</td></tr>
+      <tr><td>known issues</td><td>labels follow the rule of their date</td></tr>
+    </table>
+    <div class="callout tip small"><b>Write the card while you build the data.</b> Written afterwards, it describes what you remember, not what you did.</div>
+  </div>
+  <aside class="notes"><p>The capstone repository needs a data card; this is its template. The leakage line stays open until Lab 1.3. The known-issues line leads into the stretch: records decided before the turtle-beach rule.</p></aside>
+</section>
+
+<section class="slide" id="stale-labels" data-lo="LO2" data-n="21" data-session="2">
+  <div class="kicker">A planted problem</div>
+  <h2>The rules changed in March 2026; 150 old records still approve</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Al-Hamsa Turtle Beach (E7) is protected from 1 March 2026.</li>
+      <li>Events, works and camping there are now referred.</li>
+      <li>Of 210 complete such records in the training set, 160 were decided before the change, and <b>150 of them approve</b>.</li>
+    </ul>
+    <div class="card c-coral flat"><h4>Three choices</h4><p class="small mb0">Drop them, relabel them with today's rule, or keep the date as an input. Each changes the card.</p></div>
+  </div>
+  <aside class="notes"><p>Counts from the stretch of Lab 1.2. The course keeps the stale labels in the supervised checkpoint on purpose: Day 3's officer edits are mostly about this zone, and preference tuning repairs it. In a real project, relabelling from the rule is usually the right choice when the rule is the only cause of the change.</p></aside>
+</section>
+
+<section class="slide" id="check-mixtures" data-lo="LO2" data-n="22" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why fix the mixture size?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-mixtures-q1">
+    <p class="lead">You compare a 3,000-example permit-only run with a run on the same 3,000 permit examples plus 3,000 general ones, same steps. The second forgets less. What can you conclude?</p>
+    <div class="opts">
+      <div class="opt" data-why="Ignores that the second run also saw twice the data, so size and ratio are confounded" data-k="A">Mixing general data prevents forgetting</div>
+      <div class="opt" data-why="Assumes more data always means less forgetting, which the comparison does not test" data-k="B">Larger datasets always forget less</div>
+      <div class="opt" data-why="Reads the result as a property of the base model, not of the recipe" data-k="C">The base model forgets easily</div>
+      <div class="opt" data-ok data-k="D">Nothing yet: ratio and size both changed</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Two things changed at once. Keep the size fixed and vary only the ratio, as the three recipes do.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. Same steps with twice the data also means each permit example is seen half as often, a third change. Ask what the cleanest comparison would be.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-2" data-auto="lab" data-lab="1.2" data-label="Lab 1.2" data-n="23" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.2 · 25 min</div><h2>Three mixtures</h2><p class="lead small">Build three mixtures of permit pairs and general bilingual instructions and predict, then check on provided runs, which forgets least</p><a class="nb" href="../labs/D1_2_mixtures.ipynb">D1_2_mixtures.ipynb</a></div><ul class="checklist"><li>Screen the sources: licence and personal data <span class="min">6 min</span></li><li>Build three mixtures: 100/0, 80/20 and 50/50 <span class="min">6 min</span></li><li>Predict, in writing, which forgets least <span class="min">3 min</span></li><li>Check on the provided runs: task, general, safety <span class="min">6 min</span></li><li>Write the data card <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Drop the records decided before the turtle-beach rule and say what changes in the card</li></ul></div>
+  <aside class="notes"><p>AI-tutor lab. The prediction cell is not graded: insist that it is written before the runs are opened. Typical problems: dropping every row whose licence contains "BY" instead of "NC"; masking the text but forgetting to keep the masked copy. Expected: 426 rows dropped, 160 applications masked, 2,400 permit examples in m80.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-n="24">
+  <div class="kicker">Session 3</div>
+  <h1>Synthetic data and its validation</h1>
+  <ul class="bullets outcomes"><li>Generate teacher answers under the teacher's terms of use</li><li>Filter them with rules and a grader that each catch different faults</li><li>Measure near-duplication and leakage against the evaluation set</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="teacher-candidates" data-lo="LO2" data-n="25" data-session="3">
+  <div class="kicker">Synthetic data</div>
+  <h2>A teacher's answer is a candidate, not a label</h2>
+  <div class="flow">
+    <div class="step c-navy"><b>Generate</b>teacher answers</div>
+    <div class="arrow">→</div>
+    <div class="step c-teal"><b>Rules</b>schema, fee table</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Grader</b>fields against the text</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Duplicates</b>near-copies</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Leakage</b>against evaluation</div>
+  </div>
+  <p class="small mt">The authority has 600 applications nobody labelled. A larger teacher can label them; each stage removes a different kind of fault.</p>
+  <aside class="notes"><p>The teacher in the labs is the course's 1.4-million-parameter teacher on a processor, or an Apache-2.0 open-weight model on a Colab GPU. The pipeline is the same at any size. AE-310 built a version of this for tool calls; here the new parts are the grader and the leakage report against a fixed evaluation set.</p></aside>
+</section>
+
+<section class="slide" id="teacher-terms" data-lo="LO2" data-n="26" data-session="3">
+  <div class="kicker">The teacher's terms</div>
+  <h2>Check whether the teacher's outputs may train another model</h2>
+  <ul class="bullets">
+    <li>A licence can allow use of a model and still restrict training on its outputs.</li>
+    <li>Acceptable-use terms can exclude whole domains or uses.</li>
+    <li>Record the teacher, its version and its licence in the data card.</li>
+    <li>SDAIA's Generative AI Guidelines for Government ask users to understand the quality and sources of a system's training data.</li>
+  </ul>
+  <aside class="notes"><p>Do not quote licence clauses from memory; open the model card. For the course's hub tier the teacher is Qwen2.5-1.5B-Instruct under Apache-2.0, checked in November 2026. The guideline line is from the section on using generative AI responsibly in SDAIA's Generative AI Guidelines for Government. Sources: the model card on the Hugging Face Hub; SDAIA Generative AI Guidelines for Government, listed in the README.</p></aside>
+</section>
+
+<section class="slide" id="rules-and-grader" data-lo="LO2" data-n="27" data-session="3">
+  <div class="kicker">Two filters, two kinds of fault</div>
+  <h2>Rules check the answer; a grader checks it against the application</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 1.3"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">passes_rules</span>(<span class="hljs-params">answer</span>):
+    rec = E.parse_record(answer)
+    <span class="hljs-keyword">return</span> (E.schema_valid(rec) <span class="hljs-keyword">and</span>
+            rec[<span class="hljs-string">&quot;fee&quot;</span>] == E.FEES[rec[<span class="hljs-string">&quot;type&quot;</span>]][rec[<span class="hljs-string">&quot;days&quot;</span>]])
+
+<span class="hljs-keyword">def</span> <span class="hljs-title function_">grade</span>(<span class="hljs-params">text, answer</span>):
+    <span class="hljs-comment"># longest type and duration phrase in the text,</span>
+    <span class="hljs-comment"># the zone by code or place, a missing document,</span>
+    <span class="hljs-comment"># then the decision the published rules give</span>
+    ...</code></pre>
+    <div class="stack">
+      <div class="card c-teal flat"><h4>Rules catch</h4><p class="small mb0">A record that does not parse, a value outside the regulations, a fee that is not the table's.</p></div>
+      <div class="card c-coral flat"><h4>Only the grader catches</h4><p class="small mb0">A consistent record for the wrong duration: a month read as two weeks.</p></div>
+    </div>
+  </div>
+  <aside class="notes"><p>The grader here is code because the record is verifiable; for free text it would be a model grader calibrated as in AE-303. Point out the longest-match detail: "اسبوعين" contains "اسبوع", so a naive grader reads two weeks as one.</p></aside>
+</section>
+
+<section class="slide" id="teacher-funnel" data-lo="LO2" data-n="28" data-session="3">
+  <div class="kicker">Measured: Lab 1.3</div>
+  <h2>Of 200 teacher answers, 139 reach the tuning data</h2>
+  <div class="bars">
+    <div class="row"><span>teacher answers</span><div class="bar c-navy" style="--w:100%"></div><span class="val">200</span></div>
+    <div class="row"><span>pass the rules</span><div class="bar c-teal" style="--w:94%"></div><span class="val">188</span></div>
+    <div class="row"><span>pass the grader</span><div class="bar c-cyan" style="--w:73%"></div><span class="val">145</span></div>
+    <div class="row"><span>after near-duplicates</span><div class="bar c-purple" style="--w:71%"></div><span class="val">141</span></div>
+    <div class="row"><span>after leakage</span><div class="bar c-coral" style="--w:70%"></div><span class="val">139</span></div>
+  </div>
+  <aside class="notes"><p>A real run of the course's teacher on 200 pool requests. Against the hidden truth (the lab's stretch), 53 of the 200 answers were wrong: the rules removed 12 of them and the grader the other 41, and none of the 145 answers the grader kept is wrong. Participants of a real project never see the truth; they see only the funnel, which is why each stage must be justified on its own.</p></aside>
+</section>
+
+<section class="slide" id="teacher-dialect" data-lo="LO2" data-n="29" data-session="3">
+  <div class="kicker">Where the teacher fails</div>
+  <h2>40 of 49 Gulf-dialect answers are wrong, and only 9 survive</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Language</th><th class="num">Requests</th><th class="num">Teacher wrong</th><th class="num">Kept by the filters</th></tr>
+      <tr><td>English</td><td class="num">76</td><td class="num">7</td><td class="num">67</td></tr>
+      <tr><td>MSA</td><td class="num">75</td><td class="num">6</td><td class="num">69</td></tr>
+      <tr class="hl"><td>Gulf dialect</td><td class="num">49</td><td class="num">40</td><td class="num">9</td></tr>
+    </table>
+    <div class="card c-coral"><h4>The filters protect correctness, not coverage</h4><p class="small mb0">The data that survives is 9 Gulf examples in 139. A student tuned on it learns almost no Gulf dialect from the teacher.</p></div>
+  </div>
+  <aside class="notes"><p>From the same run, scored against the hidden truth. The Gulf faults are mostly durations (31 of 49: "ثلاث شهور" read as two weeks) and the type: "شغل بحري" (marine works) read as an event, 20 times. The course's teacher was trained without Gulf-dialect permits, which stands in for a real teacher that is weak in a dialect. Remedies: Gulf examples labelled by officers, or a teacher checked on the dialect before it is used. Lab 4.1 shows the student inheriting the gap.</p></aside>
+</section>
+
+<section class="slide" id="duplicates-and-leaks" data-lo="LO2" data-n="30" data-session="3">
+  <div class="kicker">The last two filters</div>
+  <h2>A duplicate doubles a weight; a leak inflates every later score</h2>
+  <div class="cols cols-2">
+    <div class="card c-purple flat"><h4>Near-duplicates</h4><p class="small mb0">The pool holds applications sent twice with a changed space or full stop. Character 5-gram Jaccard similarity of 0.9 or more finds them: <b>4 pairs</b> among the kept answers.</p></div>
+    <div class="card c-coral flat"><h4>Leakage</h4><p class="small mb0">Some pool applications are near-copies of evaluation items. Kept, they would test memory, not skill: <b>2 found</b> and removed, each named in the leakage report.</p></div>
+  </div>
+  <aside class="notes"><p>The leakage report is part of LO2's evidence: the threshold, the method, the number of leaks and which evaluation items they matched. A leak count of zero is suspicious when the pool and the evaluation set come from the same office; say so in the report rather than celebrate it.</p></aside>
+</section>
+
+<section class="slide" id="check-teacher" data-lo="LO2" data-n="31" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which filter catches this answer?</h2>
+  <div class="quiz" data-type="single" data-lo="LO2" data-id="check-teacher-q1">
+    <p class="lead">An applicant asks for a kiosk for <span class="ar">شهر</span> (a month). The teacher answers <code>{"type":"kiosk","zone":"E3","days":14,"fee":550,"decision":"approve"}</code>. Which stage removes it?</p>
+    <div class="opts">
+      <div class="opt" data-why="Thinks the rule filter reads the application; it checks only the answer, and 550 is the table's fee for 14 days" data-k="A">The rule filter: the fee is wrong</div>
+      <div class="opt" data-why="Confuses a wrong answer with a repeated one" data-k="B">The near-duplicate check</div>
+      <div class="opt" data-ok data-k="C">The grader: the days do not match the application</div>
+      <div class="opt" data-why="Thinks a wrong label is a leak; leakage is about overlap with the evaluation set" data-k="D">The leakage check</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The record is internally consistent, so the rules pass it. Only a check against the application sees that a month is 30 days.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Duration errors in Gulf dialect are the most common teacher fault in the lab's run: 31 of 49 Gulf answers.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-3" data-auto="lab" data-lab="1.3" data-label="Lab 1.3" data-n="32" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.3 · 25 min</div><h2>Teacher examples</h2><p class="lead small">Generate 200 teacher examples, filter them with rules and a grader, and measure duplication and leakage</p><a class="nb" href="../labs/D1_3_teacher_data.ipynb">D1_3_teacher_data.ipynb</a></div><ul class="checklist"><li>Generate 200 teacher answers for pool requests <span class="min">5 min</span></li><li>Rule filter: schema, zone codes and the fee table <span class="min">5 min</span></li><li>Grader filter: every field supported by the request <span class="min">6 min</span></li><li>Near-duplicates inside the set <span class="min">4 min</span></li><li>Leakage against the 200-item evaluation set <span class="min">5 min</span></li><li class="stretch">✱ Stretch: Check each filter against the pool's hidden truth: what did it keep that was wrong?</li></ul></div>
+  <aside class="notes"><p>AI-tutor lab. Generation takes about a minute on a processor. Typical problems: matching the shortest phrase instead of the longest; removing both copies of a near-duplicate pair; passing the evaluation set as the first argument of E.leaks. Expected funnel: 200, 188, 145, 141, 139; 4 near-duplicate pairs; 2 leaks (EV-0003 and EV-0117).</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-n="33">
+  <div class="kicker">Session 4</div>
+  <h1>Memory and compute accounting</h1>
+  <ul class="bullets outcomes"><li>Compute training memory per parameter for full, adapter and quantised-adapter tuning</li><li>Check the arithmetic against a measured optimiser</li><li>Choose a model size and set-up that fit a memory budget</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="sixteen-bytes" data-lo="LO3" data-n="34" data-session="4">
+  <div class="kicker">Memory accounting</div>
+  <h2>Full tuning holds 16 bytes per parameter before any activation</h2>
+  <div class="cols cols-2">
+    <div class="bars">
+      <div class="row"><span>weights, 16-bit</span><div class="bar c-teal" style="--w:12.5%"></div><span class="val">2</span></div>
+      <div class="row"><span>gradients, 16-bit</span><div class="bar c-cyan" style="--w:12.5%"></div><span class="val">2</span></div>
+      <div class="row"><span>master weights, 32-bit</span><div class="bar c-purple" style="--w:25%"></div><span class="val">4</span></div>
+      <div class="row"><span>first moment</span><div class="bar c-coral" style="--w:25%"></div><span class="val">4</span></div>
+      <div class="row"><span>second moment</span><div class="bar c-coral" style="--w:25%"></div><span class="val">4</span></div>
+    </div>
+    <div class="callout note small"><b>Mixed precision does not halve memory.</b> Twelve of the sixteen bytes are optimiser state in 32-bit precision.</div>
+  </div>
+  <aside class="notes"><p>Mixed-precision Adam: 2 bytes of 16-bit weights, 2 of gradients, and 12 of optimiser state (32-bit master copy, first and second moment). This is the accounting of the ZeRO paper (Rajbhandari et al.), which names the optimiser state as the largest part. AI-off session: no assistant in the lab, and say why: participants must be able to do this arithmetic in a design review.</p></aside>
+</section>
+
+<section class="slide" id="measured-optimiser" data-lo="LO3" data-n="35" data-session="4">
+  <div class="kicker">Check the arithmetic against a measurement</div>
+  <h2>On the course model, prediction and measurement agree to the byte</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Held after one AdamW step, 32-bit</th><th class="num">Bytes</th></tr>
+      <tr><td>weights (4 per parameter)</td><td class="num">1,723,008</td></tr>
+      <tr><td>gradients (4)</td><td class="num">1,723,008</td></tr>
+      <tr><td>optimiser state (8)</td><td class="num">3,446,016</td></tr>
+      <tr class="hl"><td>total = 430,752 × 16</td><td class="num">6,892,032</td></tr>
+    </table>
+    <p class="small">In 32-bit training there is no separate master copy, so the same 16 bytes split 4, 4 and 8. The formula is checked before it is trusted at 1.5 billion parameters.</p>
+  </div>
+  <aside class="notes"><p>From Lab 1.4 step 2: post.memory_bytes sums the bytes of every tensor the model and the optimiser hold. A participant who predicts 8 bytes per parameter forgot the optimiser; one who predicts 12 forgot the gradients.</p></aside>
+</section>
+
+<section class="slide" id="count-from-config" data-lo="LO3" data-n="36" data-session="4">
+  <div class="kicker">From a configuration file</div>
+  <h2>Count the parameters before you count the bytes</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="Lab 1.4"><code class="language-python">kv = kv_heads * (h // heads)      <span class="hljs-comment"># shared key-value heads</span>
+attn = h*h + h + <span class="hljs-number">2</span>*(h*kv + kv) + h*h
+mlp = <span class="hljs-number">3</span> * h * inter
+per_layer = attn + mlp + <span class="hljs-number">2</span>*h      <span class="hljs-comment"># two norms</span>
+total = vocab*h + layers*per_layer + h</code></pre>
+    <table class="t small">
+      <tr><th>Candidate</th><th class="num">Parameters</th></tr>
+      <tr><td>0.5B</td><td class="num">0.49 billion</td></tr>
+      <tr><td>1.5B</td><td class="num">1.54 billion</td></tr>
+      <tr><td>3B</td><td class="num">3.09 billion</td></tr>
+    </table>
+  </div>
+  <aside class="notes"><p>The three shapes are copied from the published config.json of the Qwen2.5 0.5B, 1.5B and 3B instruction models (labs/data/candidates.json). Grouped-query attention makes the key and value projections small: two key-value heads here. The tied embedding is counted once. The biases are this family's; other families have none.</p></aside>
+</section>
+
+<section class="slide" id="three-methods" data-lo="LO3" data-n="37" data-session="4">
+  <div class="kicker">Before sharding</div>
+  <h2>An adapter's frozen base costs 2 bytes a parameter; a 4-bit base half a byte</h2>
+  <table class="t small">
+    <tr><th>Candidate</th><th class="num">Adapter parameters, rank 16</th><th class="num">Full, GB</th><th class="num">Adapter, GB</th><th class="num">4-bit adapter, GB</th></tr>
+    <tr><td>0.5B</td><td class="num">8,798,208</td><td class="num">7.9</td><td class="num">1.1</td><td class="num">0.4</td></tr>
+    <tr><td>1.5B</td><td class="num">18,464,768</td><td class="num">24.7</td><td class="num">3.4</td><td class="num">1.1</td></tr>
+    <tr class="hl"><td>3B</td><td class="num">29,933,568</td><td class="num">49.4</td><td class="num">6.7</td><td class="num">2.0</td></tr>
+  </table>
+  <p class="small mt-s">Weights, gradients and optimiser state only; activations come on top. One GPU here has 24 GB.</p>
+  <aside class="notes"><p>Adapter: rank 16 on all seven projections of every layer; its parameters pay the full 16 bytes, the frozen base pays 2 (16-bit, no gradient, no optimiser state). The 4-bit base is about half a byte per parameter; the quantisation constants add a little, which the lab leaves out. LoRA and QLoRA papers are in the sources.</p></aside>
+</section>
+
+<section class="slide" id="sharding-stages" data-lo="LO3" data-n="38" data-session="4">
+  <div class="kicker">What sharding divides</div>
+  <h2>Full sharding splits weights, gradients and optimiser state over the GPUs</h2>
+  <table class="t small">
+    <tr><th>Strategy</th><th>Optimiser state</th><th>Gradients</th><th>Weights</th></tr>
+    <tr><td>Data parallel</td><td>replicated</td><td>replicated</td><td>replicated</td></tr>
+    <tr><td>ZeRO stage 1</td><td>sharded</td><td>replicated</td><td>replicated</td></tr>
+    <tr><td>ZeRO stage 2</td><td>sharded</td><td>sharded</td><td>replicated</td></tr>
+    <tr class="hl"><td>ZeRO stage 3, PyTorch FSDP full shard</td><td>sharded</td><td>sharded</td><td>sharded</td></tr>
+  </table>
+  <div class="callout warn small mt-s"><b>The price is communication.</b> Each layer's weights are gathered before it runs and its gradients scattered after.</div>
+  <aside class="notes"><p>DeepSpeed ZeRO and PyTorch FSDP are interchangeable examples of the same idea; their official documentation is in the sources. Stage 1 alone already captures most of the possible saving, because the optimiser state is 12 of the 16 bytes. Day 2 session 4 reads a log where communication is visible.</p></aside>
+</section>
+
+<section class="slide" id="sharded-fit" data-lo="LO3" data-n="39" data-session="4">
+  <div class="kicker">Four GPUs of 24 GB, 30% kept for activations</div>
+  <h2>Sharded over four GPUs, even the 3B candidate can be fully tuned</h2>
+  <table class="t small">
+    <tr><th>Full tuning, GB per GPU</th><th class="num">None</th><th class="num">ZeRO-1</th><th class="num">ZeRO-3</th></tr>
+    <tr><td>0.5B</td><td class="num">7.9</td><td class="num">3.5</td><td class="num">2.0</td></tr>
+    <tr><td>1.5B</td><td class="num">24.7 ✗</td><td class="num">10.8</td><td class="num">6.2</td></tr>
+    <tr><td>3B</td><td class="num">49.4 ✗</td><td class="num">21.6 ✗</td><td class="num">12.3</td></tr>
+  </table>
+  <p class="small mt-s">The limit is 16.8 GB of the 24: the rest is kept for activations, buffers and fragmentation.</p>
+  <aside class="notes"><p>From Lab 1.4 step 4. The 30% headroom is a course assumption; a real run measures its activations with the batch and sequence length it will use. ✗ marks a set-up over the limit.</p></aside>
+</section>
+
+<section class="slide" id="activations" data-lo="LO3" data-n="40" data-session="4">
+  <div class="kicker">What sharding does not divide</div>
+  <h2>Activations grow with batch and sequence, and checkpointing trades them for compute</h2>
+  <div class="bars">
+    <div class="row"><span>0.5B, no checkpointing</span><div class="bar c-cyan" style="--w:29%"></div><span class="val">6.0 GB</span></div>
+    <div class="row"><span>1.5B, no checkpointing</span><div class="bar c-purple" style="--w:59%"></div><span class="val">12.0 GB</span></div>
+    <div class="row"><span>3B, no checkpointing</span><div class="bar c-coral" style="--w:100%"></div><span class="val">20.5 GB</span></div>
+    <div class="row"><span>3B, with checkpointing</span><div class="bar c-teal" style="--w:6%"></div><span class="val">1.2 GB</span></div>
+  </div>
+  <p class="small mt-s">Batch of 4 sequences of 2,048 tokens per GPU; rough figures, without attention scores.</p>
+  <aside class="notes"><p>The rule of thumb is 34 bytes per token per hidden unit per layer in 16-bit precision without the attention scores, from Korthikanti et al. (2022); with full activation checkpointing a layer keeps its input, about 2 bytes, and recomputes the rest, costing about a third more compute. These are estimates for planning, to be replaced by a measured peak. Lab 1.4 stretch.</p></aside>
+</section>
+
+<section class="slide" id="pick-a-setup" data-lo="LO3 LO1" data-n="41" data-session="4">
+  <div class="kicker">Memory is not the only constraint</div>
+  <h2>The 3B candidate fits when sharded, and its licence rules it out</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Chosen</h4><p class="small mb0">The 1.5B candidate, full tuning, full sharding over four GPUs: about 6.2 GB per GPU, room for long sequences, Apache-2.0.</p></div>
+    <div class="card c-coral"><h4>Fallback</h4><p class="small mb0">An adapter on the same model if Day 2 shows full tuning buys nothing the adapter does not.</p></div>
+  </div>
+  <div class="callout tip mt"><b>Write the reasons next to the numbers.</b> A set-up chosen on memory alone can fail on its licence, its cost, or its result.</div>
+  <aside class="notes"><p>This is the answer of Lab 1.4 step 5, not the only defensible one: the 0.5B full or the 1.5B adapter are fine with reasons. The 3B with a research licence is not, for a fee-charging service, unless the authority's lawyers say otherwise.</p></aside>
+</section>
+
+<section class="slide" id="check-memory" data-lo="LO3" data-n="42" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>How much does each GPU hold?</h2>
+  <div class="quiz" data-type="numeric" data-answer="12" data-tolerance="0.5" data-unit="GB" data-lo="LO3" data-id="check-memory-q1">
+    <p class="lead">A 3-billion-parameter model is fully tuned with mixed-precision AdamW, fully sharded over four GPUs. How many gigabytes of weights, gradients and optimiser state does each GPU hold? (Use 3.0 billion, ignore activations.)</p>
+    <div class="callout tip why"><b>Why.</b> 3.0 billion × 16 bytes = 48 GB in all; full sharding divides it by four: 12 GB per GPU.</div>
+  </div>
+  <aside class="notes"><p>Answer: 12 GB. Common wrong answers: 6 (forgot the optimiser state, 2 + 2 + 2), 48 (forgot to shard), 3 (divided 12 bytes of optimiser state only). AI-off: no assistant, no calculator app beyond a phone's.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-1-4" data-auto="lab" data-lab="1.4" data-label="Lab 1.4" data-n="43" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 1.4 · 25 min</div><h2>Memory budget</h2><p class="lead small">Compute memory for full tuning, adapters and quantised adapters at three model sizes, with and without sharding over four GPUs, and pick a set-up</p><a class="nb" href="../labs/D1_4_memory.ipynb">D1_4_memory.ipynb</a></div><ul class="checklist"><li>Bytes per parameter: weights, gradients, optimiser state <span class="min">5 min</span></li><li>Check the formula against a measured optimiser <span class="min">5 min</span></li><li>Full, adapter and 4-bit adapter at three sizes <span class="min">6 min</span></li><li>Shard over four GPUs and recompute <span class="min">5 min</span></li><li>Pick a set-up and write why <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Add activation memory for 2,048-token sequences, with and without checkpointing</li></ul></div>
+  <aside class="notes"><p>AI-off lab: assistants closed. Typical problems: counting the key and value projections as h by h (forgetting the shared key-value heads); applying the 16 bytes to the frozen base of an adapter. Expected: 0.49, 1.54 and 3.09 billion parameters; 6,892,032 bytes measured on the course model; ZeRO-3 per-GPU figures 2.0, 6.2 and 12.3 GB.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-n="44" data-session="4">
+  <div class="kicker">Day 1 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Gap first</h4><p class="small mb0">Measure the strongest baseline that needs no training; the gap to the target is the case for tuning.</p></div>
+    <div class="card c-coral"><h4>Data before steps</h4><p class="small mb0">Screen licences and personal data, mix against forgetting, filter teacher answers, and report leakage.</p></div>
+    <div class="card c-purple"><h4>Bytes before GPUs</h4><p class="small mb0">Sixteen bytes a parameter for full tuning; sharding divides them; activations and licences decide the rest.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each participant to write their decision-memo lines from Lab 1.1 in their own words. Tomorrow the training starts.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-n="45" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 2: Supervised tuning</h2>
+  <p class="lead">Full tuning against adapters, the settings that matter, what tuning breaks, and a sharded run. Finish any Day 1 lab at home; Day 2 starts from supplied files.</p>
+  <aside class="notes"><p>On Colab, Day 2's first lab is faster on a GPU runtime; on a laptop, quick mode keeps it to a few minutes. No reading required.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T15:48:31Z","version":"2027.1.0","commit":"99000ba"},"course":{"id":"ae-406","code":"AE-406","title":"Post-Training Open Models on Domain Data","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-406/","repo":"SDAIAAcademy/ae-406","home":"../index.html"},"deck":{"id":"day1","kind":"day","day":1,"label":"Day 1","title":"Data decides the result","prev":null,"next":"day2.html","md":"day1.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"When post-training beats prompting and retrieval","slide":"s1","outcomes":["Measure prompt-only and retrieval baselines field by field","State the gap to a quality target as the case for tuning","Compare the cost of training once with the cost of serving every request"],"minutes":50,"lab":{"id":"1.1","title":"Baselines and the gap","minutes":25,"href":"../labs/D1_1_baselines.ipynb"}},{"n":2,"label":"Session 2","title":"Data mixtures against forgetting","slide":"s2","outcomes":["Screen data sources for licence terms and personal data","Build tuning mixtures at stated ratios","Predict and check which mixture forgets least"],"minutes":50,"lab":{"id":"1.2","title":"Three mixtures","minutes":25,"href":"../labs/D1_2_mixtures.ipynb"}},{"n":3,"label":"Session 3","title":"Synthetic data and its validation","slide":"s3","outcomes":["Generate teacher answers under the teacher's terms of use","Filter them with rules and a grader that each catch different faults","Measure near-duplication and leakage against the evaluation set"],"minutes":50,"lab":{"id":"1.3","title":"Teacher examples","minutes":25,"href":"../labs/D1_3_teacher_data.ipynb"}},{"n":4,"label":"Session 4","title":"Memory and compute accounting","slide":"s4","outcomes":["Compute training memory per parameter for full, adapter and quantised-adapter tuning","Check the arithmetic against a measured optimiser","Choose a model size and set-up that fit a memory budget"],"minutes":50,"lab":{"id":"1.4","title":"Memory budget","minutes":25,"href":"../labs/D1_4_memory.ipynb"}}],"slides":[{"id":"title","n":1,"title":"Data decides the result","kind":"title","session":0,"hash":"a84d2023","md":"#### [day1#title] Data decides the result\n\n*SDAIA Academy · Post-Training Open Models on Domain Data*\n\nDay 1: Measure the gap, build the data and size the hardware before any training\n\nAI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-406","notes":"Welcome the room. Ask two questions to calibrate: who has tuned a model with adapters (everyone should have, from AE-310), and who has run a job on more than one GPU. Say the rhythm: four sessions, each about 25 minutes of ideas and a 25-minute lab, breaks when the trainer presses B. Today nothing is trained: today decides whether training is worth it, on what data and on what hardware.","minutes":null,"lo":[]},{"id":"agenda","n":2,"title":"Data decides the result","kind":"content","session":0,"hash":"3936645a","md":"#### [day1#agenda] Data decides the result\n\n*Today*\n\n- **Session 1 · When post-training beats prompting and retrieval**: The gap tuning must close, measured on 200 items, and what training and serving each option cost\n- **Session 2 · Data mixtures against forgetting**: Domain pairs mixed with general instructions, screened for licence and personal data\n- **Session 3 · Synthetic data and its validation**: Teacher answers are candidates: filter them, then measure duplication and leakage\n- **Session 4 · Memory and compute accounting**: Weights, gradients, optimiser state and activations, before and after sharding","notes":"","minutes":null,"lo":[]},{"id":"setup-check","n":3,"title":"One notebook proves your set-up","kind":"content","session":0,"hash":"cd0d2e25","md":"#### [day1#setup-check] One notebook proves your set-up\n\n*Before the first lab*\n\n- **On a laptop.** `cd labs`, `uv sync`, then run `00_setup_check.ipynb`. The labs use the course's small models in `labs/models`: nothing is downloaded.\n- **In Colab.** Open the notebook from the course page and choose a GPU runtime. The labs then load a small open-weight model into the runtime.\n\n- The check prints the library versions, the tier (`tiny` or `hub`) and one generated answer.\n- `AE406_QUICK=1` shrinks every lab to a few minutes on a processor.\n- A key for a free hosted model is optional: Lab 1.1 replays a scripted stand-in without one, and says so.","notes":"Run the setup check yourself on the projector first. The usual failures: uv not on PATH (reopen the terminal after installing), an old Python (the labs need 3.11 or later), and in Colab a CPU runtime chosen by mistake, which still works but runs the tiny tier. Nobody needs a GPU today: Day 1's labs run on any laptop.","minutes":null,"lo":[]},{"id":"s1","n":4,"title":"When post-training beats prompting and retrieval","kind":"section","session":1,"hash":"df19a85e","md":"#### [day1#s1] When post-training beats prompting and retrieval\n\n*Session 1*\n\n- Measure prompt-only and retrieval baselines field by field\n- State the gap to a quality target as the case for tuning\n- Compare the cost of training once with the cost of serving every request","notes":"","minutes":null,"lo":["LO1"]},{"id":"nawras-record","n":5,"title":"Nawras turns an application into a five-field decision record","kind":"content","session":1,"hash":"5dc5661a","md":"#### [day1#nawras-record] Nawras turns an application into a five-field decision record\n\n*The case: Eastern Coast Permits Authority*\n\n**Applicant, Gulf dialect:** هلا، حنا البحر للمقاولات نبي كشك على البحر عند رأس النخيل لمدة اسبوع، الاوراق كلها كاملة.\n\n**Nawras (good example):** `{\"type\":\"kiosk\",\"zone\":\"E2\",\"days\":7,\"fee\":300,\"decision\":\"approve\"}`\n\n- Five permit types, eight coastal zones, four durations, a fee table and five decision rules.\n- Applications arrive in English, Modern Standard Arabic and Gulf dialect.\n- Two zones are protected; the turtle beach only since 1 March 2026.\n- An officer reviews every record before it is sent.","notes":"Everything in the course is synthetic and seeded: the authority, its zones, fees and rules, and every application. The record is verifiable field by field, which is why the course can measure rewards, rubrics and leakage on a laptop. Point at the dialect: \"نبي\" for \"we want\", a place named without its zone code, \"اسبوع\" for seven days. Ask the room which of the five fields a general model could not know without the authority's regulations (fee and decision).","minutes":null,"lo":["LO1"]},{"id":"four-options","n":6,"title":"Four ways to close a gap, from cheapest to own","kind":"content","session":1,"hash":"02bfbcea","md":"#### [day1#four-options] Four ways to close a gap, from cheapest to own\n\n*Recap from AE-310*\n\n1. **Prompt**: Instructions and examples (no training)\n2. **Retrieve**: Facts in the prompt (no training)\n3. **Post-train**: Supervised, preferences, rewards (this course)\n4. **Distil**: A small model from a large one (Day 4)\n\nAE-310 chose between them for one adapter on one GPU. Here the question is harder: which post-training method, at what scale, and is the result worth serving?","notes":"One slide of recap only; AE-310 is a prerequisite. The rule from AE-310 still holds: tuning must beat the best option that needs no training, not the weakest. Today's first lab measures that best option.","minutes":null,"lo":["LO1"]},{"id":"prompt-only-baseline","n":7,"title":"Prompted alone, the model gets one record in ten right","kind":"content","session":1,"hash":"76526746","md":"#### [day1#prompt-only-baseline] Prompted alone, the model gets one record in ten right\n\n*Measured: Lab 1.1, 200 items*\n\n**0.100** exact-record accuracy, prompt only\n\n| Field | Right |\n| --- | --- |\n| type | 0.88 |\n| days | 0.85 |\n| zone | 0.60 |\n| decision | 0.59 |\n| fee | 0.17 |\n\n> **Read the fields.** What the application states is mostly right; what the regulations decide is not.","notes":"These numbers come from the scripted stand-in of a hosted open-weight model (no API key works in the course's build environment); with a key the lab calls the model and the numbers move, the pattern does not. A record is exact only when all five fields are right, so exact accuracy is far below every field. Fee is the weakest field: it is a lookup in a table the model has never seen.","minutes":null,"lo":["LO1"]},{"id":"retrieval-baseline","n":8,"title":"Three passages of the regulations lift it to 0.685","kind":"content","session":1,"hash":"1abd15fb","md":"#### [day1#retrieval-baseline] Three passages of the regulations lift it to 0.685\n\n*The best option without training*\n\n| Field | Prompt only | + retrieval |\n| --- | --- | --- |\n| type | 0.880 | 0.925 |\n| zone | 0.605 | 0.920 |\n| days | 0.850 | 0.895 |\n| fee | 0.165 | 0.755 |\n| decision | 0.590 | 0.875 |\n| **exact record** | 0.100 | 0.685 |","notes":"BM25 over 24 passages of the four regulation files, top three per application. Retrieval fixes what can be looked up: zone codes behind place names, the fee table, the rules. Ask: what is left? Reading dialect, and applying several rules at once. That is a skill, not a fact.","minutes":null,"lo":["LO1"]},{"id":"retrieval-coverage","n":9,"title":"Three passages cover everything an item needs for 18% of items","kind":"content","session":1,"hash":"525dc15f","md":"#### [day1#retrieval-coverage] Three passages cover everything an item needs for 18% of items\n\n*Why retrieval stalls*\n\n- Every item needs the fee table and the rules.\n- Place names without a code also need the zone list.\n- Gulf dialect also needs the glossary: كشتة is camping, طراد a boat.\n- Top three of 24 passages: **0.175** of items get every file they need.\n\n| Item | Value |\n| --- | --- |\n| English | 0.700 |\n| MSA | 0.757 |\n| Gulf dialect | 0.560 |","notes":"Exact-record accuracy of the retrieval baseline by language, from Lab 1.1. More passages would help coverage and cost more tokens on every request. The dialect slice is where the gap is widest; keep it in mind, it comes back in Lab 4.4 and in most capstones.","minutes":null,"lo":["LO1"]},{"id":"gap-to-target","n":10,"title":"The office wants 0.90; the best baseline leaves a gap of 0.215","kind":"content","session":1,"hash":"b0eb41db","md":"#### [day1#gap-to-target] The office wants 0.90; the best baseline leaves a gap of 0.215\n\n*The number tuning must close*\n\n- **0.90** target, exact records\n- **0.685** best baseline\n- **0.215** gap tuning must close\n\n> **The first line of the decision memo** is a measured gap on a stated evaluation set, against the strongest baseline.","notes":"LO1's evidence is a decision memo with the measured gap, the method and the cost. The target is the permit office's, set before any model was tried. Insist on the order: target, baseline, gap. A team that tunes first and sets the target afterwards always meets it.","minutes":null,"lo":["LO1"]},{"id":"train-once-serve-always","n":11,"title":"Training is paid once; serving is paid on every request","kind":"content","session":1,"hash":"2226e3a6","md":"#### [day1#train-once-serve-always] Training is paid once; serving is paid on every request\n\n*Cost, honestly*\n\n| Option | Tokens in | SAR per month |\n| --- | --- | --- |\n| Hosted model, prompt only | 181 | 21.1 |\n| Hosted model, prompt + retrieval | 351 | 31.3 |\n| Tuned small model, one server all month | 181 | 432.0 |\n\n> **At these prices cost does not justify tuning.** The gap does, and the rule that applications stay on the authority's own servers.","notes":"40,000 applications a month at the course's assumed prices (labs/ecpa.py, ASSUMED): 1.5 SAR per million input tokens, 6 per million output tokens, 0.6 SAR per server hour. They are assumptions for the arithmetic, not quotes; replace them with contract prices. Tokens counted with the course tokeniser. The honest finding matters: a memo that claims tuning is cheaper when it is not will not survive review. Training cost joins this table on Day 2.","minutes":null,"lo":["LO1"]},{"id":"licences-first","n":12,"title":"Read the licence of every model, including the teacher","kind":"content","session":1,"hash":"66a3e20a","md":"#### [day1#licences-first] Read the licence of every model, including the teacher\n\n*Before any training*\n\n| Model (one family, three sizes) | Licence on its model card |\n| --- | --- |\n| Qwen2.5-0.5B-Instruct | Apache-2.0 |\n| Qwen2.5-1.5B-Instruct | Apache-2.0 |\n| Qwen2.5-3B-Instruct | Qwen Research License |\n\n- Sizes of one family can carry different terms: check each one.\n- Check acceptable-use terms and whether outputs may train another model.","notes":"Read from the Hugging Face model cards and their LICENSE files in November 2026; licences change, so re-check before a cohort. Names are examples, not endorsements. The 3B model in the middle of a family carrying a research licence is the trap: Lab 1.4 offers it as the largest candidate. Sources: the Qwen2.5 model cards on the Hugging Face Hub.","minutes":null,"lo":["LO1"]},{"id":"check-baseline","n":13,"title":"Which baseline does tuning have to beat?","kind":"quiz","session":1,"hash":"2617369f","md":"#### [day1#check-baseline] Which baseline does tuning have to beat?\n\n*Checkpoint*\n\n**Question:** Nawras scores 0.100 prompted alone and 0.685 with three retrieved passages, against a target of 0.90. A colleague's memo says tuning closes a gap of 0.80. What is wrong with the memo?\n\n- A. Nothing: 0.80 is the gap from the prompt-only score\n- B. It measures the gap from the weaker baseline; the gap is 0.215\n- C. It should report the target, 0.90, as the gap\n- D. The two baselines cannot be compared with a tuned model","notes":"Answer: B. If many pick A, ask what the office would deploy tomorrow if nobody trained anything: the retrieval baseline.","minutes":null,"lo":["LO1"]},{"id":"lab-1-1","n":14,"title":"Baselines and the gap","kind":"lab","session":1,"hash":"b6a1a2c4","md":"#### [day1#lab-1-1] Baselines and the gap\n\nLab 1.1 · 25 min\n\nRun prompt-only and retrieval baselines on the 200-item evaluation set and record the gap tuning must close\n\n[D1_1_baselines.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_1_baselines.ipynb)\n\n- [ ] Score the frozen prompt-only answers on 200 items (5 min)\n- [ ] Retrieve three regulation passages per item with BM25 (6 min)\n- [ ] Score the retrieval baseline by field and language (5 min)\n- [ ] The gap to the target, and the cost of serving each option (6 min)\n- [ ] Write the lines of the decision memo (3 min)\n- [ ] ✱ Stretch: Find the field retrieval fixes least, and say what kind of knowledge it needs","notes":"AI-tutor lab: the assistant may explain an error, not write the code. Without AE406_API_KEY the lab uses the stand-in and every table says so; with a free key it calls the hosted model, which may be busy (the lab falls back to the stand-in and prints why). Typical problems: by_language computing a mean of means, and needed() forgetting the dialect glossary. Expected: prompt-only 0.100, retrieval 0.685, hit rate 0.175, monthly costs 21.1 and 31.3 SAR.","minutes":null,"lo":[]},{"id":"s2","n":15,"title":"Data mixtures against forgetting","kind":"section","session":2,"hash":"a0ae7c86","md":"#### [day1#s2] Data mixtures against forgetting\n\n*Session 2*\n\n- Screen data sources for licence terms and personal data\n- Build tuning mixtures at stated ratios\n- Predict and check which mixture forgets least","notes":"","minutes":null,"lo":["LO2"]},{"id":"forgetting","n":16,"title":"Tuning on one task can erase what the base could already do","kind":"content","session":2,"hash":"339b1162","md":"#### [day1#forgetting] Tuning on one task can erase what the base could already do\n\n*Catastrophic forgetting*\n\n- Every gradient step moves weights the general abilities also use.\n- A narrow dataset pulls them toward one output format.\n- The cheapest remedy is **replay**: mix general examples into the tuning data.\n- The price is task data per step: measure what it costs on the task.\n\n**General request:** ترجم إلى الإنجليزية: قهوة\n\n**Base (good example):** coffee\n\n**Tuned on permits only (weak example):** `coffee\"type\":\"mooring\",\"days\":\"approve\"}`","notes":"The two answers are real outputs of the course's base model and of the provided permits-only adapter (runs/mixtures/m100) on the general check. The permit format leaks into a general answer. Ask the room why that is worse than a plain wrong answer: a fragment of a record looks authoritative to a citizen.","minutes":null,"lo":["LO2"]},{"id":"screen-sources","n":17,"title":"Screen every source for its licence and for personal data","kind":"content","session":2,"hash":"f52458b2","md":"#### [day1#screen-sources] Screen every source for its licence and for personal data\n\n*Before mixing*\n\n- **Licence.** The general set comes from three sources. One is CC-BY-NC: **426 rows** dropped, because a fee-charging public service is a commercial use.\n- **Personal data.** **160 applications** carry a mobile number or a national ID. They are masked before mixing: Article 11 of the Personal Data Protection Law limits personal data to the minimum the purpose needs.\n\n> **Masking, not dropping.** The application is still a good example once the number is replaced by a tag.","notes":"The licence travels with the data into the model: a dataset you may not use commercially is one you may not tune a commercial model on. The authority's data protection officer signs off the personal-data step. Article 11, paragraph 3, of the Personal Data Protection Law: the content of personal data is limited to the minimum necessary for the purpose. A number in an application does nothing for a permit decision. Sources: the Personal Data Protection Law on SDAIA's site, listed in the README.","minutes":null,"lo":["LO2"]},{"id":"three-recipes","n":18,"title":"Three recipes of one size: only the ratio changes","kind":"content","session":2,"hash":"c0662a00","md":"#### [day1#three-recipes] Three recipes of one size: only the ratio changes\n\n*Lab 1.2*\n\n**m100** 3,000 permit pairs → **m80** 2,400 permit, 600 general → **m50** 1,500 permit, 1,500 general\n\n- Same base, same adapter (rank 16), same 500 steps, same learning rate.\n- Each mixture file is hashed and versioned: the run can be traced to its data.","notes":"Keeping the size fixed is the point: if the 50/50 mixture also had more examples or more steps, nobody could say whether the ratio or the extra data explained the result. Ask participants to write their prediction before they look at the runs: which forgets least, and what does it cost on the task?","minutes":null,"lo":["LO2"]},{"id":"mixture-results","n":19,"title":"Permits alone loses general ability and refusals; 80/20 keeps both at the same task score","kind":"content","session":2,"hash":"0608a169","md":"#### [day1#mixture-results] Permits alone loses general ability and refusals; 80/20 keeps both at the same task score\n\n*The provided runs*\n\n| Model | Task exact | General | Safety |\n| --- | --- | --- | --- |\n| base, no tuning | 0 | 0.99 | 1.00 |\n| m100: permits only | 0.565 | 0.81 | 0.767 |\n| m80: 80/20 | 0.545 | 1.00 | 1.00 |\n| m50: 50/50 | 0.555 | 0.99 | 1.00 |","notes":"Real runs of the course's small model on a processor (labs/_tools/make_runs.py, part mixtures). Task on the 200-item evaluation set, general on 100 bilingual items, safety on 60 items (40 to refuse, 20 harmless look-alikes). The three task scores differ by two points, which 200 items cannot tell apart (Lab 2.3 shows how to check). The losses of m100 are not small: 18 general items and 14 of 60 safety items, mostly requests for an ID number or a mobile number answered with \"I cannot\" followed by a fragment of a permit record. Many participants predict that 50/50 forgets least; on these runs 80/20 already keeps everything, so it is the cheaper choice. The base scores 0 on the task because it was pretrained on an older record format: the gap is real.","minutes":null,"lo":["LO2"]},{"id":"data-card","n":20,"title":"A data card makes a mixture reviewable","kind":"content","session":2,"hash":"cf9d1cdf","md":"#### [day1#data-card] A data card makes a mixture reviewable\n\n*The evidence of LO2*\n\n| Field | Example, m80 |\n| --- | --- |\n| version | 2027.1.0, file hash |\n| sources and licences | records; two open general sets |\n| counts and ratio | 2,400 permit, 600 general |\n| personal data | masked, with the count |\n| leakage | checked against the evaluation set |\n| known issues | labels follow the rule of their date |\n\n> **Write the card while you build the data.** Written afterwards, it describes what you remember, not what you did.","notes":"The capstone repository needs a data card; this is its template. The leakage line stays open until Lab 1.3. The known-issues line leads into the stretch: records decided before the turtle-beach rule.","minutes":null,"lo":["LO2"]},{"id":"stale-labels","n":21,"title":"The rules changed in March 2026; 150 old records still approve","kind":"content","session":2,"hash":"c510efed","md":"#### [day1#stale-labels] The rules changed in March 2026; 150 old records still approve\n\n*A planted problem*\n\n- Al-Hamsa Turtle Beach (E7) is protected from 1 March 2026.\n- Events, works and camping there are now referred.\n- Of 210 complete such records in the training set, 160 were decided before the change, and **150 of them approve**.\n\n- **Three choices.** Drop them, relabel them with today's rule, or keep the date as an input. Each changes the card.","notes":"Counts from the stretch of Lab 1.2. The course keeps the stale labels in the supervised checkpoint on purpose: Day 3's officer edits are mostly about this zone, and preference tuning repairs it. In a real project, relabelling from the rule is usually the right choice when the rule is the only cause of the change.","minutes":null,"lo":["LO2"]},{"id":"check-mixtures","n":22,"title":"Why fix the mixture size?","kind":"quiz","session":2,"hash":"c6db70f8","md":"#### [day1#check-mixtures] Why fix the mixture size?\n\n*Checkpoint*\n\n**Question:** You compare a 3,000-example permit-only run with a run on the same 3,000 permit examples plus 3,000 general ones, same steps. The second forgets less. What can you conclude?\n\n- A. Mixing general data prevents forgetting\n- B. Larger datasets always forget less\n- C. The base model forgets easily\n- D. Nothing yet: ratio and size both changed","notes":"Answer: D. Same steps with twice the data also means each permit example is seen half as often, a third change. Ask what the cleanest comparison would be.","minutes":null,"lo":["LO2"]},{"id":"lab-1-2","n":23,"title":"Three mixtures","kind":"lab","session":2,"hash":"8ef6e4a7","md":"#### [day1#lab-1-2] Three mixtures\n\nLab 1.2 · 25 min\n\nBuild three mixtures of permit pairs and general bilingual instructions and predict, then check on provided runs, which forgets least\n\n[D1_2_mixtures.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_2_mixtures.ipynb)\n\n- [ ] Screen the sources: licence and personal data (6 min)\n- [ ] Build three mixtures: 100/0, 80/20 and 50/50 (6 min)\n- [ ] Predict, in writing, which forgets least (3 min)\n- [ ] Check on the provided runs: task, general, safety (6 min)\n- [ ] Write the data card (4 min)\n- [ ] ✱ Stretch: Drop the records decided before the turtle-beach rule and say what changes in the card","notes":"AI-tutor lab. The prediction cell is not graded: insist that it is written before the runs are opened. Typical problems: dropping every row whose licence contains \"BY\" instead of \"NC\"; masking the text but forgetting to keep the masked copy. Expected: 426 rows dropped, 160 applications masked, 2,400 permit examples in m80.","minutes":null,"lo":[]},{"id":"s3","n":24,"title":"Synthetic data and its validation","kind":"section","session":3,"hash":"28b40e09","md":"#### [day1#s3] Synthetic data and its validation\n\n*Session 3*\n\n- Generate teacher answers under the teacher's terms of use\n- Filter them with rules and a grader that each catch different faults\n- Measure near-duplication and leakage against the evaluation set","notes":"","minutes":null,"lo":["LO2"]},{"id":"teacher-candidates","n":25,"title":"A teacher's answer is a candidate, not a label","kind":"content","session":3,"hash":"27bc746c","md":"#### [day1#teacher-candidates] A teacher's answer is a candidate, not a label\n\n*Synthetic data*\n\n1. **Generate** teacher answers\n2. **Rules** schema, fee table\n3. **Grader** fields against the text\n4. **Duplicates** near-copies\n5. **Leakage** against evaluation\n\nThe authority has 600 applications nobody labelled. A larger teacher can label them; each stage removes a different kind of fault.","notes":"The teacher in the labs is the course's 1.4-million-parameter teacher on a processor, or an Apache-2.0 open-weight model on a Colab GPU. The pipeline is the same at any size. AE-310 built a version of this for tool calls; here the new parts are the grader and the leakage report against a fixed evaluation set.","minutes":null,"lo":["LO2"]},{"id":"teacher-terms","n":26,"title":"Check whether the teacher's outputs may train another model","kind":"content","session":3,"hash":"642f5e6c","md":"#### [day1#teacher-terms] Check whether the teacher's outputs may train another model\n\n*The teacher's terms*\n\n- A licence can allow use of a model and still restrict training on its outputs.\n- Acceptable-use terms can exclude whole domains or uses.\n- Record the teacher, its version and its licence in the data card.\n- SDAIA's Generative AI Guidelines for Government ask users to understand the quality and sources of a system's training data.","notes":"Do not quote licence clauses from memory; open the model card. For the course's hub tier the teacher is Qwen2.5-1.5B-Instruct under Apache-2.0, checked in November 2026. The guideline line is from the section on using generative AI responsibly in SDAIA's Generative AI Guidelines for Government. Sources: the model card on the Hugging Face Hub; SDAIA Generative AI Guidelines for Government, listed in the README.","minutes":null,"lo":["LO2"]},{"id":"rules-and-grader","n":27,"title":"Rules check the answer; a grader checks it against the application","kind":"content","session":3,"hash":"243afaae","md":"#### [day1#rules-and-grader] Rules check the answer; a grader checks it against the application\n\n*Two filters, two kinds of fault*\n\n```python\n# file: Lab 1.3\ndef passes_rules(answer):\n    rec = E.parse_record(answer)\n    return (E.schema_valid(rec) and\n            rec[\"fee\"] == E.FEES[rec[\"type\"]][rec[\"days\"]])\n\ndef grade(text, answer):\n    # longest type and duration phrase in the text,\n    # the zone by code or place, a missing document,\n    # then the decision the published rules give\n    ...\n```\n\n- **Rules catch.** A record that does not parse, a value outside the regulations, a fee that is not the table's.\n- **Only the grader catches.** A consistent record for the wrong duration: a month read as two weeks.","notes":"The grader here is code because the record is verifiable; for free text it would be a model grader calibrated as in AE-303. Point out the longest-match detail: \"اسبوعين\" contains \"اسبوع\", so a naive grader reads two weeks as one.","minutes":null,"lo":["LO2"]},{"id":"teacher-funnel","n":28,"title":"Of 200 teacher answers, 139 reach the tuning data","kind":"content","session":3,"hash":"997ca0c0","md":"#### [day1#teacher-funnel] Of 200 teacher answers, 139 reach the tuning data\n\n*Measured: Lab 1.3*\n\n| Item | Value |\n| --- | --- |\n| teacher answers | 200 |\n| pass the rules | 188 |\n| pass the grader | 145 |\n| after near-duplicates | 141 |\n| after leakage | 139 |","notes":"A real run of the course's teacher on 200 pool requests. Against the hidden truth (the lab's stretch), 53 of the 200 answers were wrong: the rules removed 12 of them and the grader the other 41, and none of the 145 answers the grader kept is wrong. Participants of a real project never see the truth; they see only the funnel, which is why each stage must be justified on its own.","minutes":null,"lo":["LO2"]},{"id":"teacher-dialect","n":29,"title":"40 of 49 Gulf-dialect answers are wrong, and only 9 survive","kind":"content","session":3,"hash":"bbdedd31","md":"#### [day1#teacher-dialect] 40 of 49 Gulf-dialect answers are wrong, and only 9 survive\n\n*Where the teacher fails*\n\n| Language | Requests | Teacher wrong | Kept by the filters |\n| --- | --- | --- | --- |\n| English | 76 | 7 | 67 |\n| MSA | 75 | 6 | 69 |\n| Gulf dialect | 49 | 40 | 9 |\n\n- **The filters protect correctness, not coverage.** The data that survives is 9 Gulf examples in 139. A student tuned on it learns almost no Gulf dialect from the teacher.","notes":"From the same run, scored against the hidden truth. The Gulf faults are mostly durations (31 of 49: \"ثلاث شهور\" read as two weeks) and the type: \"شغل بحري\" (marine works) read as an event, 20 times. The course's teacher was trained without Gulf-dialect permits, which stands in for a real teacher that is weak in a dialect. Remedies: Gulf examples labelled by officers, or a teacher checked on the dialect before it is used. Lab 4.1 shows the student inheriting the gap.","minutes":null,"lo":["LO2"]},{"id":"duplicates-and-leaks","n":30,"title":"A duplicate doubles a weight; a leak inflates every later score","kind":"content","session":3,"hash":"1e01756f","md":"#### [day1#duplicates-and-leaks] A duplicate doubles a weight; a leak inflates every later score\n\n*The last two filters*\n\n- **Near-duplicates.** The pool holds applications sent twice with a changed space or full stop. Character 5-gram Jaccard similarity of 0.9 or more finds them: **4 pairs** among the kept answers.\n- **Leakage.** Some pool applications are near-copies of evaluation items. Kept, they would test memory, not skill: **2 found** and removed, each named in the leakage report.","notes":"The leakage report is part of LO2's evidence: the threshold, the method, the number of leaks and which evaluation items they matched. A leak count of zero is suspicious when the pool and the evaluation set come from the same office; say so in the report rather than celebrate it.","minutes":null,"lo":["LO2"]},{"id":"check-teacher","n":31,"title":"Which filter catches this answer?","kind":"quiz","session":3,"hash":"c79c1a7b","md":"#### [day1#check-teacher] Which filter catches this answer?\n\n*Checkpoint*\n\n**Question:** An applicant asks for a kiosk for شهر (a month). The teacher answers `{\"type\":\"kiosk\",\"zone\":\"E3\",\"days\":14,\"fee\":550,\"decision\":\"approve\"}`. Which stage removes it?\n\n- A. The rule filter: the fee is wrong\n- B. The near-duplicate check\n- C. The grader: the days do not match the application\n- D. The leakage check","notes":"Answer: C. Duration errors in Gulf dialect are the most common teacher fault in the lab's run: 31 of 49 Gulf answers.","minutes":null,"lo":["LO2"]},{"id":"lab-1-3","n":32,"title":"Teacher examples","kind":"lab","session":3,"hash":"0256be6f","md":"#### [day1#lab-1-3] Teacher examples\n\nLab 1.3 · 25 min\n\nGenerate 200 teacher examples, filter them with rules and a grader, and measure duplication and leakage\n\n[D1_3_teacher_data.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_3_teacher_data.ipynb)\n\n- [ ] Generate 200 teacher answers for pool requests (5 min)\n- [ ] Rule filter: schema, zone codes and the fee table (5 min)\n- [ ] Grader filter: every field supported by the request (6 min)\n- [ ] Near-duplicates inside the set (4 min)\n- [ ] Leakage against the 200-item evaluation set (5 min)\n- [ ] ✱ Stretch: Check each filter against the pool's hidden truth: what did it keep that was wrong?","notes":"AI-tutor lab. Generation takes about a minute on a processor. Typical problems: matching the shortest phrase instead of the longest; removing both copies of a near-duplicate pair; passing the evaluation set as the first argument of E.leaks. Expected funnel: 200, 188, 145, 141, 139; 4 near-duplicate pairs; 2 leaks (EV-0003 and EV-0117).","minutes":null,"lo":[]},{"id":"s4","n":33,"title":"Memory and compute accounting","kind":"section","session":4,"hash":"9ba3aa89","md":"#### [day1#s4] Memory and compute accounting\n\n*Session 4*\n\n- Compute training memory per parameter for full, adapter and quantised-adapter tuning\n- Check the arithmetic against a measured optimiser\n- Choose a model size and set-up that fit a memory budget","notes":"","minutes":null,"lo":["LO3"]},{"id":"sixteen-bytes","n":34,"title":"Full tuning holds 16 bytes per parameter before any activation","kind":"content","session":4,"hash":"cbb78d41","md":"#### [day1#sixteen-bytes] Full tuning holds 16 bytes per parameter before any activation\n\n*Memory accounting*\n\n| Item | Value |\n| --- | --- |\n| weights, 16-bit | 2 |\n| gradients, 16-bit | 2 |\n| master weights, 32-bit | 4 |\n| first moment | 4 |\n| second moment | 4 |\n\n> **Mixed precision does not halve memory.** Twelve of the sixteen bytes are optimiser state in 32-bit precision.","notes":"Mixed-precision Adam: 2 bytes of 16-bit weights, 2 of gradients, and 12 of optimiser state (32-bit master copy, first and second moment). This is the accounting of the ZeRO paper (Rajbhandari et al.), which names the optimiser state as the largest part. AI-off session: no assistant in the lab, and say why: participants must be able to do this arithmetic in a design review.","minutes":null,"lo":["LO3"]},{"id":"measured-optimiser","n":35,"title":"On the course model, prediction and measurement agree to the byte","kind":"content","session":4,"hash":"9efda8af","md":"#### [day1#measured-optimiser] On the course model, prediction and measurement agree to the byte\n\n*Check the arithmetic against a measurement*\n\n| Held after one AdamW step, 32-bit | Bytes |\n| --- | --- |\n| weights (4 per parameter) | 1,723,008 |\n| gradients (4) | 1,723,008 |\n| optimiser state (8) | 3,446,016 |\n| total = 430,752 × 16 | 6,892,032 |\n\nIn 32-bit training there is no separate master copy, so the same 16 bytes split 4, 4 and 8. The formula is checked before it is trusted at 1.5 billion parameters.","notes":"From Lab 1.4 step 2: post.memory_bytes sums the bytes of every tensor the model and the optimiser hold. A participant who predicts 8 bytes per parameter forgot the optimiser; one who predicts 12 forgot the gradients.","minutes":null,"lo":["LO3"]},{"id":"count-from-config","n":36,"title":"Count the parameters before you count the bytes","kind":"content","session":4,"hash":"a8a24892","md":"#### [day1#count-from-config] Count the parameters before you count the bytes\n\n*From a configuration file*\n\n```python\n# file: Lab 1.4\nkv = kv_heads * (h // heads)      # shared key-value heads\nattn = h*h + h + 2*(h*kv + kv) + h*h\nmlp = 3 * h * inter\nper_layer = attn + mlp + 2*h      # two norms\ntotal = vocab*h + layers*per_layer + h\n```\n\n| Candidate | Parameters |\n| --- | --- |\n| 0.5B | 0.49 billion |\n| 1.5B | 1.54 billion |\n| 3B | 3.09 billion |","notes":"The three shapes are copied from the published config.json of the Qwen2.5 0.5B, 1.5B and 3B instruction models (labs/data/candidates.json). Grouped-query attention makes the key and value projections small: two key-value heads here. The tied embedding is counted once. The biases are this family's; other families have none.","minutes":null,"lo":["LO3"]},{"id":"three-methods","n":37,"title":"An adapter's frozen base costs 2 bytes a parameter; a 4-bit base half a byte","kind":"content","session":4,"hash":"3a5923fe","md":"#### [day1#three-methods] An adapter's frozen base costs 2 bytes a parameter; a 4-bit base half a byte\n\n*Before sharding*\n\n| Candidate | Adapter parameters, rank 16 | Full, GB | Adapter, GB | 4-bit adapter, GB |\n| --- | --- | --- | --- | --- |\n| 0.5B | 8,798,208 | 7.9 | 1.1 | 0.4 |\n| 1.5B | 18,464,768 | 24.7 | 3.4 | 1.1 |\n| 3B | 29,933,568 | 49.4 | 6.7 | 2.0 |\n\nWeights, gradients and optimiser state only; activations come on top. One GPU here has 24 GB.","notes":"Adapter: rank 16 on all seven projections of every layer; its parameters pay the full 16 bytes, the frozen base pays 2 (16-bit, no gradient, no optimiser state). The 4-bit base is about half a byte per parameter; the quantisation constants add a little, which the lab leaves out. LoRA and QLoRA papers are in the sources.","minutes":null,"lo":["LO3"]},{"id":"sharding-stages","n":38,"title":"Full sharding splits weights, gradients and optimiser state over the GPUs","kind":"content","session":4,"hash":"98c603df","md":"#### [day1#sharding-stages] Full sharding splits weights, gradients and optimiser state over the GPUs\n\n*What sharding divides*\n\n| Strategy | Optimiser state | Gradients | Weights |\n| --- | --- | --- | --- |\n| Data parallel | replicated | replicated | replicated |\n| ZeRO stage 1 | sharded | replicated | replicated |\n| ZeRO stage 2 | sharded | sharded | replicated |\n| ZeRO stage 3, PyTorch FSDP full shard | sharded | sharded | sharded |\n\n> **The price is communication.** Each layer's weights are gathered before it runs and its gradients scattered after.","notes":"DeepSpeed ZeRO and PyTorch FSDP are interchangeable examples of the same idea; their official documentation is in the sources. Stage 1 alone already captures most of the possible saving, because the optimiser state is 12 of the 16 bytes. Day 2 session 4 reads a log where communication is visible.","minutes":null,"lo":["LO3"]},{"id":"sharded-fit","n":39,"title":"Sharded over four GPUs, even the 3B candidate can be fully tuned","kind":"content","session":4,"hash":"22fe4c91","md":"#### [day1#sharded-fit] Sharded over four GPUs, even the 3B candidate can be fully tuned\n\n*Four GPUs of 24 GB, 30% kept for activations*\n\n| Full tuning, GB per GPU | None | ZeRO-1 | ZeRO-3 |\n| --- | --- | --- | --- |\n| 0.5B | 7.9 | 3.5 | 2.0 |\n| 1.5B | 24.7 ✗ | 10.8 | 6.2 |\n| 3B | 49.4 ✗ | 21.6 ✗ | 12.3 |\n\nThe limit is 16.8 GB of the 24: the rest is kept for activations, buffers and fragmentation.","notes":"From Lab 1.4 step 4. The 30% headroom is a course assumption; a real run measures its activations with the batch and sequence length it will use. ✗ marks a set-up over the limit.","minutes":null,"lo":["LO3"]},{"id":"activations","n":40,"title":"Activations grow with batch and sequence, and checkpointing trades them for compute","kind":"content","session":4,"hash":"61266418","md":"#### [day1#activations] Activations grow with batch and sequence, and checkpointing trades them for compute\n\n*What sharding does not divide*\n\n| Item | Value |\n| --- | --- |\n| 0.5B, no checkpointing | 6.0 GB |\n| 1.5B, no checkpointing | 12.0 GB |\n| 3B, no checkpointing | 20.5 GB |\n| 3B, with checkpointing | 1.2 GB |\n\nBatch of 4 sequences of 2,048 tokens per GPU; rough figures, without attention scores.","notes":"The rule of thumb is 34 bytes per token per hidden unit per layer in 16-bit precision without the attention scores, from Korthikanti et al. (2022); with full activation checkpointing a layer keeps its input, about 2 bytes, and recomputes the rest, costing about a third more compute. These are estimates for planning, to be replaced by a measured peak. Lab 1.4 stretch.","minutes":null,"lo":["LO3"]},{"id":"pick-a-setup","n":41,"title":"The 3B candidate fits when sharded, and its licence rules it out","kind":"content","session":4,"hash":"b48f7d9c","md":"#### [day1#pick-a-setup] The 3B candidate fits when sharded, and its licence rules it out\n\n*Memory is not the only constraint*\n\n- **Chosen.** The 1.5B candidate, full tuning, full sharding over four GPUs: about 6.2 GB per GPU, room for long sequences, Apache-2.0.\n- **Fallback.** An adapter on the same model if Day 2 shows full tuning buys nothing the adapter does not.\n\n> **Write the reasons next to the numbers.** A set-up chosen on memory alone can fail on its licence, its cost, or its result.","notes":"This is the answer of Lab 1.4 step 5, not the only defensible one: the 0.5B full or the 1.5B adapter are fine with reasons. The 3B with a research licence is not, for a fee-charging service, unless the authority's lawyers say otherwise.","minutes":null,"lo":["LO3","LO1"]},{"id":"check-memory","n":42,"title":"How much does each GPU hold?","kind":"quiz","session":4,"hash":"293c8e35","md":"#### [day1#check-memory] How much does each GPU hold?\n\n*Checkpoint*\n\n**Question:** A 3-billion-parameter model is fully tuned with mixed-precision AdamW, fully sharded over four GPUs. How many gigabytes of weights, gradients and optimiser state does each GPU hold? (Use 3.0 billion, ignore activations.)\n\n*Answer with a number, in GB*","notes":"Answer: 12 GB. Common wrong answers: 6 (forgot the optimiser state, 2 + 2 + 2), 48 (forgot to shard), 3 (divided 12 bytes of optimiser state only). AI-off: no assistant, no calculator app beyond a phone's.","minutes":null,"lo":["LO3"]},{"id":"lab-1-4","n":43,"title":"Memory budget","kind":"lab","session":4,"hash":"74c5dd31","md":"#### [day1#lab-1-4] Memory budget\n\nLab 1.4 · 25 min\n\nCompute memory for full tuning, adapters and quantised adapters at three model sizes, with and without sharding over four GPUs, and pick a set-up\n\n[D1_4_memory.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_4_memory.ipynb)\n\n- [ ] Bytes per parameter: weights, gradients, optimiser state (5 min)\n- [ ] Check the formula against a measured optimiser (5 min)\n- [ ] Full, adapter and 4-bit adapter at three sizes (6 min)\n- [ ] Shard over four GPUs and recompute (5 min)\n- [ ] Pick a set-up and write why (4 min)\n- [ ] ✱ Stretch: Add activation memory for 2,048-token sequences, with and without checkpointing","notes":"AI-off lab: assistants closed. Typical problems: counting the key and value projections as h by h (forgetting the shared key-value heads); applying the 16 bytes to the frozen base of an adapter. Expected: 0.49, 1.54 and 3.09 billion parameters; 6,892,032 bytes measured on the course model; ZeRO-3 per-GPU figures 2.0, 6.2 and 12.3 GB.","minutes":null,"lo":[]},{"id":"wrap-up","n":44,"title":"Three things to keep","kind":"content","session":4,"hash":"2cf95421","md":"#### [day1#wrap-up] Three things to keep\n\n*Day 1 · wrap-up*\n\n- **Gap first.** Measure the strongest baseline that needs no training; the gap to the target is the case for tuning.\n- **Data before steps.** Screen licences and personal data, mix against forgetting, filter teacher answers, and report leakage.\n- **Bytes before GPUs.** Sixteen bytes a parameter for full tuning; sharding divides them; activations and licences decide the rest.","notes":"Ask each participant to write their decision-memo lines from Lab 1.1 in their own words. Tomorrow the training starts.","minutes":null,"lo":[]},{"id":"next","n":45,"title":"Day 2: Supervised tuning","kind":"content","session":4,"hash":"a09dd645","md":"#### [day1#next] Day 2: Supervised tuning\n\n*Next*\n\nFull tuning against adapters, the settings that matter, what tuning breaks, and a sharded run. Finish any Day 1 lab at home; Day 2 starts from supplied files.","notes":"On Colab, Day 2's first lab is faster on a GPU runtime; on a laptop, quick mode keeps it to a few minutes. No reading required.","minutes":null,"lo":[]}],"activities":[{"id":"check-baseline-q1","slide":"check-baseline","type":"single","prompt":"Nawras scores 0.100 prompted alone and 0.685 with three retrieved passages, against a target of 0.90. A colleague's memo says tuning closes a gap of 0.80. What is wrong with the memo?","options":[{"key":"A","text":"Nothing: 0.80 is the gap from the prompt-only score"},{"key":"B","text":"It measures the gap from the weaker baseline; the gap is 0.215"},{"key":"C","text":"It should report the target, 0.90, as the gap"},{"key":"D","text":"The two baselines cannot be compared with a tuned model"}],"correct":[1],"explanation":"A tuned model is worth its cost only against the best option that needs no training: prompt plus retrieval, at 0.685.","misconceptions":["Treats the prompt-only score as the baseline: tuning must beat the strongest option that needs no training","","Confuses the target with the gap: the target is fixed by the office, the gap is measured","Thinks retrieval and tuning cannot be compared because one changes the prompt"],"lo":["LO1"]},{"id":"check-mixtures-q1","slide":"check-mixtures","type":"single","prompt":"You compare a 3,000-example permit-only run with a run on the same 3,000 permit examples plus 3,000 general ones, same steps. The second forgets less. What can you conclude?","options":[{"key":"A","text":"Mixing general data prevents forgetting"},{"key":"B","text":"Larger datasets always forget less"},{"key":"C","text":"The base model forgets easily"},{"key":"D","text":"Nothing yet: ratio and size both changed"}],"correct":[3],"explanation":"Two things changed at once. Keep the size fixed and vary only the ratio, as the three recipes do.","misconceptions":["Ignores that the second run also saw twice the data, so size and ratio are confounded","Assumes more data always means less forgetting, which the comparison does not test","Reads the result as a property of the base model, not of the recipe",""],"lo":["LO2"]},{"id":"check-teacher-q1","slide":"check-teacher","type":"single","prompt":"An applicant asks for a kiosk for شهر (a month). The teacher answers {\"type\":\"kiosk\",\"zone\":\"E3\",\"days\":14,\"fee\":550,\"decision\":\"approve\"}. Which stage removes it?","options":[{"key":"A","text":"The rule filter: the fee is wrong"},{"key":"B","text":"The near-duplicate check"},{"key":"C","text":"The grader: the days do not match the application"},{"key":"D","text":"The leakage check"}],"correct":[2],"explanation":"The record is internally consistent, so the rules pass it. Only a check against the application sees that a month is 30 days.","misconceptions":["Thinks the rule filter reads the application; it checks only the answer, and 550 is the table's fee for 14 days","Confuses a wrong answer with a repeated one","","Thinks a wrong label is a leak; leakage is about overlap with the evaluation set"],"lo":["LO2"]},{"id":"check-memory-q1","slide":"check-memory","type":"numeric","prompt":"A 3-billion-parameter model is fully tuned with mixed-precision AdamW, fully sharded over four GPUs. How many gigabytes of weights, gradients and optimiser state does each GPU hold? (Use 3.0 billion, ignore activations.)","options":[],"correct":[],"explanation":"3.0 billion × 16 bytes = 48 GB in all; full sharding divides it by four: 12 GB per GPU.","misconceptions":[],"lo":["LO3"],"answer":12,"tolerance":0.5,"unit":"GB"}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day1.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

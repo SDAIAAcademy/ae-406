@@ -1,0 +1,12 @@
+{
+ "verdicts": {
+  "r32_lr0.0003": "good",
+  "r32_lr0.001": "good",
+  "r32_lr0.003": "good",
+  "r32_lr0.03": "diverged",
+  "r4_lr0.0003": "under-trained",
+  "r4_lr0.001": "good",
+  "r4_lr0.003": "good",
+  "r4_lr0.03": "good"
+ }
+}

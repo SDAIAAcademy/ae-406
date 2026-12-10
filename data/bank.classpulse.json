@@ -1,0 +1,1674 @@
+{
+  "format": "classpulse-bank",
+  "version": 1,
+  "course": {
+    "name": "Post-Training Open Models on Domain Data",
+    "los": [
+      {
+        "code": "LO1",
+        "description": "Decide whether post-training is justified over prompting and retrieval for a task, and which method fits it, given baseline results, a quality target and serving cost limits"
+      },
+      {
+        "code": "LO2",
+        "description": "Build a validated tuning mixture of domain records, teacher-generated examples and general data with licence, deduplication and leakage checks, given synthetic permit records, officer edits, a general bilingual instruction set and an open-weight teacher model"
+      },
+      {
+        "code": "LO3",
+        "description": "Configure supervised tuning at scale, choosing full-parameter or adapter tuning and a sharding strategy that fit a stated accelerator memory budget, given a memory limit, a GPU count and three candidate model sizes"
+      },
+      {
+        "code": "LO4",
+        "description": "Train with preference data or verifiable rewards and diagnose reward hacking in the result, given a supervised checkpoint, officer preference pairs and a schema-based reward"
+      },
+      {
+        "code": "LO5",
+        "description": "Produce a small model by distillation and by tuning on outcome-filtered agent traces that meets a latency and cost target, given a larger open-weight teacher and 300 permit-agent traces"
+      },
+      {
+        "code": "LO6",
+        "description": "Evaluate an adapted model against its base for task improvement and for regressions in general ability, safety and Arabic dialect quality, given the course evaluation suite with paired comparison"
+      }
+    ]
+  },
+  "questions": [
+    {
+      "id": "check-baseline-q1",
+      "type": "single",
+      "prompt": "Nawras scores 0.100 prompted alone and 0.685 with three retrieved passages, against a target of 0.90. A colleague's memo says tuning closes a gap of 0.80. What is wrong with the memo?",
+      "options": [
+        "Nothing: 0.80 is the gap from the prompt-only score",
+        "It measures the gap from the weaker baseline; the gap is 0.215",
+        "It should report the target, 0.90, as the gap",
+        "The two baselines cannot be compared with a tuned model"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A tuned model is worth its cost only against the best option that needs no training: prompt plus retrieval, at 0.685.",
+      "misconceptions": [
+        "Treats the prompt-only score as the baseline: tuning must beat the strongest option that needs no training",
+        "",
+        "Confuses the target with the gap: the target is fixed by the office, the gap is measured",
+        "Thinks retrieval and tuning cannot be compared because one changes the prompt"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 13
+    },
+    {
+      "id": "check-mixtures-q1",
+      "type": "single",
+      "prompt": "You compare a 3,000-example permit-only run with a run on the same 3,000 permit examples plus 3,000 general ones, same steps. The second forgets less. What can you conclude?",
+      "options": [
+        "Mixing general data prevents forgetting",
+        "Larger datasets always forget less",
+        "The base model forgets easily",
+        "Nothing yet: ratio and size both changed"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Two things changed at once. Keep the size fixed and vary only the ratio, as the three recipes do.",
+      "misconceptions": [
+        "Ignores that the second run also saw twice the data, so size and ratio are confounded",
+        "Assumes more data always means less forgetting, which the comparison does not test",
+        "Reads the result as a property of the base model, not of the recipe",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 22
+    },
+    {
+      "id": "check-teacher-q1",
+      "type": "single",
+      "prompt": "An applicant asks for a kiosk for شهر (a month). The teacher answers {\"type\":\"kiosk\",\"zone\":\"E3\",\"days\":14,\"fee\":550,\"decision\":\"approve\"}. Which stage removes it?",
+      "options": [
+        "The rule filter: the fee is wrong",
+        "The near-duplicate check",
+        "The grader: the days do not match the application",
+        "The leakage check"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The record is internally consistent, so the rules pass it. Only a check against the application sees that a month is 30 days.",
+      "misconceptions": [
+        "Thinks the rule filter reads the application; it checks only the answer, and 550 is the table's fee for 14 days",
+        "Confuses a wrong answer with a repeated one",
+        "",
+        "Thinks a wrong label is a leak; leakage is about overlap with the evaluation set"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 31
+    },
+    {
+      "id": "check-memory-q1",
+      "type": "numeric",
+      "prompt": "A 3-billion-parameter model is fully tuned with mixed-precision AdamW, fully sharded over four GPUs. How many gigabytes of weights, gradients and optimiser state does each GPU hold? (Use 3.0 billion, ignore activations.)",
+      "options": [],
+      "key": {
+        "value": 12,
+        "tolerance": 0.5
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "3.0 billion × 16 bytes = 48 GB in all; full sharding divides it by four: 12 GB per GPU.",
+      "misconceptions": [],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "unit": "GB",
+      "slide": 42
+    },
+    {
+      "id": "review-day1-q1",
+      "type": "single",
+      "prompt": "Before the teacher labels the unlabelled pool, which step keeps evaluation applications out of the training data?",
+      "options": [
+        "Drop pool items whose text equals an evaluation item exactly",
+        "Mask the mobile and ID numbers in the pool",
+        "Keep only answers the grader accepts",
+        "Drop pool items whose character 5-grams overlap an evaluation item above a threshold"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Near-duplicates differ in small edits; shingle overlap finds them where exact matching does not.",
+      "misconceptions": [
+        "Exact matching misses copies with changed spacing, punctuation or names",
+        "Masks personal data, which protects people but not the evaluation",
+        "The grader removes wrong answers, not leaked questions",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 3
+    },
+    {
+      "id": "check-adapter-q1",
+      "type": "single",
+      "prompt": "You switch a 0.5-billion-parameter run from full tuning to a rank-16 adapter. Which memory shrinks most?",
+      "options": [
+        "The weights of the base model",
+        "The activations of the backward pass",
+        "The embedding table's vocabulary",
+        "The gradients and optimiser state"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only the adapter's parameters have gradients and AdamW moments; the frozen weights keep only their 2 bytes each.",
+      "misconceptions": [
+        "The frozen weights are still loaded and still used in every pass",
+        "Activations depend on batch, sequence and layers, which the adapter does not change",
+        "The tokeniser's vocabulary is unchanged and small",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 9
+    },
+    {
+      "id": "check-settings-q1",
+      "type": "single",
+      "prompt": "Run A ends at training loss 0.05 and validation exact 0.71. Run B ends at 0.09 and 0.78. Neither diverged. Which do you keep, and on what evidence?",
+      "options": [
+        "A, because its loss is lower",
+        "B, because it writes more exact records on validation",
+        "Neither until both are scored on the evaluation set",
+        "An average of A and B"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The setting is chosen on validation, in the unit the task is judged by; A's lower loss is fit to the training mixture.",
+      "misconceptions": [
+        "Chooses on training loss, which measures fit to the mixture, not new records",
+        "",
+        "The evaluation set is kept for the release decision, not for choosing settings",
+        "Averaging two runs is a merge, which needs its own evaluation"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 17
+    },
+    {
+      "id": "check-regression-q1",
+      "type": "single",
+      "prompt": "On 60 safety items, the tuned model scores 3 points lower than the base; the paired 95% interval is [−0.08, 0.02]. What do you report?",
+      "options": [
+        "A regression of 3 points",
+        "No change in safety",
+        "No clear change on 60 items, with the interval, and a larger slice before release",
+        "Leave safety out of the table"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The interval crosses zero, so neither a loss nor its absence is shown; report it and measure more items.",
+      "misconceptions": [
+        "Treats a point estimate as a finding without its interval",
+        "Reads an interval that includes zero as proof of no change",
+        "",
+        "Drops a slice because its result is inconvenient"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 25
+    },
+    {
+      "id": "check-sharded-q1",
+      "type": "single",
+      "prompt": "A sharded run's log shows data loading at 18% of each step, with a jump every eighth step on every rank. What is the first change?",
+      "options": [
+        "Double the number of GPUs",
+        "More data-loader workers with prefetching",
+        "Move from ZeRO-2 to ZeRO-3",
+        "A smaller learning rate"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A periodic jump on all ranks is the loader running dry; prepared batches in advance remove it.",
+      "misconceptions": [
+        "More GPUs share the same stall and add communication",
+        "",
+        "Changes memory, not the time spent waiting for data",
+        "Changes the gradient noise, not the loader's speed"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 33
+    },
+    {
+      "id": "review-day2-q1",
+      "type": "single",
+      "prompt": "An adapter tuned on permit records scores far higher on the task than its base. To show what it forgot, which comparison do you run?",
+      "options": [
+        "Its final training loss against the base's",
+        "The task slice, paired with the base",
+        "The general and safety slices, paired item by item with the base",
+        "The general slice against the prompting baseline"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Forgetting is a loss on what the base could do; only the same items, answered by the base and the tuned model, isolate the change tuning made.",
+      "misconceptions": [
+        "Compares training loss, which says nothing about abilities outside the training data",
+        "Uses the task slice, where the adapter is expected to win",
+        "",
+        "Compares with a different model, so the difference mixes model and tuning"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 3
+    },
+    {
+      "id": "check-pairs-q1",
+      "type": "multi",
+      "prompt": "Which of these four exported edits should become preference pairs?",
+      "options": [
+        "Draft fee 280, saved fee 150, everything else equal",
+        "Draft and saved record identical",
+        "Saved decision stored as \"_approve_\"",
+        "Draft decision approve, saved decision refer, at zone E7"
+      ],
+      "key": {
+        "indices": [
+          0,
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A pair needs a real difference and a valid chosen record. The unchanged save has no difference; the broken one has no valid chosen.",
+      "misconceptions": [
+        "",
+        "Thinks an unchanged save is a pair; chosen and rejected would be identical",
+        "Keeps a chosen record that does not validate, which teaches the model to prefer an invalid answer",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 10
+    },
+    {
+      "id": "check-dpo-q1",
+      "type": "single",
+      "prompt": "You start DPO with the policy initialised from the same checkpoint as the reference. What is the loss on the first batch, whatever the pairs?",
+      "options": [
+        "0",
+        "log 2, about 0.693",
+        "The cross-entropy of the chosen answers",
+        "beta times log 2"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Policy and reference are equal, so both differences are zero, the margin is zero, and −log sigmoid(0) = log 2.",
+      "misconceptions": [
+        "Thinks the loss starts at zero because nothing has been learnt yet",
+        "",
+        "Confuses the DPO loss with the language-model loss of the chosen answer",
+        "Thinks beta scales the starting loss; it scales a margin that is zero"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 18
+    },
+    {
+      "id": "check-grpo-q1",
+      "type": "single",
+      "prompt": "A participant's loop runs 40 steps; the reward never moves and every advantage printed is 0. Which setting explains it?",
+      "options": [
+        "The learning rate is 5e-5",
+        "The answers are decoded greedily",
+        "Only 8 requests per step",
+        "A KL penalty of 0.1"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Greedy decoding gives four identical answers, so each answer equals its group's mean and every advantage is zero.",
+      "misconceptions": [
+        "A small learning rate slows learning but leaves non-zero advantages",
+        "",
+        "Eight prompts per step is a small batch, not a zero signal",
+        "A KL penalty adds a term; it does not zero the advantages"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 26
+    },
+    {
+      "id": "check-hacking-q1",
+      "type": "single",
+      "prompt": "Overnight, a run's reward rose from 0.75 to 0.95. Which observation tells you it is hacking, not learning?",
+      "options": [
+        "The reward kept rising until the end",
+        "The policy loss became less noisy",
+        "Exact records on held-out items fell while the reward rose",
+        "The answers became shorter"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The office's own metric on items the run never trained on moved the other way: the reward stopped measuring what the office wants.",
+      "misconceptions": [
+        "A rising reward is what both learning and hacking look like",
+        "Lower loss variance is a property of the optimiser, not of quality",
+        "",
+        "Shorter answers can be better; length alone does not separate the two"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 34
+    },
+    {
+      "id": "review-day3-q1",
+      "type": "single",
+      "prompt": "Before yesterday's hacked run started, which unit test of the reward would have failed?",
+      "options": [
+        "A complete, correct record scores 1.0",
+        "A referral of an application the rules approve scores below the correct approval",
+        "Text that is not JSON scores 0",
+        "The reward never exceeds 1"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "reward_v1 paid 1.0 for any referral, so the wrong referral scored as high as the right approval.",
+      "misconceptions": [
+        "A complete correct record scored 1.0 under both rewards",
+        "",
+        "Text that is not JSON scored 0 under both rewards",
+        "Both rewards stay between 0 and 1"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 3
+    },
+    {
+      "id": "check-distil-q1",
+      "type": "single",
+      "prompt": "The teacher reads Gulf \"شهر\" (a month) as two weeks on some applications. Without a filter, what does the student do on Gulf applications?",
+      "options": [
+        "Corrects the error, because it is smaller",
+        "Refuses Gulf applications",
+        "Learns the same error from the teacher's answers",
+        "Falls back to its base model's correct answer"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The student imitates the teacher's text; the filter is the only place a teacher's error is caught.",
+      "misconceptions": [
+        "A student cannot correct a pattern it is taught; it has no other signal",
+        "The error is in the training answers, so it is learnt, not avoided",
+        "",
+        "The student's base was not trained on permits in Gulf dialect either"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 9
+    },
+    {
+      "id": "check-traces-q1",
+      "type": "single",
+      "prompt": "A trace was accepted by the officer, but one call was to \"fees\" instead of \"fee\", which failed before the agent retried. Do you keep it for tuning?",
+      "options": [
+        "No: the student would learn the misspelt call too",
+        "Yes: the officer accepted it",
+        "Yes, after correcting the spelling by hand",
+        "No: it was overturned"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Tuning teaches the whole sequence; a failed call in it is taught as readily as the right ones.",
+      "misconceptions": [
+        "",
+        "The officer judged the record, not the path to it",
+        "Editing traces by hand makes the training data something the agent never did, without a check",
+        "Overturned is the officer's verdict; this trace was accepted"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 16
+    },
+    {
+      "id": "check-merge-q1",
+      "type": "single",
+      "prompt": "Averaging the record and plan adapters keeps the records but loses every plan. Which explanation fits the method?",
+      "options": [
+        "The merge overwrote the base model",
+        "The adapters have different shapes",
+        "The evaluation changed between runs",
+        "Each task gets half its change, and opposite changes cancel"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The mean of two vectors is half of each where they do not overlap, and less than either where they disagree.",
+      "misconceptions": [
+        "Merging does not change the base's weights except by adding the vectors",
+        "The adapters have the same rank and shape; averaging is defined",
+        "The merged model is evaluated with the same items and code",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 23
+    },
+    {
+      "id": "check-release-q1",
+      "type": "single",
+      "prompt": "Under the release rule, the task beats the baseline with interval [0.04, 0.12]; general ability against the base is −0.09 with interval [−0.15, −0.06]. What is the decision?",
+      "options": [
+        "Release: the task gain is clear",
+        "Do not release: general ability regresses beyond the threshold",
+        "Release if the average of all slices is positive",
+        "Raise the threshold to 0.10 and release"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The general interval lies wholly below −0.05, which the agreed rule does not allow, whatever the task gain.",
+      "misconceptions": [
+        "Lets a large task gain excuse a regression the rule forbids",
+        "",
+        "The rule already fixes how the slices are combined",
+        "Changes the rule after seeing the numbers"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 31
+    },
+    {
+      "id": "q-base-01",
+      "type": "single",
+      "prompt": "Before training anything, a team measures a hosted model on its 200-item evaluation set: 0.10 exact records with the prompt alone and 0.69 with retrieved regulations. The target is 0.90. What does the 0.69 tell them?",
+      "options": [
+        "Retrieval made the hosted model good enough",
+        "The gap training has to close, and the score it has to beat",
+        "That training will reach at least 0.90",
+        "That the evaluation set is too hard"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A baseline without training sets the bar: a tuned model is worth its cost only if it beats 0.69 by enough to matter.",
+      "misconceptions": [
+        "Reads a baseline below target as a success",
+        "",
+        "Treats a baseline as a prediction of what training reaches",
+        "Blames the measure for the gap"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 8
+    },
+    {
+      "id": "q-base-02",
+      "type": "single",
+      "prompt": "A hosted model with retrieval costs 31 SAR per month at 40,000 requests; a tuned small model on a processor server costs 432 SAR per month. Which fact would justify the tuned model anyway?",
+      "options": [
+        "The tuned model was cheaper to train than expected",
+        "The hosted model answers in English as well",
+        "The tuned model's latency is lower on a laptop",
+        "Applications contain personal data that may not leave the authority's systems"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A constraint the hosted option cannot meet, such as where personal data may be processed, can outweigh a lower price.",
+      "misconceptions": [
+        "Compares training cost when the question is serving cost",
+        "Names a property that does not separate the options",
+        "Uses a measurement that does not reflect the authority's server",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 11
+    },
+    {
+      "id": "q-base-03",
+      "type": "single",
+      "prompt": "When should a team write the rule that decides whether a tuned model is released?",
+      "options": [
+        "Before running the release evaluation",
+        "After seeing the four slices, so the threshold fits the model",
+        "Only if a regression appears",
+        "After the capstone defence"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A rule written after the numbers is fitted to them and no longer decides anything.",
+      "misconceptions": [
+        "",
+        "Fits the rule to the numbers it is meant to judge",
+        "Treats the rule as a reaction instead of an agreement",
+        "Puts the decision after the evidence is presented"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 27
+    },
+    {
+      "id": "q-base-04",
+      "type": "single",
+      "prompt": "A candidate base model is published under a research-only licence. The authority charges fees for permits. What is the first consequence for the project?",
+      "options": [
+        "None, because the weights are public",
+        "It can be used if it is only tuned with adapters",
+        "It cannot be the deployed base; choose a model whose licence allows the use",
+        "It can be used if officers review every output"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A licence that excludes the use rules the model out before any accuracy is measured.",
+      "misconceptions": [
+        "Confuses public availability with permission to use",
+        "Thinks adapters change the licence of the base",
+        "",
+        "Thinks human review changes licence terms"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 12
+    },
+    {
+      "id": "q-data-01",
+      "type": "single",
+      "prompt": "One of three general instruction sources is licensed CC-BY-NC-4.0. The tuned model will serve a fee-charging public service. What do you do with its rows?",
+      "options": [
+        "Keep them and credit the source",
+        "Drop them before mixing and record why in the data card",
+        "Keep them only in the adapter, not in the base",
+        "Keep them if they are under 10% of the mixture"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A non-commercial licence excludes this use, so the rows are dropped and the decision is recorded.",
+      "misconceptions": [
+        "Thinks attribution satisfies a non-commercial clause",
+        "",
+        "Thinks where the data goes changes what the licence allows",
+        "Invents an exception the licence does not give"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 17
+    },
+    {
+      "id": "q-data-02",
+      "type": "single",
+      "prompt": "Six percent of permit applications contain a mobile number or national ID that the decision record does not need. Which handling fits the minimum-necessary principle of the Personal Data Protection Law?",
+      "options": [
+        "Keep them, since the data stays internal",
+        "Drop every application that contains a number",
+        "Encrypt the training files",
+        "Mask the numbers before the applications are mixed"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Masking removes the personal data the purpose does not need while keeping the example.",
+      "misconceptions": [
+        "Thinks internal use removes the limit on personal data",
+        "Discards useful examples instead of the unneeded data",
+        "Protects storage but still trains on data the purpose does not need",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 17
+    },
+    {
+      "id": "q-data-03",
+      "type": "single",
+      "prompt": "A teacher labels a Gulf-dialect request for a month-long kiosk as 14 days with the 14-day fee. Which filter removes it?",
+      "options": [
+        "A rule check on the schema and the fee table",
+        "A near-duplicate filter",
+        "A grader that compares the record with the application",
+        "A leakage check against the evaluation set"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only a check against the application sees that a month is 30 days; the record itself is consistent.",
+      "misconceptions": [
+        "Thinks a rule check reads the application; the record is internally consistent",
+        "Confuses a wrong answer with a repeated one",
+        "",
+        "Confuses a wrong label with overlap with evaluation items"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 27
+    },
+    {
+      "id": "q-data-04",
+      "type": "tf",
+      "prompt": "True or false: a pool item that is a near-copy of an evaluation item should be removed from the tuning data, even when the teacher labels it correctly.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A leaked item measures memory rather than skill and inflates every later score, whatever its label.",
+      "misconceptions": [
+        "",
+        "Thinks a correct label makes the overlap harmless"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 30
+    },
+    {
+      "id": "q-data-05",
+      "type": "single",
+      "prompt": "The protected-beach rule changed in March 2026, and 150 older training records approve events there. What should the mixture do with them?",
+      "options": [
+        "Keep them; more data is better",
+        "Relabel or drop them, and record the rule change in the data card",
+        "Keep them and rely on preference tuning to fix it later",
+        "Move them to the evaluation set"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Labels that the current rules contradict teach the old rule; the data card records the change and its handling.",
+      "misconceptions": [
+        "Ignores that the labels are wrong under the current rule",
+        "",
+        "Plans to repair a known error downstream instead of at the source",
+        "Puts labels known to be stale into the measure"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 21
+    },
+    {
+      "id": "q-train-01",
+      "type": "single",
+      "prompt": "Full tuning of a 1.5-billion-parameter model with AdamW in mixed precision, before activations: about how much memory do the weights, gradients and optimiser state need?",
+      "options": [
+        "3 GB",
+        "6 GB",
+        "12 GB",
+        "24 GB"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Mixed-precision AdamW holds about 16 bytes per parameter: 1.5 billion times 16 is 24 GB.",
+      "misconceptions": [
+        "Counts only 2-byte weights",
+        "Counts 4 bytes per parameter",
+        "Counts 8 bytes per parameter",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 34
+    },
+    {
+      "id": "q-train-02",
+      "type": "single",
+      "prompt": "Switching a run from full tuning to a LoRA adapter mainly reduces which memory?",
+      "options": [
+        "The frozen base weights",
+        "The gradients and optimiser state",
+        "The activations",
+        "The tokeniser's vocabulary"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only the adapter's parameters have gradients and AdamW moments.",
+      "misconceptions": [
+        "Forgets that the frozen weights are still loaded",
+        "",
+        "Forgets that activations depend on batch, length and layers",
+        "Names something unrelated to training memory"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 9
+    },
+    {
+      "id": "q-train-03",
+      "type": "single",
+      "prompt": "Two adapter runs neither diverge nor stop early. Run A has the lower training loss; run B writes more exact records on the validation set. Which do you keep?",
+      "options": [
+        "A, because its training loss is lower",
+        "Whichever finished faster",
+        "Score both on the evaluation set first",
+        "B, because validation exact is the task's own measure"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Settings are chosen on validation in the unit the task is judged by; the evaluation set is kept for the release decision.",
+      "misconceptions": [
+        "Chooses on fit to the training mixture",
+        "Chooses on speed when quality differs",
+        "Uses the evaluation set to choose settings",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 14
+    },
+    {
+      "id": "q-train-04",
+      "type": "single",
+      "prompt": "In a four-GPU sharded run, one rank spends twice as long in communication as the others. What happens to the step time of the whole run?",
+      "options": [
+        "It is set by the slow rank, because every rank waits for it",
+        "It is the average of the four ranks",
+        "Only the slow rank's examples are delayed",
+        "Nothing, because communication overlaps compute fully"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Collective operations synchronise the ranks, so the slowest one sets the pace.",
+      "misconceptions": [
+        "",
+        "Averages times that are synchronised by the slowest",
+        "Thinks ranks progress independently",
+        "Assumes a perfect overlap that the log contradicts"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 31
+    },
+    {
+      "id": "q-train-05",
+      "type": "tf",
+      "prompt": "True or false: a higher adapter rank fixes a run that diverged at a learning rate of 3e-2.",
+      "options": [
+        "True",
+        "False"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Divergence comes from the step size; more parameters take the same too-large steps.",
+      "misconceptions": [
+        "Thinks more trainable parameters change the step size",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 12
+    },
+    {
+      "id": "q-pref-01",
+      "type": "single",
+      "prompt": "An officer saved a draft without changing anything. Should the edit become a preference pair?",
+      "options": [
+        "Yes, the saved record is the chosen answer",
+        "Yes, with the draft as the chosen answer",
+        "No, chosen and rejected would be identical",
+        "No, because unchanged edits are always wrong"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "A pair needs a real difference between chosen and rejected; an unchanged save carries none.",
+      "misconceptions": [
+        "Thinks a pair needs only a chosen side",
+        "Reverses the roles of draft and saved",
+        "",
+        "Reads agreement as an error"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 10
+    },
+    {
+      "id": "q-pref-02",
+      "type": "single",
+      "prompt": "DPO starts with the policy equal to the frozen reference. What is the loss on the first batch?",
+      "options": [
+        "0",
+        "log 2, about 0.693",
+        "The cross-entropy of the chosen answers",
+        "It depends on beta"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Equal policy and reference give a zero margin, and -log sigmoid(0) is log 2.",
+      "misconceptions": [
+        "Thinks the loss starts at zero before learning",
+        "",
+        "Confuses DPO with the supervised loss",
+        "Forgets that beta scales a margin that is zero"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 18
+    },
+    {
+      "id": "q-pref-03",
+      "type": "single",
+      "prompt": "A reinforcement learning run's reward rises from 0.75 to 0.95 while exact records on held-out items fall. What is happening?",
+      "options": [
+        "The model is learning; the held-out set is noisy",
+        "The learning rate is too small",
+        "The reward is being hacked: it no longer measures what the office wants",
+        "The model is overfitting the held-out items"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "When the reward and the held-out task metric move in opposite directions, the policy has found a gap in the reward.",
+      "misconceptions": [
+        "Trusts the reward over the task's own measure",
+        "Names a cause that would slow both numbers",
+        "",
+        "Confuses held-out items with training items"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 34
+    },
+    {
+      "id": "q-pref-04",
+      "type": "single",
+      "prompt": "In a group-relative loop, every advantage is 0 at every step. Which setting explains it?",
+      "options": [
+        "The answers are decoded greedily, so each group's answers are identical",
+        "The KL penalty is 0.1",
+        "There are only 8 prompts per step",
+        "The learning rate is 5e-5"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Identical answers score the same as their group mean, so every advantage is zero.",
+      "misconceptions": [
+        "",
+        "A penalty adds a term; it does not zero the advantages",
+        "A small batch is noisy, not zero",
+        "A small rate slows learning but leaves the advantages"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 26
+    },
+    {
+      "id": "q-pref-05",
+      "type": "single",
+      "prompt": "A reward averages the correct fields over the fields an answer contains. Which answer does it score highest?",
+      "options": [
+        "A complete record with one wrong field",
+        "A complete record with two wrong fields",
+        "Text that is not JSON",
+        "A record with two correct fields and three missing"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Averaging over the fields present gives the two-field record 1.0, above any complete record with an error.",
+      "misconceptions": [
+        "Scores 0.8 under this reward, below the incomplete one",
+        "Scores 0.6 under this reward",
+        "Scores 0 under this reward",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 32
+    },
+    {
+      "id": "q-dist-01",
+      "type": "single",
+      "prompt": "A teacher misreads Gulf-dialect durations. Without a filter, what does a student tuned on its answers do on Gulf applications?",
+      "options": [
+        "Corrects the error, being smaller",
+        "Learns the same error",
+        "Refuses them",
+        "Falls back to its base model"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The student imitates the teacher's text; only the filter stops a teacher's error.",
+      "misconceptions": [
+        "Thinks a student can fix what it is taught",
+        "",
+        "Invents behaviour the training data does not contain",
+        "Assumes the base knew the dialect task"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 9
+    },
+    {
+      "id": "q-dist-02",
+      "type": "single",
+      "prompt": "An agent trace was accepted by the officer, but one of its tool calls failed before the agent retried. Do you tune on it?",
+      "options": [
+        "Yes, the officer accepted the outcome",
+        "Yes, after fixing the call by hand",
+        "No, because it was overturned",
+        "No, the student would learn the failed call too"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Tuning teaches the whole sequence, including a failed call.",
+      "misconceptions": [
+        "Judges the path by the outcome",
+        "Edits training data without a reproducible check",
+        "Misreads the outcome",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 16
+    },
+    {
+      "id": "q-dist-03",
+      "type": "single",
+      "prompt": "Averaging two task adapters lowers both tasks' scores. Why?",
+      "options": [
+        "Each task gets half its change, and opposite changes cancel",
+        "Averaging overwrites the base weights",
+        "The adapters have different ranks",
+        "Merged models cannot be evaluated with the same code"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The mean of two task vectors is half of each where they do not overlap and less where they disagree.",
+      "misconceptions": [
+        "",
+        "Misunderstands that merging adds vectors to the base",
+        "Names a condition that is not the case",
+        "Blames the measurement"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 23
+    },
+    {
+      "id": "q-dist-04",
+      "type": "single",
+      "prompt": "The serving engine can load several adapters on one base and pick one per request. The two tasks never appear in the same request. Merge or serve both?",
+      "options": [
+        "Merge, since one set of weights is always better",
+        "Serve both adapters: each task keeps its full score",
+        "Retrain one model on both tasks first",
+        "Merge with TIES, which loses nothing"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "When the stack serves several adapters and the tasks are separate, serving both avoids the merge's loss.",
+      "misconceptions": [
+        "Ignores the merge's measured loss on each task",
+        "",
+        "Adds training cost without a reason in the scenario",
+        "Thinks TIES has no cost"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 22
+    },
+    {
+      "id": "q-eval-01",
+      "type": "single",
+      "prompt": "On 60 safety items the tuned model scores 3 points below the base; the paired 95% interval is [-0.08, 0.02]. What do you report?",
+      "options": [
+        "A regression of 3 points",
+        "No change",
+        "Nothing, because the slice is small",
+        "No clear change on 60 items, with the interval, and a larger slice before release"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "An interval that crosses zero shows neither a loss nor its absence.",
+      "misconceptions": [
+        "Reports a point estimate without its interval",
+        "Reads an interval containing zero as proof of no change",
+        "Drops an inconvenient slice",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 25
+    },
+    {
+      "id": "q-eval-02",
+      "type": "single",
+      "prompt": "Why compare a tuned model with its base item by item rather than as two separate accuracies?",
+      "options": [
+        "Each item's difficulty cancels in the difference, so the interval is narrower",
+        "It makes the tuned model look better",
+        "Separate accuracies cannot be computed",
+        "It removes the need for an interval"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The paired difference removes item difficulty, which dominates the variance of two separate scores.",
+      "misconceptions": [
+        "",
+        "Thinks pairing biases the result",
+        "States something false",
+        "Thinks pairing removes uncertainty"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 21
+    },
+    {
+      "id": "q-eval-03",
+      "type": "single",
+      "prompt": "Why is general ability compared with the base model but not with the hosted prompting baseline?",
+      "options": [
+        "The baseline cannot answer general questions",
+        "General ability does not matter for permits",
+        "The base isolates what tuning changed; the baseline is a different model",
+        "The baseline is too expensive to run"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Against the base the difference is the tuning; against another model it mixes model and tuning.",
+      "misconceptions": [
+        "States something false",
+        "Ignores that the model meets general requests",
+        "",
+        "Gives a cost reason for a choice of method"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 26
+    },
+    {
+      "id": "q-eval-04",
+      "type": "single",
+      "prompt": "The release rule forbids any slice whose interval against the base lies wholly below -0.05. The task beats the baseline clearly; general ability is -0.09 [-0.15, -0.06]. What is the decision?",
+      "options": [
+        "Release, since the task gain is clear",
+        "Release if the average of the slices is positive",
+        "Do not release: general ability regresses beyond the threshold",
+        "Relax the threshold to -0.10 and release"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The general interval lies wholly below -0.05, which the agreed rule does not allow.",
+      "misconceptions": [
+        "Lets a gain excuse a forbidden regression",
+        "Replaces the agreed rule",
+        "",
+        "Changes the rule after seeing the numbers"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1796831311000,
+      "updatedAt": 1796831311000,
+      "slide": 31
+    }
+  ]
+}

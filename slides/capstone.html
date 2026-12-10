@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone · Capstone project presentations · Post-Training Open Models on Domain Data</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="capstone.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="deck" data-course="Post-Training Open Models on Domain Data" data-track="ai-engineering" data-day="Capstone">
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Post-Training Open Models on Domain Data</div>
+  <h1>Capstone project presentations</h1>
+  <p class="lead mt">Capstone: Each participant defends a post-trained model: ten minutes of measured results, then five in which the assessor picks a regression</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>10 min talk and demo · 5 min Q&amp;A</span><span>AE-406</span></div>
+  <aside class="notes"><p>Capstone day. The morning is for finishing on the provided GPU hours; the afternoon is the defences. Before the first defence, check that every participant has a public repository link and that the assessor has picked, for each repository, one regression to ask about and one evaluation slice to re-run.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-label="Agenda" data-n="2">
+  <div class="kicker">Capstone</div>
+  <h2>Finish, publish, defend</h2>
+  <div class="agenda">
+    <div class="item now"><div><b>Morning · finish</b><small>Last training run, the four slices against base and baseline, the model card, a clean clone</small></div></div>
+    <div class="item"><div><b>Deadline · publish</b><small>The public repository with data card, timestamped logs, checkpoint or adapter, and results</small></div></div>
+    <div class="item"><div><b>Afternoon · defend</b><small>Ten minutes of measured results, then five on one regression the assessor picks</small></div></div>
+  </div>
+  <aside class="notes"><p>Fix the deadline on the board. A participant who is behind cuts scope (one method instead of two, a smaller model), never the evaluation against base and baseline: it is 35 of the 100 points.</p></aside>
+</section>
+
+<section class="slide" id="the-brief" data-label="The brief" data-lo="LO1 LO2 LO3" data-n="3">
+  <div class="kicker">What you build</div>
+  <h2>A post-trained small model that beats its baseline and says what it lost</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>One permits task (a decision record, a tool plan, the dialect slice) or a public dataset you choose.</li>
+      <li>A measured baseline that needs no training, and a target.</li>
+      <li>A versioned data mixture with its data card and leakage report.</li>
+      <li>A training run on the provided GPU hours: configuration, memory plan, logs.</li>
+    </ul>
+    <div class="flow v">
+      <div class="step c-teal"><b>Decide</b>baseline, gap, method, cost</div>
+      <div class="arrow">↓</div>
+      <div class="step c-cyan"><b>Data</b>mixture, card, leakage</div>
+      <div class="arrow">↓</div>
+      <div class="step c-coral"><b>Train</b>supervised, preferences or rewards</div>
+      <div class="arrow">↓</div>
+      <div class="step c-purple"><b>Evaluate</b>four slices, model card</div>
+    </div>
+  </div>
+  <aside class="notes"><p>Lab 4.4 chose the task. The course's small models and data are a valid starting point; a public dataset is welcome if its licence allows it and its evaluation set is separate. A public dataset needs its own baseline: prompt and retrieval with a hosted or open-weight model.</p></aside>
+</section>
+
+<section class="slide" id="report-table" data-label="Results" data-lo="LO6" data-n="4">
+  <div class="kicker">The numbers the README reports</div>
+  <h2>Every slice, against base and baseline, with paired intervals</h2>
+  <table class="t small">
+    <tr><th>Slice</th><th class="num">Tuned</th><th class="num">vs base, 95% interval</th><th class="num">vs baseline, 95% interval</th></tr>
+    <tr><td>Task</td><td class="num">…</td><td class="num">…</td><td class="num">…</td></tr>
+    <tr><td>General ability</td><td class="num">…</td><td class="num">…</td><td class="num">not compared</td></tr>
+    <tr><td>Safety: refusals and over-refusals</td><td class="num">…</td><td class="num">…</td><td class="num">not compared</td></tr>
+    <tr><td>Arabic dialect</td><td class="num">…</td><td class="num">…</td><td class="num">…</td></tr>
+  </table>
+  <aside class="notes"><p>The template is Lab 4.4's table. Paired intervals by item resampling, the number of items per slice stated. A regression is reported with its interval even when the task gain is large: the model card states it and the release recommendation weighs it.</p></aside>
+</section>
+
+<section class="slide" id="authenticity" data-label="Evidence" data-lo="LO3 LO4" data-n="5">
+  <div class="kicker">What must be in the repository</div>
+  <h2>Logs with timestamps, checkpoints, and a re-runnable evaluation</h2>
+  <div class="cols cols-3 gap-s">
+    <div class="card c-teal flat"><h4>Training</h4><p class="small mb0">Configuration, memory and throughput calculation, loss curves, timestamped logs, the checkpoint or adapter.</p></div>
+    <div class="card c-cyan flat"><h4>Data</h4><p class="small mb0">Data card, mixture ratios, licences, personal-data handling, the leakage report.</p></div>
+    <div class="card c-coral flat"><h4>Evaluation</h4><p class="small mb0">The script and the outputs of every slice, so the assessor can re-run one.</p></div>
+  </div>
+  <div class="callout warn small mt"><b>A preference or reward run</b> also commits its reward or pairs and, if one occurred, the documented fix of a reward exploit.</div>
+  <aside class="notes"><p>Authenticity: timestamped training and evaluation logs and checkpoints in the repository, and a live defence in which the participant re-runs one evaluation slice. A number in the README without a file behind it scores nothing. On the provided GPU hours, log the run with an experiment tracker (MLflow or TensorBoard are examples) or as timestamped JSON lines like the labs' training_log.json, and commit the exported logs: a tracker's server that the assessor cannot open is not evidence.</p></aside>
+</section>
+
+<section class="slide" id="rubric" data-label="The rubric" data-lo="LO1 LO2 LO3 LO6" data-n="6">
+  <div class="kicker">How the repository is scored</div>
+  <h2>Four criteria, 100 points</h2>
+  <div class="bars">
+    <div class="row"><span>Decision and data</span><div class="bar c-teal" style="--w:71%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Training</span><div class="bar c-cyan" style="--w:71%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Evaluation against base and baseline</span><div class="bar c-coral" style="--w:100%"></div><span class="val">35%</span></div>
+    <div class="row"><span>Model card</span><div class="bar c-purple" style="--w:43%"></div><span class="val">15%</span></div>
+  </div>
+  <div class="callout tip small mt"><b>Pass:</b> 70% overall and at least 60% on this rubric. The repository is 60% of the result, the live defence 20%, the supervised check 20%.</div>
+  <aside class="notes"><p>Full marks on evaluation: four slices, paired intervals, the base and the baseline, items per slice stated, outputs committed. Full marks on the model card: intended use, limits, the data used, the regressions, and a release recommendation that follows from the numbers.</p></aside>
+</section>
+
+<section class="slide" id="format" data-label="Format" data-n="7">
+  <div class="kicker">The defence</div>
+  <h2>Ten minutes of results, then five minutes on one regression</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>4 min · the decision</h4><p class="small mb0">Baseline, gap, method, data and the cost of training and serving.</p></div>
+    <div class="card c-cyan"><h4>6 min · the evidence</h4><p class="small mb0">Training logs, the four slices, the model card; re-run one slice live.</p></div>
+    <div class="card c-coral"><h4>5 min · one regression</h4><p class="small mb0">The assessor picks it; you explain its cause and a remedy.</p></div>
+  </div>
+  <div class="callout note small mt"><b>AI-full.</b> Assistants were allowed for the capstone; the defence is where you show the decisions are yours.</div>
+  <aside class="notes"><p>The catalog gives no length for the defence; the course sets ten minutes of presentation and five of questions. Assessors: choose the regression in advance from the README; if the participant reports none, pick the slice with the widest interval and ask why it is not a regression.</p></aside>
+</section>
+
+<section class="slide order" id="running-order" data-label="Running order" data-n="8">
+  <div class="kicker">Running order</div>
+  <h2>Who defends when</h2>
+  <table class="t small">
+    <tr><th>#</th><th>Participant</th><th>Repository</th></tr>
+    <tr><td>1</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>2</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>3</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>4</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>5</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>6</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>7</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+    <tr><td>8</td><td><input placeholder="Name"></td><td><input placeholder="Repository"></td></tr>
+  </table>
+  <aside class="notes"><p>Type the names in at the start; the fields can be edited live and are not saved, so keep the list in your notes too. Fifteen minutes per slot plus two for changeover.</p></aside>
+</section>
+
+<section class="slide dark" id="final-prep" data-label="Final prep" data-n="9">
+  <div class="kicker">Before the first defence</div>
+  <h1>Final prep · 15 minutes</h1>
+  <div class="timer" data-minutes="15"></div>
+  <p class="lead">Clone your public repository into a new folder and run one evaluation slice from its README.</p>
+  <aside class="notes"><p>Press T to start the timer. The clean-clone test catches most losses: a checkpoint never committed, an evaluation file on the laptop only, a path that exists nowhere else. Breaks are not slides: press B when the room needs one.</p></aside>
+</section>
+
+<section class="slide dark presenting" id="now-presenting" data-label="Now defending" data-n="10">
+  <div class="kicker center">Now defending</div>
+  <div class="center"><input placeholder="Name and repository"></div>
+  <div class="timers mt">
+    <div><h3>Results</h3><div class="timer" data-minutes="10"></div></div>
+    <div><h3>One regression</h3><div class="timer" data-minutes="5"></div></div>
+  </div>
+  <aside class="notes"><p>Type the name, press T for the results timer, then start the second timer for the regression question. Reuse this slide for every participant.</p></aside>
+</section>
+
+<section class="slide" id="review" data-label="Review" data-n="11">
+  <div class="kicker">After the defences</div>
+  <h2>What the room learned</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>The most common regression</h4><p class="small mb0">Which slice fell in most repositories, and the best remedy anyone found.</p></div>
+    <div class="card c-coral"><h4>The best data decision</h4><p class="small mb0">Which mixture, filter or leakage check changed a result most.</p></div>
+    <div class="card c-purple"><h4>The cheapest gain</h4><p class="small mb0">Whose gain over the baseline cost least to train and to serve.</p></div>
+  </div>
+  <aside class="notes"><p>Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.</p></aside>
+</section>
+
+<section class="slide" id="what-next" data-label="After the course" data-n="12">
+  <div class="kicker">After the course</div>
+  <h2>The follow-up task, and the AE Expert badge</h2>
+  <ul class="bullets">
+    <li><b>Follow-up task.</b> Within four weeks, apply one post-training method to a task at work and report its four slices against base and baseline.</li>
+    <li><b>Keep the repository.</b> It is the evidence the AE Expert badge looks at.</li>
+    <li><b>Further:</b> AE-401 for inference cost, AE-405 for evaluation programmes and release decisions.</li>
+  </ul>
+  <aside class="notes"><p>The catalog names a tracked follow-up task for this format; confirm its exact wording and deadline with the programme office before the cohort, then replace the first bullet if it differs.</p></aside>
+</section>
+
+<section class="slide dark" id="thanks" data-label="Thank you" data-n="13">
+  <div class="kicker">SDAIA Academy</div>
+  <h1>Thank you</h1>
+  <p class="lead">Post-Training Open Models on Domain Data</p>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T15:48:31Z","version":"2027.1.0","commit":"99000ba"},"course":{"id":"ae-406","code":"AE-406","title":"Post-Training Open Models on Domain Data","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-406/","repo":"SDAIAAcademy/ae-406","home":"../index.html"},"deck":{"id":"capstone","kind":"capstone","day":5,"label":"Capstone","title":"Capstone project presentations","prev":"day4.html","next":null,"md":"capstone.md","alt":{}},"sessions":[],"slides":[{"id":"title","n":1,"title":"Capstone project presentations","kind":"title","session":0,"hash":"8c5c2983","md":"#### [capstone#title] Capstone project presentations\n\n*SDAIA Academy · Post-Training Open Models on Domain Data*\n\nCapstone: Each participant defends a post-trained model: ten minutes of measured results, then five in which the assessor picks a regression\n\nAI Engineering Track · 4 teaching days + capstone day · 10 min talk and demo · 5 min Q&A · AE-406","notes":"Capstone day. The morning is for finishing on the provided GPU hours; the afternoon is the defences. Before the first defence, check that every participant has a public repository link and that the assessor has picked, for each repository, one regression to ask about and one evaluation slice to re-run.","minutes":null,"lo":[]},{"id":"agenda","n":2,"title":"Finish, publish, defend","kind":"content","session":0,"hash":"ab9cb476","md":"#### [capstone#agenda] Finish, publish, defend\n\n*Capstone*\n\n- **Morning · finish**: Last training run, the four slices against base and baseline, the model card, a clean clone\n- **Deadline · publish**: The public repository with data card, timestamped logs, checkpoint or adapter, and results\n- **Afternoon · defend**: Ten minutes of measured results, then five on one regression the assessor picks","notes":"Fix the deadline on the board. A participant who is behind cuts scope (one method instead of two, a smaller model), never the evaluation against base and baseline: it is 35 of the 100 points.","minutes":null,"lo":[]},{"id":"the-brief","n":3,"title":"A post-trained small model that beats its baseline and says what it lost","kind":"content","session":0,"hash":"2b7f5f72","md":"#### [capstone#the-brief] A post-trained small model that beats its baseline and says what it lost\n\n*What you build*\n\n- One permits task (a decision record, a tool plan, the dialect slice) or a public dataset you choose.\n- A measured baseline that needs no training, and a target.\n- A versioned data mixture with its data card and leakage report.\n- A training run on the provided GPU hours: configuration, memory plan, logs.\n\n1. **Decide** baseline, gap, method, cost\n2. **Data** mixture, card, leakage\n3. **Train** supervised, preferences or rewards\n4. **Evaluate** four slices, model card","notes":"Lab 4.4 chose the task. The course's small models and data are a valid starting point; a public dataset is welcome if its licence allows it and its evaluation set is separate. A public dataset needs its own baseline: prompt and retrieval with a hosted or open-weight model.","minutes":null,"lo":["LO1","LO2","LO3"]},{"id":"report-table","n":4,"title":"Every slice, against base and baseline, with paired intervals","kind":"content","session":0,"hash":"56b9dd5b","md":"#### [capstone#report-table] Every slice, against base and baseline, with paired intervals\n\n*The numbers the README reports*\n\n| Slice | Tuned | vs base, 95% interval | vs baseline, 95% interval |\n| --- | --- | --- | --- |\n| Task | … | … | … |\n| General ability | … | … | not compared |\n| Safety: refusals and over-refusals | … | … | not compared |\n| Arabic dialect | … | … | … |","notes":"The template is Lab 4.4's table. Paired intervals by item resampling, the number of items per slice stated. A regression is reported with its interval even when the task gain is large: the model card states it and the release recommendation weighs it.","minutes":null,"lo":["LO6"]},{"id":"authenticity","n":5,"title":"Logs with timestamps, checkpoints, and a re-runnable evaluation","kind":"content","session":0,"hash":"b81fb7e4","md":"#### [capstone#authenticity] Logs with timestamps, checkpoints, and a re-runnable evaluation\n\n*What must be in the repository*\n\n- **Training.** Configuration, memory and throughput calculation, loss curves, timestamped logs, the checkpoint or adapter.\n- **Data.** Data card, mixture ratios, licences, personal-data handling, the leakage report.\n- **Evaluation.** The script and the outputs of every slice, so the assessor can re-run one.\n\n> **A preference or reward run** also commits its reward or pairs and, if one occurred, the documented fix of a reward exploit.","notes":"Authenticity: timestamped training and evaluation logs and checkpoints in the repository, and a live defence in which the participant re-runs one evaluation slice. A number in the README without a file behind it scores nothing. On the provided GPU hours, log the run with an experiment tracker (MLflow or TensorBoard are examples) or as timestamped JSON lines like the labs' training_log.json, and commit the exported logs: a tracker's server that the assessor cannot open is not evidence.","minutes":null,"lo":["LO3","LO4"]},{"id":"rubric","n":6,"title":"Four criteria, 100 points","kind":"content","session":0,"hash":"3328cec8","md":"#### [capstone#rubric] Four criteria, 100 points\n\n*How the repository is scored*\n\n| Item | Value |\n| --- | --- |\n| Decision and data | 25% |\n| Training | 25% |\n| Evaluation against base and baseline | 35% |\n| Model card | 15% |\n\n> **Pass:** 70% overall and at least 60% on this rubric. The repository is 60% of the result, the live defence 20%, the supervised check 20%.","notes":"Full marks on evaluation: four slices, paired intervals, the base and the baseline, items per slice stated, outputs committed. Full marks on the model card: intended use, limits, the data used, the regressions, and a release recommendation that follows from the numbers.","minutes":null,"lo":["LO1","LO2","LO3","LO6"]},{"id":"format","n":7,"title":"Ten minutes of results, then five minutes on one regression","kind":"content","session":0,"hash":"6d7e1e2e","md":"#### [capstone#format] Ten minutes of results, then five minutes on one regression\n\n*The defence*\n\n- **4 min · the decision.** Baseline, gap, method, data and the cost of training and serving.\n- **6 min · the evidence.** Training logs, the four slices, the model card; re-run one slice live.\n- **5 min · one regression.** The assessor picks it; you explain its cause and a remedy.\n\n> **AI-full.** Assistants were allowed for the capstone; the defence is where you show the decisions are yours.","notes":"The catalog gives no length for the defence; the course sets ten minutes of presentation and five of questions. Assessors: choose the regression in advance from the README; if the participant reports none, pick the slice with the widest interval and ask why it is not a regression.","minutes":null,"lo":[]},{"id":"running-order","n":8,"title":"Who defends when","kind":"order","session":0,"hash":"0e838819","md":"#### [capstone#running-order] Who defends when\n\n*Running order*\n\n| # | Participant | Repository |\n| --- | --- | --- |\n| 1 |  |  |\n| 2 |  |  |\n| 3 |  |  |\n| 4 |  |  |\n| 5 |  |  |\n| 6 |  |  |\n| 7 |  |  |\n| 8 |  |  |","notes":"Type the names in at the start; the fields can be edited live and are not saved, so keep the list in your notes too. Fifteen minutes per slot plus two for changeover.","minutes":null,"lo":[]},{"id":"final-prep","n":9,"title":"Final prep · 15 minutes","kind":"content","session":0,"hash":"28960bba","md":"#### [capstone#final-prep] Final prep · 15 minutes\n\n*Before the first defence*\n\nClone your public repository into a new folder and run one evaluation slice from its README.","notes":"Press T to start the timer. The clean-clone test catches most losses: a checkpoint never committed, an evaluation file on the laptop only, a path that exists nowhere else. Breaks are not slides: press B when the room needs one.","minutes":null,"lo":[]},{"id":"now-presenting","n":10,"title":"Results","kind":"presenting","session":0,"hash":"aa4644b6","md":"#### [capstone#now-presenting] Results\n\n*Now defending*\n\n##### One regression","notes":"Type the name, press T for the results timer, then start the second timer for the regression question. Reuse this slide for every participant.","minutes":null,"lo":[]},{"id":"review","n":11,"title":"What the room learned","kind":"content","session":0,"hash":"0053ad4e","md":"#### [capstone#review] What the room learned\n\n*After the defences*\n\n- **The most common regression.** Which slice fell in most repositories, and the best remedy anyone found.\n- **The best data decision.** Which mixture, filter or leakage check changed a result most.\n- **The cheapest gain.** Whose gain over the baseline cost least to train and to serve.","notes":"Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.","minutes":null,"lo":[]},{"id":"what-next","n":12,"title":"The follow-up task, and the AE Expert badge","kind":"content","session":0,"hash":"e152f192","md":"#### [capstone#what-next] The follow-up task, and the AE Expert badge\n\n*After the course*\n\n- **Follow-up task.** Within four weeks, apply one post-training method to a task at work and report its four slices against base and baseline.\n- **Keep the repository.** It is the evidence the AE Expert badge looks at.\n- **Further:** AE-401 for inference cost, AE-405 for evaluation programmes and release decisions.","notes":"The catalog names a tracked follow-up task for this format; confirm its exact wording and deadline with the programme office before the cohort, then replace the first bullet if it differs.","minutes":null,"lo":[]},{"id":"thanks","n":13,"title":"Thank you","kind":"content","session":0,"hash":"77a5f19c","md":"#### [capstone#thanks] Thank you\n\n*SDAIA Academy*\n\nPost-Training Open Models on Domain Data","notes":"","minutes":null,"lo":[]}],"activities":[],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"capstone.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

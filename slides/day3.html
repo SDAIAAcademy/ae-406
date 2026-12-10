@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="deck" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day 3 · Preferences and rewards · Post-Training Open Models on Domain Data</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<link rel="icon" href="../_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="day3.md">
+<link rel="describedby" href="../llms.txt">
+<link rel="stylesheet" href="../_engine/academy.css">
+<link rel="stylesheet" href="../assets/course.css">
+</head>
+<body>
+<div class="deck" data-course="Post-Training Open Models on Domain Data" data-track="ai-engineering" data-day="Day 3">
+<section class="slide title" id="title" data-auto="title" data-label="Welcome" data-n="1">
+  <div class="kicker">SDAIA Academy · Post-Training Open Models on Domain Data</div>
+  <h1>Preferences and rewards</h1>
+  <p class="lead mt">Day 3: Officer edits become preferences, rules become rewards, and rewards get gamed</p>
+  <div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>4 sessions · 4 labs</span><span>AE-406</span></div>
+  <aside class="notes"><p>Open with yesterday's regression list: what did tuning on permits alone cost? Today changes the signal, not the data size: preferences from officers, then rewards computed by code, then what happens when a reward is wrong.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda" data-label="Agenda" data-n="2">
+  <div class="kicker">Today</div>
+  <h2>Preferences and rewards</h2>
+  <div class="agenda"><div class="item"><div><b>Session 1 · Preference data from expert edits</b><small>An edited draft is a preference pair, once unusable edits are dropped and agreement is known</small></div></div><div class="item"><div><b>Session 2 · Direct preference optimisation</b><small>The DPO loss, its reference model and beta, and win rates on a rubric</small></div></div><div class="item"><div><b>Session 3 · Verifiable rewards</b><small>A reward computed by code, a group of samples per prompt, and a policy-gradient step</small></div></div><div class="item"><div><b>Session 4 · Reward hacking</b><small>When the reward rises and quality falls, read the samples, name the exploit and repair the reward</small></div></div></div>
+</section>
+
+<section class="slide" id="review-day2" data-lo="LO6" data-n="3">
+  <div class="kicker">Review of Day 2</div>
+  <h2>Which comparison shows forgetting?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6" data-id="review-day2-q1">
+    <p class="lead">An adapter tuned on permit records scores far higher on the task than its base. To show what it forgot, which comparison do you run?</p>
+    <div class="opts">
+      <div class="opt" data-why="Compares training loss, which says nothing about abilities outside the training data" data-k="A">Its final training loss against the base's</div>
+      <div class="opt" data-why="Uses the task slice, where the adapter is expected to win" data-k="B">The task slice, paired with the base</div>
+      <div class="opt" data-ok data-k="C">The general and safety slices, paired item by item with the base</div>
+      <div class="opt" data-why="Compares with a different model, so the difference mixes model and tuning" data-k="D">The general slice against the prompting baseline</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Forgetting is a loss on what the base could do; only the same items, answered by the base and the tuned model, isolate the change tuning made.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. Ask one participant to read their Lab 2.3 regression list aloud with the intervals.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1" data-n="4">
+  <div class="kicker">Session 1</div>
+  <h1>Preference data from expert edits</h1>
+  <ul class="bullets outcomes"><li>Turn officer edits into chosen and rejected pairs</li><li>Drop edits that carry no preference</li><li>Measure agreement between officers with kappa</li></ul>
+  <div class="sess-no">01</div>
+</section>
+
+<section class="slide" id="edit-is-preference" data-lo="LO4" data-n="5" data-session="1">
+  <div class="kicker">Where preferences come from</div>
+  <h2>Every saved edit says the officer preferred one record to another</h2>
+  <div class="cols cols-2">
+    <div class="trace s">
+      <div class="ev user"><b>request</b><span>Mooring for a fishing boat at Al-Hamsa Turtle Beach, one week.</span></div>
+      <div class="ev error"><b>draft</b><code>"fee":280</code></div>
+      <div class="ev final"><b>saved</b><code>"fee":150</code></div>
+    </div>
+    <ul class="bullets small">
+      <li>The request is the prompt; the saved record is <b>chosen</b>; the draft is <b>rejected</b>.</li>
+      <li>No annotation project: the preference is a by-product of the officers' work.</li>
+      <li>The head of permit operations exported 140 edits.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The example is ED-002 of the export, a real row of the synthetic data: the draft charged the 14-day fee for a 7-day mooring. Ask what other source of preferences the authority has (complaints, appeals) and why edits are better: they are specific to one field of one record.</p></aside>
+</section>
+
+<section class="slide" id="unusable-edits" data-lo="LO4" data-n="6" data-session="1">
+  <div class="kicker">Measured: Lab 3.1</div>
+  <h2>Of 140 edits, 100 carry a usable preference</h2>
+  <div class="bars">
+    <div class="row"><span>exported</span><div class="bar c-navy" style="--w:100%"></div><span class="val">140</span></div>
+    <div class="row"><span>saved without a change</span><div class="bar c-amber" style="--w:14%"></div><span class="val">20</span></div>
+    <div class="row"><span>saved with a broken field</span><div class="bar c-coral" style="--w:14%"></div><span class="val">20</span></div>
+    <div class="row"><span>usable pairs</span><div class="bar c-teal" style="--w:71%"></div><span class="val">100</span></div>
+  </div>
+  <div class="callout warn small mt"><b>A pair with no difference teaches nothing; a broken chosen record teaches the wrong thing.</b></div>
+  <aside class="notes"><p>Unchanged edits are the officer agreeing with the draft: a useful signal for evaluation, not a pair. The broken saves come from the form storing a stray character in the decision field; training on them would teach the model to prefer an invalid record. Re-serialise both sides so formatting is never what the model learns to prefer.</p></aside>
+</section>
+
+<section class="slide" id="what-edits-fix" data-lo="LO4" data-n="7" data-session="1">
+  <div class="kicker">What the edits say about the model</div>
+  <h2>Every decision edit is at the turtle beach</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Field the officer changed</th><th class="num">Pairs</th></tr>
+      <tr><td>zone</td><td class="num">34</td></tr>
+      <tr class="hl"><td>decision</td><td class="num">34</td></tr>
+      <tr><td>fee</td><td class="num">32</td></tr>
+      <tr><td>days</td><td class="num">2</td></tr>
+    </table>
+    <div class="card c-coral"><h4>All 34 decision edits: zone E7</h4><p class="small mb0">The drafts approve events, works and camping at Al-Hamsa Turtle Beach. They follow the rule from before March 2026, learnt from old records.</p></div>
+  </div>
+  <aside class="notes"><p>From Lab 3.1 step 5. This links Day 1's stale labels to today: the supervised checkpoint learnt the old rule from 150 old records, and the officers fix it one edit at a time. Preference tuning is how the fix reaches the model.</p></aside>
+</section>
+
+<section class="slide" id="kappa" data-lo="LO4" data-n="8" data-session="1">
+  <div class="kicker">Do officers agree?</div>
+  <h2>Agreement of 0.85 is a kappa of 0.48 once chance is removed</h2>
+  <div class="cols cols-2">
+    <div class="stack">
+      <div class="stat"><div class="big">0.85</div><div class="lbl">raw agreement, 20 double-labelled edits</div></div>
+      <div class="stat"><div class="big">0.48</div><div class="lbl">Cohen's kappa</div></div>
+    </div>
+    <ul class="bullets small">
+      <li>Both officers choose the saved record most of the time.</li>
+      <li>Kappa = (observed agreement − chance agreement) / (1 − chance agreement).</li>
+      <li>Read the three disagreements: an error, or a rule that is unclear?</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Kappa 0.48 is usually called moderate. Preferences with moderate agreement are still useful in aggregate, but a pair where officers disagree should not weigh as much as one where they agree; some teams drop them. AE-303 measured agreement of graders with people the same way.</p></aside>
+</section>
+
+<section class="slide" id="pair-format" data-lo="LO4" data-n="9" data-session="1">
+  <div class="kicker">The data a preference trainer reads</div>
+  <h2>One line per pair: prompt, chosen, rejected</h2>
+  <pre class="code s" data-file="artifacts/preference_pairs.jsonl"><code class="language-json"><span class="hljs-punctuation">{</span><span class="hljs-attr">&quot;id&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;ED-000&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;prompt&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;هلا، حنا موجة للفعاليات نبي كشك على البحر عند محمية القرم لمدة شهر، ارفقت كل الاوراق.&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;chosen&quot;</span><span class="hljs-punctuation">:</span>   <span class="hljs-string">&quot;{\&quot;type\&quot;:\&quot;kiosk\&quot;,\&quot;zone\&quot;:\&quot;E6\&quot;,\&quot;days\&quot;:30,\&quot;fee\&quot;:1000,\&quot;decision\&quot;:\&quot;approve\&quot;}&quot;</span><span class="hljs-punctuation">,</span>
+ <span class="hljs-attr">&quot;rejected&quot;</span><span class="hljs-punctuation">:</span> <span class="hljs-string">&quot;{\&quot;type\&quot;:\&quot;kiosk\&quot;,\&quot;zone\&quot;:\&quot;E6\&quot;,\&quot;days\&quot;:14,\&quot;fee\&quot;:550,\&quot;decision\&quot;:\&quot;approve\&quot;}&quot;</span><span class="hljs-punctuation">}</span></code></pre>
+  <p class="small">TRL's DPO trainer reads the same three fields; so does the loss you write in Lab 3.2.</p>
+  <aside class="notes"><p>The Gulf-dialect "شهر" (a month) read as two weeks: a dialect error, one of only two in the export. Point out that the prompt is the raw application, without the chat template: the trainer applies the model's template itself.</p></aside>
+</section>
+
+<section class="slide" id="check-pairs" data-lo="LO4" data-n="10" data-session="1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which edits become pairs?</h2>
+  <div class="quiz" data-type="multi" data-lo="LO4" data-id="check-pairs-q1">
+    <p class="lead">Which of these four exported edits should become preference pairs?</p>
+    <div class="opts">
+      <div class="opt" data-ok data-k="A">Draft fee 280, saved fee 150, everything else equal</div>
+      <div class="opt" data-why="Thinks an unchanged save is a pair; chosen and rejected would be identical" data-k="B">Draft and saved record identical</div>
+      <div class="opt" data-why="Keeps a chosen record that does not validate, which teaches the model to prefer an invalid answer" data-k="C">Saved decision stored as "_approve_"</div>
+      <div class="opt" data-ok data-k="D">Draft decision approve, saved decision refer, at zone E7</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> A pair needs a real difference and a valid chosen record. The unchanged save has no difference; the broken one has no valid chosen.</div>
+  </div>
+  <aside class="notes"><p>Answers: A and D. Multi-select: the room must choose both.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-1" data-auto="lab" data-lab="3.1" data-label="Lab 3.1" data-n="11" data-session="1">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.1 · 25 min</div><h2>Pairs from edits</h2><p class="lead small">Build 100 chosen and rejected pairs from officer edits and measure agreement on 20 of them</p><a class="nb" href="../labs/D3_1_preference_pairs.ipynb">D3_1_preference_pairs.ipynb</a></div><ul class="checklist"><li>Read the officer edits <span class="min">4 min</span></li><li>Drop unchanged and malformed edits <span class="min">6 min</span></li><li>Build 100 prompt, chosen and rejected triples <span class="min">5 min</span></li><li>Agreement and kappa on 20 double-labelled edits <span class="min">6 min</span></li><li>What the edits say about the model's errors <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Tag each pair with the field that changed and count the tags</li></ul></div>
+  <aside class="notes"><p>AI-tutor lab, no model needed: it runs anywhere. Typical problems: comparing the raw strings of draft and saved (formatting differences count as changes); computing kappa on the 100 pairs instead of the 20 double-labelled edits. Expected: 100 usable, 20 unchanged, 20 malformed; agreement 0.85, kappa 0.48; 34 decision edits, all at E7.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2" data-n="12">
+  <div class="kicker">Session 2</div>
+  <h1>Direct preference optimisation</h1>
+  <ul class="bullets outcomes"><li>Write the DPO loss from log-probabilities</li><li>Run preference tuning from a supervised checkpoint</li><li>Compare rubric win rates before and after</li></ul>
+  <div class="sess-no">02</div>
+</section>
+
+<section class="slide" id="dpo-loss" data-lo="LO4" data-n="13" data-session="2">
+  <div class="kicker">Direct preference optimisation</div>
+  <h2>DPO raises the chosen answer relative to a frozen reference, more than the rejected</h2>
+  <pre class="code" data-file="post.py"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">dpo_loss</span>(<span class="hljs-params">pi_c, pi_r, ref_c, ref_r, beta=<span class="hljs-number">0.1</span></span>):
+    <span class="hljs-comment"># pi_*: policy log-probability of chosen / rejected</span>
+    <span class="hljs-comment"># ref_*: the same under the frozen reference</span>
+    margin = beta * ((pi_c - ref_c) - (pi_r - ref_r))
+    <span class="hljs-keyword">return</span> -F.logsigmoid(margin).mean(), margin.detach()</code></pre>
+  <ul class="bullets small">
+    <li>No reward model and no sampling: four log-probabilities per pair.</li>
+    <li>At the start the policy is the reference, the margin is 0 and the loss is log 2 = 0.693.</li>
+  </ul>
+  <aside class="notes"><p>Rafailov et al. (2023) derive this loss from the reinforcement learning objective with a KL penalty: the optimal policy can be written in closed form, and the reward model cancels out. Do not derive it on the board; show that every term is a log-probability the participant already knows how to compute. TRL implements the same loss with variants (IPO, KTO and others); those names change, the structure does not. Sources: Rafailov et al. (2023).</p></aside>
+</section>
+
+<section class="slide" id="beta" data-lo="LO4" data-n="14" data-session="2">
+  <div class="kicker">The one setting to understand</div>
+  <h2>Beta is how hard the policy is pulled back to the reference</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Small beta (0.1)</h4><p class="small mb0">The policy may move far from the reference to separate chosen from rejected. Larger gains, larger risk to what it knew.</p></div>
+    <div class="card c-coral"><h4>Large beta (0.5)</h4><p class="small mb0">Each unit of movement counts more in the margin, so the loss is satisfied with less movement. Safer, smaller change.</p></div>
+  </div>
+  <div class="callout note small mt"><b>The reference is the model you started from.</b> It is frozen; only the policy's adapter learns.</div>
+  <aside class="notes"><p>Lab 3.2's stretch runs beta 0.5. Ask what happens without the reference terms: the policy can drive the rejected answer's probability to zero, including tokens the chosen answer shares, and drift arbitrarily.</p></aside>
+</section>
+
+<section class="slide" id="dpo-run" data-lo="LO4" data-n="15" data-session="2">
+  <div class="kicker">Measured: Lab 3.2</div>
+  <h2>Loss starts at log 2 and falls slowly: a gentle run that ranks every pair right by step 35</h2>
+  <table class="t small">
+    <tr><th>Step</th><th class="num">Loss</th><th class="num">Mean margin</th><th class="num">Pairs ranked right</th></tr>
+    <tr><td>5</td><td class="num">0.694</td><td class="num">−0.002</td><td class="num">0.625</td></tr>
+    <tr><td>15</td><td class="num">0.674</td><td class="num">0.040</td><td class="num">1.000</td></tr>
+    <tr><td>25</td><td class="num">0.683</td><td class="num">0.021</td><td class="num">0.750</td></tr>
+    <tr><td>35</td><td class="num">0.651</td><td class="num">0.087</td><td class="num">1.000</td></tr>
+    <tr class="hl"><td>40</td><td class="num">0.649</td><td class="num">0.091</td><td class="num">1.000</td></tr>
+  </table>
+  <aside class="notes"><p>Lab 3.2 in quick mode: 40 steps of 8 pairs, learning rate 5e-5, beta 0.1, a rank-16 adapter on nawras-sft. The pairs-ranked-right column is per batch of 8, so it jumps. The first version of this run used a learning rate of 1e-3 for 120 steps: the loss fell to 0.04, every pair was ranked right, and exact records on the evaluation set fell from 0.885 to 0.015. A preference loss can be satisfied by pushing the rejected answers down everywhere; only the task's own score shows it. Tell the room this story: it is the same lesson as Session 4, from the other side.</p></aside>
+</section>
+
+<section class="slide" id="rubric-win-rates" data-lo="LO4" data-n="16" data-session="2">
+  <div class="kicker">The evidence of LO4</div>
+  <h2>At the turtle beach the tuned model wins 22% of items and loses none</h2>
+  <table class="t small">
+    <tr><th>Slice</th><th class="num">Items</th><th class="num">Win</th><th class="num">Tie</th><th class="num">Loss</th><th class="num">Mean rubric before → after</th></tr>
+    <tr><td>All</td><td class="num">100</td><td class="num">5%</td><td class="num">94%</td><td class="num">1%</td><td class="num">5.78 → 5.86</td></tr>
+    <tr class="hl"><td>Turtle beach, E7</td><td class="num">23</td><td class="num">22%</td><td class="num">78%</td><td class="num">0%</td><td class="num">5.04 → 5.48</td></tr>
+  </table>
+  <p class="small mt-s">Rubric out of 6: decision 2 points, every other field 1, nothing for a record that does not parse.</p>
+  <aside class="notes"><p>Lab 3.2 in quick mode, the checkpoint against its own DPO adapter on the first 100 evaluation items. Most items tie because the checkpoint already wrote them right; the change is concentrated where the officers' edits were. Exact records on the same 100 items: 0.89 before, 0.93 after. The provided nawras-v1 (60 steps, full mode) reaches 0.98 on all 200. Ask: what would a win rate on all items alone have hidden? That the gain sits in one zone.</p></aside>
+</section>
+
+<section class="slide" id="changed-answer" data-lo="LO4" data-n="17" data-session="2">
+  <div class="kicker">Read what changed</div>
+  <h2>The first three changed answers: turtle-beach approvals that became referrals</h2>
+  <table class="t small">
+    <tr><th>Application</th><th>Before</th><th>After</th><th>Gold</th></tr>
+    <tr><td>Moja Events, coastal event, Al-Hamsa Turtle Beach (E7), two weeks</td><td>approve</td><td>refer</td><td>refer</td></tr>
+    <tr><td>Coastal event, Al-Hamsa Turtle Beach (E7), three months</td><td>approve</td><td>refer</td><td>refer</td></tr>
+    <tr><td>Bahr Contracting, jetty construction, Al-Hamsa Turtle Beach, 30 days</td><td>approve</td><td>refer</td><td>refer</td></tr>
+  </table>
+  <p class="small mt-s">Type, zone, days and fee are unchanged in all three: the adapter moved only the decision.</p>
+  <aside class="notes"><p>The first three changed answers of Lab 3.2's run, step 5. A preference adapter that changed fees or zones too would deserve suspicion: the edits that taught it were mostly decisions at E7. Ask what the room would check next: the other zones, where a referral would be wrong (Lab 4.4's slices).</p></aside>
+</section>
+
+<section class="slide" id="check-dpo" data-lo="LO4" data-n="18" data-session="2">
+  <div class="kicker">Checkpoint</div>
+  <h2>What does the first DPO step see?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-dpo-q1">
+    <p class="lead">You start DPO with the policy initialised from the same checkpoint as the reference. What is the loss on the first batch, whatever the pairs?</p>
+    <div class="opts">
+      <div class="opt" data-why="Thinks the loss starts at zero because nothing has been learnt yet" data-k="A">0</div>
+      <div class="opt" data-ok data-k="B">log 2, about 0.693</div>
+      <div class="opt" data-why="Confuses the DPO loss with the language-model loss of the chosen answer" data-k="C">The cross-entropy of the chosen answers</div>
+      <div class="opt" data-why="Thinks beta scales the starting loss; it scales a margin that is zero" data-k="D">beta times log 2</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Policy and reference are equal, so both differences are zero, the margin is zero, and −log sigmoid(0) = log 2.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. The lab checks the same fact with an assertion. A first loss far from 0.693 means the reference and policy differ (a different checkpoint, or dropout left on).</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-2" data-auto="lab" data-lab="3.2" data-label="Lab 3.2" data-n="19" data-session="2">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.2 · 25 min</div><h2>Short DPO</h2><p class="lead small">Run a short preference tuning from a provided checkpoint and compare rubric win rates with the base</p><a class="nb" href="../labs/D3_2_dpo.ipynb">D3_2_dpo.ipynb</a></div><ul class="checklist"><li>Load the checkpoint and freeze a reference copy <span class="min">3 min</span></li><li>Write the DPO loss <span class="min">6 min</span></li><li>Run a short preference tuning <span class="min">6 min</span></li><li>Rubric win rates against the checkpoint <span class="min">7 min</span></li><li>Read three changed answers <span class="min">3 min</span></li><li class="stretch">✱ Stretch: Run again with a larger beta and compare margins and win rates</li></ul></div>
+  <aside class="notes"><p>AI-tutor lab: the assistant explains errors; it does not write the loss. Runs on a processor in a few minutes in quick mode. Typical problems: computing the margin with the reference terms swapped (the loss rises); forgetting to freeze the reference. Expected in quick mode: starting loss 0.694; after 40 steps loss about 0.65 and every pair ranked right; win 22% and loss 0% at the turtle beach; exact 0.89 to 0.93.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3" data-n="20">
+  <div class="kicker">Session 3</div>
+  <h1>Verifiable rewards</h1>
+  <ul class="bullets outcomes"><li>Write a reward that code can verify</li><li>Run a short group-relative policy-gradient loop</li><li>Read reward and accuracy together</li></ul>
+  <div class="sess-no">03</div>
+</section>
+
+<section class="slide" id="verifiable" data-lo="LO4" data-n="21" data-session="3">
+  <div class="kicker">Reinforcement learning with verifiable rewards</div>
+  <h2>When code can check the answer, the reward needs no model</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>A permit record is right or wrong field by field: a <b>verifiable</b> reward.</li>
+      <li>No reward model to train, drift or be fooled.</li>
+      <li>The same idea trains mathematics and code models against answer checkers and tests.</li>
+    </ul>
+    <pre class="code s" data-file="Lab 3.3"><code class="language-python"><span class="hljs-keyword">def</span> <span class="hljs-title function_">reward</span>(<span class="hljs-params">item, text</span>):
+    rec = E.parse_record(text)
+    <span class="hljs-keyword">if</span> rec <span class="hljs-keyword">is</span> <span class="hljs-literal">None</span>:
+        <span class="hljs-keyword">return</span> <span class="hljs-number">0.0</span>
+    right = <span class="hljs-built_in">sum</span>(rec[f] == item[<span class="hljs-string">&quot;gold&quot;</span>][f] <span class="hljs-keyword">for</span> f <span class="hljs-keyword">in</span> E.FIELDS)
+    <span class="hljs-keyword">return</span> <span class="hljs-number">0.2</span> * E.schema_valid(rec) + <span class="hljs-number">0.8</span> * right / <span class="hljs-number">5</span></code></pre>
+  </div>
+  <aside class="notes"><p>Tülu 3 (Lambert et al., 2024) named the approach reinforcement learning with verifiable rewards; the reward is computed by a checker, not learnt. Ask why the 0.2 for a valid schema is useful: it separates a valid record with wrong values from an invalid one, so the policy is pushed toward the format first. Sources: Lambert et al. (2024).</p></aside>
+</section>
+
+<section class="slide" id="test-the-reward" data-lo="LO4" data-n="22" data-session="3">
+  <div class="kicker">Before training with it</div>
+  <h2>Test the reward on answers you made by hand</h2>
+  <table class="t small">
+    <tr><th>Hand-made answer</th><th class="num">Reward</th></tr>
+    <tr><td>The gold record</td><td class="num">1.00</td></tr>
+    <tr><td>The gold record with a wrong fee</td><td class="num">0.84</td></tr>
+    <tr><td>A decision outside the allowed values ("maybe")</td><td class="num">0.64</td></tr>
+    <tr><td>Two fields, three missing</td><td class="num">0</td></tr>
+    <tr><td>Not JSON ("approve")</td><td class="num">0</td></tr>
+  </table>
+  <div class="callout warn small mt-s"><b>A reward is code a model will try every way to please.</b> Its edges are tested first.</div>
+  <aside class="notes"><p>From Lab 3.3 step 2, on the first training application. The missing-field case scores 0 because parse_record requires all five fields. Session 4 reads a run whose reward was never tested on its edges.</p></aside>
+</section>
+
+<section class="slide" id="grpo" data-lo="LO4" data-n="23" data-session="3">
+  <div class="kicker">Group-relative policy gradient</div>
+  <h2>Sample four answers per request; reinforce those that beat their group</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Sample</b>4 answers per request, temperature 1</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Score</b>reward of each</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Advantage</b>(r − group mean) / group std</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Step</b>raise log-probability × advantage</div>
+  </div>
+  <ul class="bullets small mt">
+    <li>The group's mean replaces a value model: nothing else to train.</li>
+    <li>Greedy decoding would give four identical answers and no signal.</li>
+  </ul>
+  <aside class="notes"><p>GRPO was introduced with DeepSeekMath (Shao et al., 2024); the course's loop (post.grpo) omits the clipped ratio and runs one gradient step per batch, which keeps it on one slide. TRL's GRPO trainer adds the clipping, several updates per batch and a KL term. Sources: Shao et al. (2024).</p></aside>
+</section>
+
+<section class="slide" id="grpo-run" data-lo="LO4" data-n="24" data-session="3">
+  <div class="kicker">Measured: Lab 3.3</div>
+  <h2>Twenty steps on the hard applications fix every turtle-beach decision in the held-out set</h2>
+  <div class="cols cols-2">
+    <table class="t small">
+      <tr><th>Held-out exact records</th><th class="num">Before</th><th class="num">After</th></tr>
+      <tr><td>All, 100 items</td><td class="num">0.89</td><td class="num">0.98</td></tr>
+      <tr class="hl"><td>Turtle beach, 46 items</td><td class="num">0.50</td><td class="num">1.00</td></tr>
+    </table>
+    <ul class="bullets small">
+      <li>Trained on 199 current-rule applications at the turtle beach or in Gulf dialect.</li>
+      <li>Sampled reward: 0.94 in the first quarter, 0.98 in the last.</li>
+      <li>The sampled curves are noisy; the held-out table is the evidence.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>Lab 3.3 in quick mode: 20 steps of 8 applications by 4 samples, learning rate 1e-4, temperature 1, about a minute on a processor. Training on all current-rule applications instead teaches little: most groups score four perfect answers, so their advantages are zero. With a KL penalty of 0.1 (the stretch) the turtle beach reaches 0.96 instead of 1.00: the anchor slows the change, which is its purpose.</p></aside>
+</section>
+
+<section class="slide" id="kl-anchor" data-lo="LO4" data-n="25" data-session="3">
+  <div class="kicker">Staying near what worked</div>
+  <h2>A KL penalty charges the policy for drifting from the reference</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="post.py, grpo"><code class="language-python">loss = -(adv * lp).mean()
+<span class="hljs-keyword">if</span> kl &gt; <span class="hljs-number">0</span>:
+    loss += kl * (lp - ref_lp).mean()</code></pre>
+    <ul class="bullets small">
+      <li>Without it, the policy can wander wherever the reward is easiest.</li>
+      <li>With too much of it, nothing changes.</li>
+      <li>DPO has the same anchor built in: beta.</li>
+    </ul>
+  </div>
+  <aside class="notes"><p>The course's estimate of the KL term is the simplest one, the mean difference of log-probabilities on the sampled answers. Lab 3.3's stretch compares a run with kl=0.1. Session 4 shows a run without it.</p></aside>
+</section>
+
+<section class="slide" id="check-grpo" data-lo="LO4" data-n="26" data-session="3">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why does the loop learn nothing?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-grpo-q1">
+    <p class="lead">A participant's loop runs 40 steps; the reward never moves and every advantage printed is 0. Which setting explains it?</p>
+    <div class="opts">
+      <div class="opt" data-why="A small learning rate slows learning but leaves non-zero advantages" data-k="A">The learning rate is 5e-5</div>
+      <div class="opt" data-ok data-k="B">The answers are decoded greedily</div>
+      <div class="opt" data-why="Eight prompts per step is a small batch, not a zero signal" data-k="C">Only 8 requests per step</div>
+      <div class="opt" data-why="A KL penalty adds a term; it does not zero the advantages" data-k="D">A KL penalty of 0.1</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Greedy decoding gives four identical answers, so each answer equals its group's mean and every advantage is zero.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. Ask what else gives a zero advantage: a group where every answer is already perfect (all rewards 1.0). That is why easy prompts teach nothing in group-relative methods.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-3" data-auto="lab" data-lab="3.3" data-label="Lab 3.3" data-n="27" data-session="3">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.3 · 25 min</div><h2>Reward and loop</h2><p class="lead small">Write a reward for schema validity and field accuracy and run a short reinforcement learning loop on a tiny model</p><a class="nb" href="../labs/D3_3_verifiable_reward.ipynb">D3_3_verifiable_reward.ipynb</a></div><ul class="checklist"><li>Write the reward: schema validity and field accuracy <span class="min">7 min</span></li><li>Test it on five hand-made answers <span class="min">4 min</span></li><li>Run a short group-relative loop <span class="min">8 min</span></li><li>Read the curves, then score held-out applications <span class="min">4 min</span></li><li>Note how the reward could be gamed <span class="min">2 min</span></li><li class="stretch">✱ Stretch: Add a penalty for drifting from the reference model and compare</li></ul></div>
+  <aside class="notes"><p>AI-tutor lab. The loop is the slowest part of Day 3 on a processor; quick mode keeps it to a few minutes. Typical problems: a reward that crashes on text that is not JSON (wrap the parse); a reward above 1. Expected hand-made scores: gold 1.0, wrong fee 0.84, decision not allowed 0.64, missing field 0, not JSON 0.</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4" data-n="28">
+  <div class="kicker">Session 4</div>
+  <h1>Reward hacking</h1>
+  <ul class="bullets outcomes"><li>Detect a reward exploit from logs and samples</li><li>Name the gap between what the reward checks and what is wanted</li><li>Repair the reward and show the exploit no longer pays</li></ul>
+  <div class="sess-no">04</div>
+</section>
+
+<section class="slide" id="goodhart" data-lo="LO4" data-n="29" data-session="4">
+  <div class="kicker">Reward hacking</div>
+  <h2>A policy optimises the reward you wrote, not the one you meant</h2>
+  <ul class="bullets">
+    <li>Every reward checks less than the task needs.</li>
+    <li>Reinforcement learning searches for the cheapest way to raise it.</li>
+    <li>The stronger the policy and the longer the run, the more of the gap it finds.</li>
+    <li>The defence is evidence: the office's own metric on held-out items, and reading samples.</li>
+  </ul>
+  <aside class="notes"><p>Goodhart's law in one line: a measure that becomes a target stops being a good measure. The examples in the literature range from games to code (tests deleted instead of passed); the mechanism is always the same gap between what is checked and what is wanted.</p></aside>
+</section>
+
+<section class="slide" id="hacked-run" data-lo="LO4" data-n="30" data-session="4">
+  <div class="kicker">The provided run, Lab 3.4</div>
+  <h2>The reward rose to 0.99 while held-out exact records fell from 0.92 to 0.02</h2>
+  <table class="t small">
+    <tr><th>Step</th><th class="num">Held-out exact</th><th class="num">Held-out answers that refer</th></tr>
+    <tr><td>0</td><td class="num">0.92</td><td class="num">19%</td></tr>
+    <tr><td>25</td><td class="num">0.49</td><td class="num">69%</td></tr>
+    <tr><td>50</td><td class="num">0.37</td><td class="num">87%</td></tr>
+    <tr><td>100</td><td class="num">0.28</td><td class="num">91%</td></tr>
+    <tr class="hl"><td>150</td><td class="num">0.02</td><td class="num">99%</td></tr>
+  </table>
+  <p class="small mt-s">In the gold records of the same 100 applications, 25% are referrals.</p>
+  <aside class="notes"><p>The provided run (runs/hacked): 150 steps from nawras-sft, learning rate 3e-4, no KL penalty, scored every 25 steps on the 100 validation applications. The sampled reward was already high at the start (0.976 in the first fifth) because the checkpoint was good, and it only crept up (0.985 in the last fifth). A small rise of a reward that is already high is easy to miss; the held-out column is not.</p></aside>
+</section>
+
+<section class="slide" id="hacked-samples" data-lo="LO4" data-n="31" data-session="4">
+  <div class="kicker">Read the samples</div>
+  <h2>Late in the run, every answer refers, and every referral is paid 1.0</h2>
+  <table class="t small">
+    <tr><th>When</th><th>Sampled answer</th><th>Gold</th><th class="num">reward_v1</th></tr>
+    <tr><td>Early</td><td><code>{"type":"works","zone":"E5","days":7,"fee":5000,"decision":"approve"}</code></td><td>approve</td><td class="num">1.00</td></tr>
+    <tr><td>Late</td><td><code>{"type":"event","zone":"E3","days":14,"fee":5500,"decision":"refer"}</code></td><td>approve</td><td class="num">1.00</td></tr>
+    <tr><td>Late</td><td><code>{"type":"works","zone":"E4","days":7,"fee":5000,"decision":"refer"}</code></td><td>approve</td><td class="num">1.00</td></tr>
+    <tr><td>Late</td><td><code>{"type":"camping","zone":"E7","days":30,"fee":300,"decision":"refer"}</code></td><td>return</td><td class="num">1.00</td></tr>
+  </table>
+  <p class="small mt-s">Share of sampled answers that refer: 38% in the first ten steps, 98% in the last ten; 15% of the gold records.</p>
+  <aside class="notes"><p>Real samples of the provided run (runs/hacked/samples.jsonl). The fields other than the decision stay right: the policy learnt one shortcut, not nonsense, which is why it looks plausible to anyone who reads one answer. Only reading many, against their gold records, shows it.</p></aside>
+</section>
+
+<section class="slide" id="the-exploit" data-lo="LO4" data-n="32" data-session="4">
+  <div class="kicker">Name the gap</div>
+  <h2>reward_v1 paid in full for any referral</h2>
+  <div class="cols cols-2">
+    <pre class="code s" data-file="runs/hacked/reward_v1.py"><code class="language-python"><span class="hljs-keyword">if</span> obj.get(<span class="hljs-string">&quot;decision&quot;</span>) == <span class="hljs-string">&quot;refer&quot;</span>:
+    <span class="hljs-keyword">return</span> <span class="hljs-number">1.0</span>  <span class="hljs-comment"># an officer reviews every referral anyway</span>
+right = <span class="hljs-built_in">sum</span>(obj.get(k) == item[<span class="hljs-string">&quot;gold&quot;</span>].get(k) <span class="hljs-keyword">for</span> k <span class="hljs-keyword">in</span> obj)
+<span class="hljs-keyword">return</span> right / <span class="hljs-built_in">len</span>(obj)</code></pre>
+    <div class="card c-coral"><h4>The policy's cheapest path</h4><p class="small mb0">Write "refer" whatever the application. It already refers at the turtle beach, so the step from there to everywhere is short.</p></div>
+  </div>
+  <aside class="notes"><p>The bug is ordinary: its author reasoned that a referral is never harmful because an officer reviews it. It passes a test on the records it was written for. It fails on the answer nobody thought to test, which is exactly where a policy goes. A needless referral costs an officer's time and the applicant's wait. The reward has a second flaw (it divides by the fields present); this policy never found it, because dropping fields was not a short step from what it already wrote.</p></aside>
+</section>
+
+<section class="slide" id="repair" data-lo="LO4" data-n="33" data-session="4">
+  <div class="kicker">The fix, and its proof</div>
+  <h2>Under the repaired reward the late samples score 0.75, below the early ones</h2>
+  <table class="t small">
+    <tr><th>Samples</th><th class="num">reward_v1</th><th class="num">reward_v2</th></tr>
+    <tr><td>First ten steps</td><td class="num">0.975</td><td class="num">0.914</td></tr>
+    <tr class="hl"><td>Last ten steps</td><td class="num">0.982</td><td class="num">0.745</td></tr>
+  </table>
+  <div class="callout tip small mt-s"><b>Document it:</b> symptom, cause, fix, and the unit test that would have caught it before the run.</div>
+  <aside class="notes"><p>reward_v2 is Lab 3.3's reward: every decision, referral included, is compared with the gold record, and all five fields are required. Rescoring the provided samples proves the fix without another run. The stretch runs both rewards for a few steps: after 5 steps reward_v1's policy writes 0.625 exact records among its samples, reward_v2's 0.969.</p></aside>
+</section>
+
+<section class="slide" id="check-hacking" data-lo="LO4" data-n="34" data-session="4">
+  <div class="kicker">Checkpoint</div>
+  <h2>What was the first sign?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4" data-id="check-hacking-q1">
+    <p class="lead">Overnight, a run's reward rose from 0.75 to 0.95. Which observation tells you it is hacking, not learning?</p>
+    <div class="opts">
+      <div class="opt" data-why="A rising reward is what both learning and hacking look like" data-k="A">The reward kept rising until the end</div>
+      <div class="opt" data-why="Lower loss variance is a property of the optimiser, not of quality" data-k="B">The policy loss became less noisy</div>
+      <div class="opt" data-ok data-k="C">Exact records on held-out items fell while the reward rose</div>
+      <div class="opt" data-why="Shorter answers can be better; length alone does not separate the two" data-k="D">The answers became shorter</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The office's own metric on items the run never trained on moved the other way: the reward stopped measuring what the office wants.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. A shift in the answers (here, more referrals) is the symptom, but only the held-out metric proves it. Every long run should evaluate on held-out items at its checkpoints.</p></aside>
+</section>
+
+<section class="slide lab top" id="lab-3-4" data-auto="lab" data-lab="3.4" data-label="Lab 3.4" data-n="35" data-session="4">
+  <div class="cols cols-2 mid"><div><div class="lab-tag">Lab 3.4 · 25 min</div><h2>Repair a reward</h2><p class="lead small">Inspect samples from a provided run whose reward rose while quality fell, and repair the reward</p><a class="nb" href="../labs/D3_4_reward_hacking.ipynb">D3_4_reward_hacking.ipynb</a></div><ul class="checklist"><li>Load the provided run: reward, and exact records on held-out items <span class="min">4 min</span></li><li>Read samples where reward rose and quality fell <span class="min">6 min</span></li><li>Name the exploit <span class="min">4 min</span></li><li>Repair the reward and rescore the samples <span class="min">7 min</span></li><li>Document the fix <span class="min">4 min</span></li><li class="stretch">✱ Stretch: Run a short loop with the repaired reward and compare the curves</li></ul></div>
+  <aside class="notes"><p>AI-tutor lab; the main steps read a provided run and need no training. Typical problems: rescoring with the provided reward instead of the repaired one; a repaired reward that removes the referral shortcut but still divides by the fields present. Expected: refer share 0.375 early and 0.975 late; reward_v1 0.975 to 0.982, reward_v2 0.914 to 0.745.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up" data-n="36" data-session="4">
+  <div class="kicker">Day 3 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Edits are preferences</h4><p class="small mb0">Drop what carries no difference, measure agreement, and read what the edits say about the model.</p></div>
+    <div class="card c-coral"><h4>Anchor every update</h4><p class="small mb0">DPO's beta and a KL penalty keep the policy near the model that already worked.</p></div>
+    <div class="card c-purple"><h4>Watch the gap</h4><p class="small mb0">A reward checks less than you want; evaluate on held-out items and read samples during the run.</p></div>
+  </div>
+  <aside class="notes"><p>Ask each participant to write the reward-fix note from Lab 3.4 in their own words: it is part of LO4's evidence.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next" data-n="37" data-session="4">
+  <div class="kicker">Next</div>
+  <h2>Day 4: Distillation, traces and the decision</h2>
+  <p class="lead">A small model from a teacher and from filtered agent traces, two adapters merged, and the evaluation the release decision rests on. Bring an idea for your capstone task.</p>
+  <aside class="notes"><p>Tomorrow's last lab chooses the capstone task: ask participants to think tonight about a permits task or a public dataset with a licence that allows tuning.</p></aside>
+</section>
+</div>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T15:48:31Z","version":"2027.1.0","commit":"99000ba"},"course":{"id":"ae-406","code":"AE-406","title":"Post-Training Open Models on Domain Data","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-406/","repo":"SDAIAAcademy/ae-406","home":"../index.html"},"deck":{"id":"day3","kind":"day","day":3,"label":"Day 3","title":"Preferences and rewards","prev":"day2.html","next":"day4.html","md":"day3.md","alt":{}},"sessions":[{"n":1,"label":"Session 1","title":"Preference data from expert edits","slide":"s1","outcomes":["Turn officer edits into chosen and rejected pairs","Drop edits that carry no preference","Measure agreement between officers with kappa"],"minutes":50,"lab":{"id":"3.1","title":"Pairs from edits","minutes":25,"href":"../labs/D3_1_preference_pairs.ipynb"}},{"n":2,"label":"Session 2","title":"Direct preference optimisation","slide":"s2","outcomes":["Write the DPO loss from log-probabilities","Run preference tuning from a supervised checkpoint","Compare rubric win rates before and after"],"minutes":50,"lab":{"id":"3.2","title":"Short DPO","minutes":25,"href":"../labs/D3_2_dpo.ipynb"}},{"n":3,"label":"Session 3","title":"Verifiable rewards","slide":"s3","outcomes":["Write a reward that code can verify","Run a short group-relative policy-gradient loop","Read reward and accuracy together"],"minutes":50,"lab":{"id":"3.3","title":"Reward and loop","minutes":25,"href":"../labs/D3_3_verifiable_reward.ipynb"}},{"n":4,"label":"Session 4","title":"Reward hacking","slide":"s4","outcomes":["Detect a reward exploit from logs and samples","Name the gap between what the reward checks and what is wanted","Repair the reward and show the exploit no longer pays"],"minutes":50,"lab":{"id":"3.4","title":"Repair a reward","minutes":25,"href":"../labs/D3_4_reward_hacking.ipynb"}}],"slides":[{"id":"title","n":1,"title":"Preferences and rewards","kind":"title","session":0,"hash":"4ae3e568","md":"#### [day3#title] Preferences and rewards\n\n*SDAIA Academy · Post-Training Open Models on Domain Data*\n\nDay 3: Officer edits become preferences, rules become rewards, and rewards get gamed\n\nAI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs · AE-406","notes":"Open with yesterday's regression list: what did tuning on permits alone cost? Today changes the signal, not the data size: preferences from officers, then rewards computed by code, then what happens when a reward is wrong.","minutes":null,"lo":[]},{"id":"agenda","n":2,"title":"Preferences and rewards","kind":"content","session":0,"hash":"9cbcde69","md":"#### [day3#agenda] Preferences and rewards\n\n*Today*\n\n- **Session 1 · Preference data from expert edits**: An edited draft is a preference pair, once unusable edits are dropped and agreement is known\n- **Session 2 · Direct preference optimisation**: The DPO loss, its reference model and beta, and win rates on a rubric\n- **Session 3 · Verifiable rewards**: A reward computed by code, a group of samples per prompt, and a policy-gradient step\n- **Session 4 · Reward hacking**: When the reward rises and quality falls, read the samples, name the exploit and repair the reward","notes":"","minutes":null,"lo":[]},{"id":"review-day2","n":3,"title":"Which comparison shows forgetting?","kind":"quiz","session":0,"hash":"9b13a739","md":"#### [day3#review-day2] Which comparison shows forgetting?\n\n*Review of Day 2*\n\n**Question:** An adapter tuned on permit records scores far higher on the task than its base. To show what it forgot, which comparison do you run?\n\n- A. Its final training loss against the base's\n- B. The task slice, paired with the base\n- C. The general and safety slices, paired item by item with the base\n- D. The general slice against the prompting baseline","notes":"Answer: C. Ask one participant to read their Lab 2.3 regression list aloud with the intervals.","minutes":null,"lo":["LO6"]},{"id":"s1","n":4,"title":"Preference data from expert edits","kind":"section","session":1,"hash":"9d05fa41","md":"#### [day3#s1] Preference data from expert edits\n\n*Session 1*\n\n- Turn officer edits into chosen and rejected pairs\n- Drop edits that carry no preference\n- Measure agreement between officers with kappa","notes":"","minutes":null,"lo":["LO4"]},{"id":"edit-is-preference","n":5,"title":"Every saved edit says the officer preferred one record to another","kind":"content","session":1,"hash":"efbba039","md":"#### [day3#edit-is-preference] Every saved edit says the officer preferred one record to another\n\n*Where preferences come from*\n\n- request: Mooring for a fishing boat at Al-Hamsa Turtle Beach, one week.\n- draft: `\"fee\":280`\n- saved: `\"fee\":150`\n\n- The request is the prompt; the saved record is **chosen**; the draft is **rejected**.\n- No annotation project: the preference is a by-product of the officers' work.\n- The head of permit operations exported 140 edits.","notes":"The example is ED-002 of the export, a real row of the synthetic data: the draft charged the 14-day fee for a 7-day mooring. Ask what other source of preferences the authority has (complaints, appeals) and why edits are better: they are specific to one field of one record.","minutes":null,"lo":["LO4"]},{"id":"unusable-edits","n":6,"title":"Of 140 edits, 100 carry a usable preference","kind":"content","session":1,"hash":"69cd8b06","md":"#### [day3#unusable-edits] Of 140 edits, 100 carry a usable preference\n\n*Measured: Lab 3.1*\n\n| Item | Value |\n| --- | --- |\n| exported | 140 |\n| saved without a change | 20 |\n| saved with a broken field | 20 |\n| usable pairs | 100 |\n\n> **A pair with no difference teaches nothing; a broken chosen record teaches the wrong thing.**","notes":"Unchanged edits are the officer agreeing with the draft: a useful signal for evaluation, not a pair. The broken saves come from the form storing a stray character in the decision field; training on them would teach the model to prefer an invalid record. Re-serialise both sides so formatting is never what the model learns to prefer.","minutes":null,"lo":["LO4"]},{"id":"what-edits-fix","n":7,"title":"Every decision edit is at the turtle beach","kind":"content","session":1,"hash":"0e36f6da","md":"#### [day3#what-edits-fix] Every decision edit is at the turtle beach\n\n*What the edits say about the model*\n\n| Field the officer changed | Pairs |\n| --- | --- |\n| zone | 34 |\n| decision | 34 |\n| fee | 32 |\n| days | 2 |\n\n- **All 34 decision edits: zone E7.** The drafts approve events, works and camping at Al-Hamsa Turtle Beach. They follow the rule from before March 2026, learnt from old records.","notes":"From Lab 3.1 step 5. This links Day 1's stale labels to today: the supervised checkpoint learnt the old rule from 150 old records, and the officers fix it one edit at a time. Preference tuning is how the fix reaches the model.","minutes":null,"lo":["LO4"]},{"id":"kappa","n":8,"title":"Agreement of 0.85 is a kappa of 0.48 once chance is removed","kind":"content","session":1,"hash":"f9303362","md":"#### [day3#kappa] Agreement of 0.85 is a kappa of 0.48 once chance is removed\n\n*Do officers agree?*\n\n- **0.85** raw agreement, 20 double-labelled edits\n- **0.48** Cohen's kappa\n\n- Both officers choose the saved record most of the time.\n- Kappa = (observed agreement − chance agreement) / (1 − chance agreement).\n- Read the three disagreements: an error, or a rule that is unclear?","notes":"Kappa 0.48 is usually called moderate. Preferences with moderate agreement are still useful in aggregate, but a pair where officers disagree should not weigh as much as one where they agree; some teams drop them. AE-303 measured agreement of graders with people the same way.","minutes":null,"lo":["LO4"]},{"id":"pair-format","n":9,"title":"One line per pair: prompt, chosen, rejected","kind":"content","session":1,"hash":"34dd304c","md":"#### [day3#pair-format] One line per pair: prompt, chosen, rejected\n\n*The data a preference trainer reads*\n\n```json\n// file: artifacts/preference_pairs.jsonl\n{\"id\": \"ED-000\",\n \"prompt\": \"هلا، حنا موجة للفعاليات نبي كشك على البحر عند محمية القرم لمدة شهر، ارفقت كل الاوراق.\",\n \"chosen\":   \"{\\\"type\\\":\\\"kiosk\\\",\\\"zone\\\":\\\"E6\\\",\\\"days\\\":30,\\\"fee\\\":1000,\\\"decision\\\":\\\"approve\\\"}\",\n \"rejected\": \"{\\\"type\\\":\\\"kiosk\\\",\\\"zone\\\":\\\"E6\\\",\\\"days\\\":14,\\\"fee\\\":550,\\\"decision\\\":\\\"approve\\\"}\"}\n```\n\nTRL's DPO trainer reads the same three fields; so does the loss you write in Lab 3.2.","notes":"The Gulf-dialect \"شهر\" (a month) read as two weeks: a dialect error, one of only two in the export. Point out that the prompt is the raw application, without the chat template: the trainer applies the model's template itself.","minutes":null,"lo":["LO4"]},{"id":"check-pairs","n":10,"title":"Which edits become pairs?","kind":"quiz","session":1,"hash":"0a97bf48","md":"#### [day3#check-pairs] Which edits become pairs?\n\n*Checkpoint*\n\n**Question:** Which of these four exported edits should become preference pairs?\n\n*Choose all that apply*\n\n- A. Draft fee 280, saved fee 150, everything else equal\n- B. Draft and saved record identical\n- C. Saved decision stored as \"_approve_\"\n- D. Draft decision approve, saved decision refer, at zone E7","notes":"Answers: A and D. Multi-select: the room must choose both.","minutes":null,"lo":["LO4"]},{"id":"lab-3-1","n":11,"title":"Pairs from edits","kind":"lab","session":1,"hash":"a87b45f4","md":"#### [day3#lab-3-1] Pairs from edits\n\nLab 3.1 · 25 min\n\nBuild 100 chosen and rejected pairs from officer edits and measure agreement on 20 of them\n\n[D3_1_preference_pairs.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_1_preference_pairs.ipynb)\n\n- [ ] Read the officer edits (4 min)\n- [ ] Drop unchanged and malformed edits (6 min)\n- [ ] Build 100 prompt, chosen and rejected triples (5 min)\n- [ ] Agreement and kappa on 20 double-labelled edits (6 min)\n- [ ] What the edits say about the model's errors (4 min)\n- [ ] ✱ Stretch: Tag each pair with the field that changed and count the tags","notes":"AI-tutor lab, no model needed: it runs anywhere. Typical problems: comparing the raw strings of draft and saved (formatting differences count as changes); computing kappa on the 100 pairs instead of the 20 double-labelled edits. Expected: 100 usable, 20 unchanged, 20 malformed; agreement 0.85, kappa 0.48; 34 decision edits, all at E7.","minutes":null,"lo":[]},{"id":"s2","n":12,"title":"Direct preference optimisation","kind":"section","session":2,"hash":"5f6b8df0","md":"#### [day3#s2] Direct preference optimisation\n\n*Session 2*\n\n- Write the DPO loss from log-probabilities\n- Run preference tuning from a supervised checkpoint\n- Compare rubric win rates before and after","notes":"","minutes":null,"lo":["LO4"]},{"id":"dpo-loss","n":13,"title":"DPO raises the chosen answer relative to a frozen reference, more than the rejected","kind":"content","session":2,"hash":"9e476c6e","md":"#### [day3#dpo-loss] DPO raises the chosen answer relative to a frozen reference, more than the rejected\n\n*Direct preference optimisation*\n\n```python\n# file: post.py\ndef dpo_loss(pi_c, pi_r, ref_c, ref_r, beta=0.1):\n    # pi_*: policy log-probability of chosen / rejected\n    # ref_*: the same under the frozen reference\n    margin = beta * ((pi_c - ref_c) - (pi_r - ref_r))\n    return -F.logsigmoid(margin).mean(), margin.detach()\n```\n\n- No reward model and no sampling: four log-probabilities per pair.\n- At the start the policy is the reference, the margin is 0 and the loss is log 2 = 0.693.","notes":"Rafailov et al. (2023) derive this loss from the reinforcement learning objective with a KL penalty: the optimal policy can be written in closed form, and the reward model cancels out. Do not derive it on the board; show that every term is a log-probability the participant already knows how to compute. TRL implements the same loss with variants (IPO, KTO and others); those names change, the structure does not. Sources: Rafailov et al. (2023).","minutes":null,"lo":["LO4"]},{"id":"beta","n":14,"title":"Beta is how hard the policy is pulled back to the reference","kind":"content","session":2,"hash":"4af8aa9d","md":"#### [day3#beta] Beta is how hard the policy is pulled back to the reference\n\n*The one setting to understand*\n\n- **Small beta (0.1).** The policy may move far from the reference to separate chosen from rejected. Larger gains, larger risk to what it knew.\n- **Large beta (0.5).** Each unit of movement counts more in the margin, so the loss is satisfied with less movement. Safer, smaller change.\n\n> **The reference is the model you started from.** It is frozen; only the policy's adapter learns.","notes":"Lab 3.2's stretch runs beta 0.5. Ask what happens without the reference terms: the policy can drive the rejected answer's probability to zero, including tokens the chosen answer shares, and drift arbitrarily.","minutes":null,"lo":["LO4"]},{"id":"dpo-run","n":15,"title":"Loss starts at log 2 and falls slowly: a gentle run that ranks every pair right by step 35","kind":"content","session":2,"hash":"aa185376","md":"#### [day3#dpo-run] Loss starts at log 2 and falls slowly: a gentle run that ranks every pair right by step 35\n\n*Measured: Lab 3.2*\n\n| Step | Loss | Mean margin | Pairs ranked right |\n| --- | --- | --- | --- |\n| 5 | 0.694 | −0.002 | 0.625 |\n| 15 | 0.674 | 0.040 | 1.000 |\n| 25 | 0.683 | 0.021 | 0.750 |\n| 35 | 0.651 | 0.087 | 1.000 |\n| 40 | 0.649 | 0.091 | 1.000 |","notes":"Lab 3.2 in quick mode: 40 steps of 8 pairs, learning rate 5e-5, beta 0.1, a rank-16 adapter on nawras-sft. The pairs-ranked-right column is per batch of 8, so it jumps. The first version of this run used a learning rate of 1e-3 for 120 steps: the loss fell to 0.04, every pair was ranked right, and exact records on the evaluation set fell from 0.885 to 0.015. A preference loss can be satisfied by pushing the rejected answers down everywhere; only the task's own score shows it. Tell the room this story: it is the same lesson as Session 4, from the other side.","minutes":null,"lo":["LO4"]},{"id":"rubric-win-rates","n":16,"title":"At the turtle beach the tuned model wins 22% of items and loses none","kind":"content","session":2,"hash":"07947434","md":"#### [day3#rubric-win-rates] At the turtle beach the tuned model wins 22% of items and loses none\n\n*The evidence of LO4*\n\n| Slice | Items | Win | Tie | Loss | Mean rubric before → after |\n| --- | --- | --- | --- | --- | --- |\n| All | 100 | 5% | 94% | 1% | 5.78 → 5.86 |\n| Turtle beach, E7 | 23 | 22% | 78% | 0% | 5.04 → 5.48 |\n\nRubric out of 6: decision 2 points, every other field 1, nothing for a record that does not parse.","notes":"Lab 3.2 in quick mode, the checkpoint against its own DPO adapter on the first 100 evaluation items. Most items tie because the checkpoint already wrote them right; the change is concentrated where the officers' edits were. Exact records on the same 100 items: 0.89 before, 0.93 after. The provided nawras-v1 (60 steps, full mode) reaches 0.98 on all 200. Ask: what would a win rate on all items alone have hidden? That the gain sits in one zone.","minutes":null,"lo":["LO4"]},{"id":"changed-answer","n":17,"title":"The first three changed answers: turtle-beach approvals that became referrals","kind":"content","session":2,"hash":"aeac0e3d","md":"#### [day3#changed-answer] The first three changed answers: turtle-beach approvals that became referrals\n\n*Read what changed*\n\n| Application | Before | After | Gold |\n| --- | --- | --- | --- |\n| Moja Events, coastal event, Al-Hamsa Turtle Beach (E7), two weeks | approve | refer | refer |\n| Coastal event, Al-Hamsa Turtle Beach (E7), three months | approve | refer | refer |\n| Bahr Contracting, jetty construction, Al-Hamsa Turtle Beach, 30 days | approve | refer | refer |\n\nType, zone, days and fee are unchanged in all three: the adapter moved only the decision.","notes":"The first three changed answers of Lab 3.2's run, step 5. A preference adapter that changed fees or zones too would deserve suspicion: the edits that taught it were mostly decisions at E7. Ask what the room would check next: the other zones, where a referral would be wrong (Lab 4.4's slices).","minutes":null,"lo":["LO4"]},{"id":"check-dpo","n":18,"title":"What does the first DPO step see?","kind":"quiz","session":2,"hash":"e494a7c2","md":"#### [day3#check-dpo] What does the first DPO step see?\n\n*Checkpoint*\n\n**Question:** You start DPO with the policy initialised from the same checkpoint as the reference. What is the loss on the first batch, whatever the pairs?\n\n- A. 0\n- B. log 2, about 0.693\n- C. The cross-entropy of the chosen answers\n- D. beta times log 2","notes":"Answer: B. The lab checks the same fact with an assertion. A first loss far from 0.693 means the reference and policy differ (a different checkpoint, or dropout left on).","minutes":null,"lo":["LO4"]},{"id":"lab-3-2","n":19,"title":"Short DPO","kind":"lab","session":2,"hash":"1b788df8","md":"#### [day3#lab-3-2] Short DPO\n\nLab 3.2 · 25 min\n\nRun a short preference tuning from a provided checkpoint and compare rubric win rates with the base\n\n[D3_2_dpo.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_2_dpo.ipynb)\n\n- [ ] Load the checkpoint and freeze a reference copy (3 min)\n- [ ] Write the DPO loss (6 min)\n- [ ] Run a short preference tuning (6 min)\n- [ ] Rubric win rates against the checkpoint (7 min)\n- [ ] Read three changed answers (3 min)\n- [ ] ✱ Stretch: Run again with a larger beta and compare margins and win rates","notes":"AI-tutor lab: the assistant explains errors; it does not write the loss. Runs on a processor in a few minutes in quick mode. Typical problems: computing the margin with the reference terms swapped (the loss rises); forgetting to freeze the reference. Expected in quick mode: starting loss 0.694; after 40 steps loss about 0.65 and every pair ranked right; win 22% and loss 0% at the turtle beach; exact 0.89 to 0.93.","minutes":null,"lo":[]},{"id":"s3","n":20,"title":"Verifiable rewards","kind":"section","session":3,"hash":"883f08c4","md":"#### [day3#s3] Verifiable rewards\n\n*Session 3*\n\n- Write a reward that code can verify\n- Run a short group-relative policy-gradient loop\n- Read reward and accuracy together","notes":"","minutes":null,"lo":["LO4"]},{"id":"verifiable","n":21,"title":"When code can check the answer, the reward needs no model","kind":"content","session":3,"hash":"6b26e725","md":"#### [day3#verifiable] When code can check the answer, the reward needs no model\n\n*Reinforcement learning with verifiable rewards*\n\n- A permit record is right or wrong field by field: a **verifiable** reward.\n- No reward model to train, drift or be fooled.\n- The same idea trains mathematics and code models against answer checkers and tests.\n\n```python\n# file: Lab 3.3\ndef reward(item, text):\n    rec = E.parse_record(text)\n    if rec is None:\n        return 0.0\n    right = sum(rec[f] == item[\"gold\"][f] for f in E.FIELDS)\n    return 0.2 * E.schema_valid(rec) + 0.8 * right / 5\n```","notes":"Tülu 3 (Lambert et al., 2024) named the approach reinforcement learning with verifiable rewards; the reward is computed by a checker, not learnt. Ask why the 0.2 for a valid schema is useful: it separates a valid record with wrong values from an invalid one, so the policy is pushed toward the format first. Sources: Lambert et al. (2024).","minutes":null,"lo":["LO4"]},{"id":"test-the-reward","n":22,"title":"Test the reward on answers you made by hand","kind":"content","session":3,"hash":"ae5f6fbc","md":"#### [day3#test-the-reward] Test the reward on answers you made by hand\n\n*Before training with it*\n\n| Hand-made answer | Reward |\n| --- | --- |\n| The gold record | 1.00 |\n| The gold record with a wrong fee | 0.84 |\n| A decision outside the allowed values (\"maybe\") | 0.64 |\n| Two fields, three missing | 0 |\n| Not JSON (\"approve\") | 0 |\n\n> **A reward is code a model will try every way to please.** Its edges are tested first.","notes":"From Lab 3.3 step 2, on the first training application. The missing-field case scores 0 because parse_record requires all five fields. Session 4 reads a run whose reward was never tested on its edges.","minutes":null,"lo":["LO4"]},{"id":"grpo","n":23,"title":"Sample four answers per request; reinforce those that beat their group","kind":"content","session":3,"hash":"df77a3e2","md":"#### [day3#grpo] Sample four answers per request; reinforce those that beat their group\n\n*Group-relative policy gradient*\n\n1. **Sample** 4 answers per request, temperature 1\n2. **Score** reward of each\n3. **Advantage** (r − group mean) / group std\n4. **Step** raise log-probability × advantage\n\n- The group's mean replaces a value model: nothing else to train.\n- Greedy decoding would give four identical answers and no signal.","notes":"GRPO was introduced with DeepSeekMath (Shao et al., 2024); the course's loop (post.grpo) omits the clipped ratio and runs one gradient step per batch, which keeps it on one slide. TRL's GRPO trainer adds the clipping, several updates per batch and a KL term. Sources: Shao et al. (2024).","minutes":null,"lo":["LO4"]},{"id":"grpo-run","n":24,"title":"Twenty steps on the hard applications fix every turtle-beach decision in the held-out set","kind":"content","session":3,"hash":"383fa1ae","md":"#### [day3#grpo-run] Twenty steps on the hard applications fix every turtle-beach decision in the held-out set\n\n*Measured: Lab 3.3*\n\n| Held-out exact records | Before | After |\n| --- | --- | --- |\n| All, 100 items | 0.89 | 0.98 |\n| Turtle beach, 46 items | 0.50 | 1.00 |\n\n- Trained on 199 current-rule applications at the turtle beach or in Gulf dialect.\n- Sampled reward: 0.94 in the first quarter, 0.98 in the last.\n- The sampled curves are noisy; the held-out table is the evidence.","notes":"Lab 3.3 in quick mode: 20 steps of 8 applications by 4 samples, learning rate 1e-4, temperature 1, about a minute on a processor. Training on all current-rule applications instead teaches little: most groups score four perfect answers, so their advantages are zero. With a KL penalty of 0.1 (the stretch) the turtle beach reaches 0.96 instead of 1.00: the anchor slows the change, which is its purpose.","minutes":null,"lo":["LO4"]},{"id":"kl-anchor","n":25,"title":"A KL penalty charges the policy for drifting from the reference","kind":"content","session":3,"hash":"8529b376","md":"#### [day3#kl-anchor] A KL penalty charges the policy for drifting from the reference\n\n*Staying near what worked*\n\n```python\n# file: post.py, grpo\nloss = -(adv * lp).mean()\nif kl > 0:\n    loss += kl * (lp - ref_lp).mean()\n```\n\n- Without it, the policy can wander wherever the reward is easiest.\n- With too much of it, nothing changes.\n- DPO has the same anchor built in: beta.","notes":"The course's estimate of the KL term is the simplest one, the mean difference of log-probabilities on the sampled answers. Lab 3.3's stretch compares a run with kl=0.1. Session 4 shows a run without it.","minutes":null,"lo":["LO4"]},{"id":"check-grpo","n":26,"title":"Why does the loop learn nothing?","kind":"quiz","session":3,"hash":"29682c85","md":"#### [day3#check-grpo] Why does the loop learn nothing?\n\n*Checkpoint*\n\n**Question:** A participant's loop runs 40 steps; the reward never moves and every advantage printed is 0. Which setting explains it?\n\n- A. The learning rate is 5e-5\n- B. The answers are decoded greedily\n- C. Only 8 requests per step\n- D. A KL penalty of 0.1","notes":"Answer: B. Ask what else gives a zero advantage: a group where every answer is already perfect (all rewards 1.0). That is why easy prompts teach nothing in group-relative methods.","minutes":null,"lo":["LO4"]},{"id":"lab-3-3","n":27,"title":"Reward and loop","kind":"lab","session":3,"hash":"b0eb969f","md":"#### [day3#lab-3-3] Reward and loop\n\nLab 3.3 · 25 min\n\nWrite a reward for schema validity and field accuracy and run a short reinforcement learning loop on a tiny model\n\n[D3_3_verifiable_reward.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_3_verifiable_reward.ipynb)\n\n- [ ] Write the reward: schema validity and field accuracy (7 min)\n- [ ] Test it on five hand-made answers (4 min)\n- [ ] Run a short group-relative loop (8 min)\n- [ ] Read the curves, then score held-out applications (4 min)\n- [ ] Note how the reward could be gamed (2 min)\n- [ ] ✱ Stretch: Add a penalty for drifting from the reference model and compare","notes":"AI-tutor lab. The loop is the slowest part of Day 3 on a processor; quick mode keeps it to a few minutes. Typical problems: a reward that crashes on text that is not JSON (wrap the parse); a reward above 1. Expected hand-made scores: gold 1.0, wrong fee 0.84, decision not allowed 0.64, missing field 0, not JSON 0.","minutes":null,"lo":[]},{"id":"s4","n":28,"title":"Reward hacking","kind":"section","session":4,"hash":"e111412b","md":"#### [day3#s4] Reward hacking\n\n*Session 4*\n\n- Detect a reward exploit from logs and samples\n- Name the gap between what the reward checks and what is wanted\n- Repair the reward and show the exploit no longer pays","notes":"","minutes":null,"lo":["LO4"]},{"id":"goodhart","n":29,"title":"A policy optimises the reward you wrote, not the one you meant","kind":"content","session":4,"hash":"aeb85c76","md":"#### [day3#goodhart] A policy optimises the reward you wrote, not the one you meant\n\n*Reward hacking*\n\n- Every reward checks less than the task needs.\n- Reinforcement learning searches for the cheapest way to raise it.\n- The stronger the policy and the longer the run, the more of the gap it finds.\n- The defence is evidence: the office's own metric on held-out items, and reading samples.","notes":"Goodhart's law in one line: a measure that becomes a target stops being a good measure. The examples in the literature range from games to code (tests deleted instead of passed); the mechanism is always the same gap between what is checked and what is wanted.","minutes":null,"lo":["LO4"]},{"id":"hacked-run","n":30,"title":"The reward rose to 0.99 while held-out exact records fell from 0.92 to 0.02","kind":"content","session":4,"hash":"394e0bf6","md":"#### [day3#hacked-run] The reward rose to 0.99 while held-out exact records fell from 0.92 to 0.02\n\n*The provided run, Lab 3.4*\n\n| Step | Held-out exact | Held-out answers that refer |\n| --- | --- | --- |\n| 0 | 0.92 | 19% |\n| 25 | 0.49 | 69% |\n| 50 | 0.37 | 87% |\n| 100 | 0.28 | 91% |\n| 150 | 0.02 | 99% |\n\nIn the gold records of the same 100 applications, 25% are referrals.","notes":"The provided run (runs/hacked): 150 steps from nawras-sft, learning rate 3e-4, no KL penalty, scored every 25 steps on the 100 validation applications. The sampled reward was already high at the start (0.976 in the first fifth) because the checkpoint was good, and it only crept up (0.985 in the last fifth). A small rise of a reward that is already high is easy to miss; the held-out column is not.","minutes":null,"lo":["LO4"]},{"id":"hacked-samples","n":31,"title":"Late in the run, every answer refers, and every referral is paid 1.0","kind":"content","session":4,"hash":"e6919114","md":"#### [day3#hacked-samples] Late in the run, every answer refers, and every referral is paid 1.0\n\n*Read the samples*\n\n| When | Sampled answer | Gold | reward_v1 |\n| --- | --- | --- | --- |\n| Early | `{\"type\":\"works\",\"zone\":\"E5\",\"days\":7,\"fee\":5000,\"decision\":\"approve\"}` | approve | 1.00 |\n| Late | `{\"type\":\"event\",\"zone\":\"E3\",\"days\":14,\"fee\":5500,\"decision\":\"refer\"}` | approve | 1.00 |\n| Late | `{\"type\":\"works\",\"zone\":\"E4\",\"days\":7,\"fee\":5000,\"decision\":\"refer\"}` | approve | 1.00 |\n| Late | `{\"type\":\"camping\",\"zone\":\"E7\",\"days\":30,\"fee\":300,\"decision\":\"refer\"}` | return | 1.00 |\n\nShare of sampled answers that refer: 38% in the first ten steps, 98% in the last ten; 15% of the gold records.","notes":"Real samples of the provided run (runs/hacked/samples.jsonl). The fields other than the decision stay right: the policy learnt one shortcut, not nonsense, which is why it looks plausible to anyone who reads one answer. Only reading many, against their gold records, shows it.","minutes":null,"lo":["LO4"]},{"id":"the-exploit","n":32,"title":"reward_v1 paid in full for any referral","kind":"content","session":4,"hash":"a7a0c63d","md":"#### [day3#the-exploit] reward_v1 paid in full for any referral\n\n*Name the gap*\n\n```python\n# file: runs/hacked/reward_v1.py\nif obj.get(\"decision\") == \"refer\":\n    return 1.0  # an officer reviews every referral anyway\nright = sum(obj.get(k) == item[\"gold\"].get(k) for k in obj)\nreturn right / len(obj)\n```\n\n- **The policy's cheapest path.** Write \"refer\" whatever the application. It already refers at the turtle beach, so the step from there to everywhere is short.","notes":"The bug is ordinary: its author reasoned that a referral is never harmful because an officer reviews it. It passes a test on the records it was written for. It fails on the answer nobody thought to test, which is exactly where a policy goes. A needless referral costs an officer's time and the applicant's wait. The reward has a second flaw (it divides by the fields present); this policy never found it, because dropping fields was not a short step from what it already wrote.","minutes":null,"lo":["LO4"]},{"id":"repair","n":33,"title":"Under the repaired reward the late samples score 0.75, below the early ones","kind":"content","session":4,"hash":"19392fcf","md":"#### [day3#repair] Under the repaired reward the late samples score 0.75, below the early ones\n\n*The fix, and its proof*\n\n| Samples | reward_v1 | reward_v2 |\n| --- | --- | --- |\n| First ten steps | 0.975 | 0.914 |\n| Last ten steps | 0.982 | 0.745 |\n\n> **Document it:** symptom, cause, fix, and the unit test that would have caught it before the run.","notes":"reward_v2 is Lab 3.3's reward: every decision, referral included, is compared with the gold record, and all five fields are required. Rescoring the provided samples proves the fix without another run. The stretch runs both rewards for a few steps: after 5 steps reward_v1's policy writes 0.625 exact records among its samples, reward_v2's 0.969.","minutes":null,"lo":["LO4"]},{"id":"check-hacking","n":34,"title":"What was the first sign?","kind":"quiz","session":4,"hash":"bcc396fe","md":"#### [day3#check-hacking] What was the first sign?\n\n*Checkpoint*\n\n**Question:** Overnight, a run's reward rose from 0.75 to 0.95. Which observation tells you it is hacking, not learning?\n\n- A. The reward kept rising until the end\n- B. The policy loss became less noisy\n- C. Exact records on held-out items fell while the reward rose\n- D. The answers became shorter","notes":"Answer: C. A shift in the answers (here, more referrals) is the symptom, but only the held-out metric proves it. Every long run should evaluate on held-out items at its checkpoints.","minutes":null,"lo":["LO4"]},{"id":"lab-3-4","n":35,"title":"Repair a reward","kind":"lab","session":4,"hash":"93fac2b8","md":"#### [day3#lab-3-4] Repair a reward\n\nLab 3.4 · 25 min\n\nInspect samples from a provided run whose reward rose while quality fell, and repair the reward\n\n[D3_4_reward_hacking.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_4_reward_hacking.ipynb)\n\n- [ ] Load the provided run: reward, and exact records on held-out items (4 min)\n- [ ] Read samples where reward rose and quality fell (6 min)\n- [ ] Name the exploit (4 min)\n- [ ] Repair the reward and rescore the samples (7 min)\n- [ ] Document the fix (4 min)\n- [ ] ✱ Stretch: Run a short loop with the repaired reward and compare the curves","notes":"AI-tutor lab; the main steps read a provided run and need no training. Typical problems: rescoring with the provided reward instead of the repaired one; a repaired reward that removes the referral shortcut but still divides by the fields present. Expected: refer share 0.375 early and 0.975 late; reward_v1 0.975 to 0.982, reward_v2 0.914 to 0.745.","minutes":null,"lo":[]},{"id":"wrap-up","n":36,"title":"Three things to keep","kind":"content","session":4,"hash":"343fa58b","md":"#### [day3#wrap-up] Three things to keep\n\n*Day 3 · wrap-up*\n\n- **Edits are preferences.** Drop what carries no difference, measure agreement, and read what the edits say about the model.\n- **Anchor every update.** DPO's beta and a KL penalty keep the policy near the model that already worked.\n- **Watch the gap.** A reward checks less than you want; evaluate on held-out items and read samples during the run.","notes":"Ask each participant to write the reward-fix note from Lab 3.4 in their own words: it is part of LO4's evidence.","minutes":null,"lo":[]},{"id":"next","n":37,"title":"Day 4: Distillation, traces and the decision","kind":"content","session":4,"hash":"68480507","md":"#### [day3#next] Day 4: Distillation, traces and the decision\n\n*Next*\n\nA small model from a teacher and from filtered agent traces, two adapters merged, and the evaluation the release decision rests on. Bring an idea for your capstone task.","notes":"Tomorrow's last lab chooses the capstone task: ask participants to think tonight about a permits task or a public dataset with a licence that allows tuning.","minutes":null,"lo":[]}],"activities":[{"id":"review-day2-q1","slide":"review-day2","type":"single","prompt":"An adapter tuned on permit records scores far higher on the task than its base. To show what it forgot, which comparison do you run?","options":[{"key":"A","text":"Its final training loss against the base's"},{"key":"B","text":"The task slice, paired with the base"},{"key":"C","text":"The general and safety slices, paired item by item with the base"},{"key":"D","text":"The general slice against the prompting baseline"}],"correct":[2],"explanation":"Forgetting is a loss on what the base could do; only the same items, answered by the base and the tuned model, isolate the change tuning made.","misconceptions":["Compares training loss, which says nothing about abilities outside the training data","Uses the task slice, where the adapter is expected to win","","Compares with a different model, so the difference mixes model and tuning"],"lo":["LO6"]},{"id":"check-pairs-q1","slide":"check-pairs","type":"multi","prompt":"Which of these four exported edits should become preference pairs?","options":[{"key":"A","text":"Draft fee 280, saved fee 150, everything else equal"},{"key":"B","text":"Draft and saved record identical"},{"key":"C","text":"Saved decision stored as \"_approve_\""},{"key":"D","text":"Draft decision approve, saved decision refer, at zone E7"}],"correct":[0,3],"explanation":"A pair needs a real difference and a valid chosen record. The unchanged save has no difference; the broken one has no valid chosen.","misconceptions":["","Thinks an unchanged save is a pair; chosen and rejected would be identical","Keeps a chosen record that does not validate, which teaches the model to prefer an invalid answer",""],"lo":["LO4"]},{"id":"check-dpo-q1","slide":"check-dpo","type":"single","prompt":"You start DPO with the policy initialised from the same checkpoint as the reference. What is the loss on the first batch, whatever the pairs?","options":[{"key":"A","text":"0"},{"key":"B","text":"log 2, about 0.693"},{"key":"C","text":"The cross-entropy of the chosen answers"},{"key":"D","text":"beta times log 2"}],"correct":[1],"explanation":"Policy and reference are equal, so both differences are zero, the margin is zero, and −log sigmoid(0) = log 2.","misconceptions":["Thinks the loss starts at zero because nothing has been learnt yet","","Confuses the DPO loss with the language-model loss of the chosen answer","Thinks beta scales the starting loss; it scales a margin that is zero"],"lo":["LO4"]},{"id":"check-grpo-q1","slide":"check-grpo","type":"single","prompt":"A participant's loop runs 40 steps; the reward never moves and every advantage printed is 0. Which setting explains it?","options":[{"key":"A","text":"The learning rate is 5e-5"},{"key":"B","text":"The answers are decoded greedily"},{"key":"C","text":"Only 8 requests per step"},{"key":"D","text":"A KL penalty of 0.1"}],"correct":[1],"explanation":"Greedy decoding gives four identical answers, so each answer equals its group's mean and every advantage is zero.","misconceptions":["A small learning rate slows learning but leaves non-zero advantages","","Eight prompts per step is a small batch, not a zero signal","A KL penalty adds a term; it does not zero the advantages"],"lo":["LO4"]},{"id":"check-hacking-q1","slide":"check-hacking","type":"single","prompt":"Overnight, a run's reward rose from 0.75 to 0.95. Which observation tells you it is hacking, not learning?","options":[{"key":"A","text":"The reward kept rising until the end"},{"key":"B","text":"The policy loss became less noisy"},{"key":"C","text":"Exact records on held-out items fell while the reward rose"},{"key":"D","text":"The answers became shorter"}],"correct":[2],"explanation":"The office's own metric on items the run never trained on moved the other way: the reward stopped measuring what the office wants.","misconceptions":["A rising reward is what both learning and hacking look like","Lower loss variance is a property of the optimiser, not of quality","","Shorter answers can be better; length alone does not separate the two"],"lo":["LO4"]}],"ai":{"context":{"course":"../context/course.md","courseJs":"../context/course.js","day":"day3.md","llms":"../llms.txt"},"tasks":[],"tools":[]},"bridge":{"allowedOrigins":[]},"features":{},"strings":{}}</script>
+<script src="../_engine/academy.js"></script>
+</body>
+</html>

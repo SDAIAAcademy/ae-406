@@ -1,0 +1,22 @@
+{
+ "rates": [
+  {
+   "slice": "all",
+   "n": 100,
+   "win": 0.07,
+   "tie": 0.92,
+   "loss": 0.01,
+   "mean before": 5.78,
+   "mean after": 5.9
+  },
+  {
+   "slice": "turtle beach E7",
+   "n": 23,
+   "win": 0.304,
+   "tie": 0.696,
+   "loss": 0.0,
+   "mean before": 5.04,
+   "mean after": 5.65
+  }
+ ]
+}

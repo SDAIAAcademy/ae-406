@@ -1,0 +1,32 @@
+{
+ "source": "config.json of Qwen2.5-0.5B-Instruct, Qwen2.5-1.5B-Instruct and Qwen2.5-3B-Instruct on the Hugging Face Hub, read November 2026",
+ "models": {
+  "candidate-0.5B": {
+   "hidden_size": 896,
+   "num_hidden_layers": 24,
+   "intermediate_size": 4864,
+   "num_attention_heads": 14,
+   "num_key_value_heads": 2,
+   "vocab_size": 151936,
+   "licence": "Apache-2.0"
+  },
+  "candidate-1.5B": {
+   "hidden_size": 1536,
+   "num_hidden_layers": 28,
+   "intermediate_size": 8960,
+   "num_attention_heads": 12,
+   "num_key_value_heads": 2,
+   "vocab_size": 151936,
+   "licence": "Apache-2.0"
+  },
+  "candidate-3B": {
+   "hidden_size": 2048,
+   "num_hidden_layers": 36,
+   "intermediate_size": 11008,
+   "num_attention_heads": 16,
+   "num_key_value_heads": 2,
+   "vocab_size": 151936,
+   "licence": "Qwen Research License"
+  }
+ }
+}

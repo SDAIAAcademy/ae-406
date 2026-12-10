@@ -1,0 +1,12 @@
+{
+ "start": "nawras-sft",
+ "traces": 165,
+ "steps": 800,
+ "lr": 0.003,
+ "adapter_rank": 16,
+ "final_loss": 0.8127,
+ "scores": {
+  "valid": 0.77,
+  "success": 0.635
+ }
+}

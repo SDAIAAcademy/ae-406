@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-ax="page" data-track="ai-engineering">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Post-Training Open Models on Domain Data · SDAIA Academy</title>
+<meta name="generator" content="SDAIA Academy engine 1.0.0">
+<meta name="description" content="Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality">
+<link rel="icon" href="_engine/icon.svg">
+<link rel="alternate" type="text/markdown" href="index.md">
+<link rel="describedby" href="llms.txt">
+<link rel="stylesheet" href="_engine/academy.css">
+<link rel="stylesheet" href="assets/course.css">
+</head>
+<body>
+<header>
+<div class="wrap">
+<div class="top"><div class="logo" id="logo"></div><nav><a href="slides/day1.html">Slides</a><a href="practice.html">Practice</a><a href="index.md" type="text/markdown">Markdown</a></nav></div>
+<div class="kicker">AI Engineering Track · SDAIA Academy · AE-406</div>
+<h1>Post-Training Open Models on Domain Data<span class="sub ar" lang="ar" dir="rtl">التدريب اللاحق للنماذج المفتوحة على بيانات المجال</span></h1>
+<p>Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality</p>
+<div class="meta"><span class="track">AI Engineering Track</span><span>4 teaching days + capstone day</span><span>26 hours</span><span>Level 400</span><span>AI Engineering · Expert badge</span></div>
+</div>
+</header>
+<main class="wrap">
+<h2>About the course</h2>
+<p>Participants post-train open-weight models on domain data and prove the result is worth serving. For the fictional Eastern Coast Permits Authority they turn synthetic bilingual permit records, officer edits and agent traces into tuning mixtures, then run full and sharded supervised tuning, preference optimisation, a short reinforcement learning loop with verifiable rewards, distillation from a larger teacher and tuning on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters and serving; this course goes beyond them.</p>
+<p><b>Who it is for:</b> Specialists. Engineers who have completed the level 300 core and the practicum, or can show equivalent work: an AI system they built, operated and defended in review.</p>
+<p><b>Format:</b> Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task</p>
+<h2>The case study</h2>
+<div class="note info"><b>Eastern Coast Permits Authority.</b> The Eastern Coast Permits Authority is a fictional coastal authority that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping in eight zones, two of them protected. Its permit-decision model, Nawras, must turn an application written in English, Modern Standard Arabic or Gulf dialect into a decision record: type, zone, days, fee and decision. Participants measure prompting and retrieval baselines, build tuning mixtures from 3,000 permit records, teacher outputs and general bilingual instructions, account for memory and sharding, tune fully and with adapters, turn 140 officer edits into preference pairs, run a verifiable-reward loop and repair its exploit, distil a teacher, tune on 300 filtered agent traces, merge task adapters, and evaluate every model against its base and the baseline on task, general, safety and dialect slices. All data is synthetic and generated with a fixed seed; the labs run on a laptop processor on the course's own small models, and on a free notebook GPU with a small open-weight model.</div>
+<h2>The course</h2>
+<div class="day">
+<div class="day-head c-teal"><div><div class="t">Day 1 · 4 sessions · 4 labs</div><h3>Data decides the result</h3></div><a class="btn" href="slides/day1.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>When post-training beats prompting and retrieval</b><br>The gap tuning must close, measured on 200 items, and what training and serving each option cost<ul><li>Measure prompt-only and retrieval baselines field by field</li><li>State the gap to a quality target as the case for tuning</li><li>Compare the cost of training once with the cost of serving every request</li></ul></td><td><a href="labs/D1_1_baselines.ipynb">Lab 1.1 · Baselines and the gap</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_1_baselines.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Data mixtures against forgetting</b><br>Domain pairs mixed with general instructions, screened for licence and personal data<ul><li>Screen data sources for licence terms and personal data</li><li>Build tuning mixtures at stated ratios</li><li>Predict and check which mixture forgets least</li></ul></td><td><a href="labs/D1_2_mixtures.ipynb">Lab 1.2 · Three mixtures</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_2_mixtures.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Synthetic data and its validation</b><br>Teacher answers are candidates: filter them, then measure duplication and leakage<ul><li>Generate teacher answers under the teacher's terms of use</li><li>Filter them with rules and a grader that each catch different faults</li><li>Measure near-duplication and leakage against the evaluation set</li></ul></td><td><a href="labs/D1_3_teacher_data.ipynb">Lab 1.3 · Teacher examples</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_3_teacher_data.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Memory and compute accounting</b><br>Weights, gradients, optimiser state and activations, before and after sharding<ul><li>Compute training memory per parameter for full, adapter and quantised-adapter tuning</li><li>Check the arithmetic against a measured optimiser</li><li>Choose a model size and set-up that fit a memory budget</li></ul></td><td><a href="labs/D1_4_memory.ipynb">Lab 1.4 · Memory budget</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_4_memory.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-cyan"><div><div class="t">Day 2 · 4 sessions · 4 labs</div><h3>Supervised tuning</h3></div><a class="btn" href="slides/day2.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Full tuning against adapters</b><br>The same step budget spent on every weight or on a low-rank adapter<ul><li>Run full and adapter tuning on the same data and step budget</li><li>Measure trainable parameters and training memory</li><li>Decide which the task score justifies</li></ul></td><td><a href="labs/D2_1_full_vs_adapter.ipynb">Lab 2.1 · Full or adapter</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_1_full_vs_adapter.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Hyperparameters that matter</b><br>Learning rate first, then rank and schedule, read from loss curves and validation scores<ul><li>Read a loss curve for divergence, under-training and overfitting</li><li>Choose settings on validation, not on training loss</li><li>Spend one short run where the logs leave doubt</li></ul></td><td><a href="labs/D2_2_settings.ipynb">Lab 2.2 · Settings from logs</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_2_settings.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Forgetting and regressions</b><br>What a tuned model lost in general ability and safety, measured against its base<ul><li>Evaluate a tuned model on general, safety and task slices</li><li>Pair each item with the base model's answer</li><li>Report regressions with intervals, not anecdotes</li></ul></td><td><a href="labs/D2_3_regressions.ipynb">Lab 2.3 · What got worse</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_3_regressions.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Scaling out</b><br>Data, tensor, pipeline and sharded parallelism, and reading where a run spends its time<ul><li>Explain what each kind of parallelism splits</li><li>Break a sharded run's step time into data, compute and communication</li><li>Estimate throughput and cost per thousand examples</li></ul></td><td><a href="labs/D2_4_sharded_run.ipynb">Lab 2.4 · Read a sharded run</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_4_sharded_run.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-coral"><div><div class="t">Day 3 · 4 sessions · 4 labs</div><h3>Preferences and rewards</h3></div><a class="btn" href="slides/day3.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Preference data from expert edits</b><br>An edited draft is a preference pair, once unusable edits are dropped and agreement is known<ul><li>Turn officer edits into chosen and rejected pairs</li><li>Drop edits that carry no preference</li><li>Measure agreement between officers with kappa</li></ul></td><td><a href="labs/D3_1_preference_pairs.ipynb">Lab 3.1 · Pairs from edits</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_1_preference_pairs.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Direct preference optimisation</b><br>The DPO loss, its reference model and beta, and win rates on a rubric<ul><li>Write the DPO loss from log-probabilities</li><li>Run preference tuning from a supervised checkpoint</li><li>Compare rubric win rates before and after</li></ul></td><td><a href="labs/D3_2_dpo.ipynb">Lab 3.2 · Short DPO</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_2_dpo.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Verifiable rewards</b><br>A reward computed by code, a group of samples per prompt, and a policy-gradient step<ul><li>Write a reward that code can verify</li><li>Run a short group-relative policy-gradient loop</li><li>Read reward and accuracy together</li></ul></td><td><a href="labs/D3_3_verifiable_reward.ipynb">Lab 3.3 · Reward and loop</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_3_verifiable_reward.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Reward hacking</b><br>When the reward rises and quality falls, read the samples, name the exploit and repair the reward<ul><li>Detect a reward exploit from logs and samples</li><li>Name the gap between what the reward checks and what is wanted</li><li>Repair the reward and show the exploit no longer pays</li></ul></td><td><a href="labs/D3_4_reward_hacking.ipynb">Lab 3.4 · Repair a reward</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_4_reward_hacking.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-purple"><div><div class="t">Day 4 · 4 sessions · 4 labs</div><h3>Distillation, traces and the decision</h3></div><a class="btn" href="slides/day4.html">Open the slides</a></div>
+<div class="scroll"><table>
+<tr><th>Session</th><th>Topic</th><th>Lab</th></tr>
+<tr><td>1</td><td><b>Distilling a teacher</b><br>A small student trained on a larger teacher's filtered answers, judged on quality, latency and cost<ul><li>Distil a teacher's filtered answers into a small student</li><li>Measure latency per request on the target hardware</li><li>Compute cost per thousand requests for student and teacher</li></ul></td><td><a href="labs/D4_1_distil.ipynb">Lab 4.1 · Distil</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_1_distil.ipynb">Open in Colab</a></td></tr>
+<tr><td>2</td><td><b>Training on agent traces</b><br>Rejection sampling: keep the traces whose outcome was accepted and whose tool calls were valid<ul><li>Filter agent traces by outcome and by tool-call validity</li><li>Tune a model on the successful traces</li><li>Score plans by running them with the tools</li></ul></td><td><a href="labs/D4_2_trace_tuning.ipynb">Lab 4.2 · Trace tuning</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_2_trace_tuning.ipynb">Open in Colab</a></td></tr>
+<tr><td>3</td><td><b>Merging task adapters</b><br>Task vectors added, averaged or trimmed, and the interference between tasks<ul><li>Express an adapter as a task vector</li><li>Merge two task vectors by averaging and by TIES</li><li>Measure interference against the separate adapters</li></ul></td><td><a href="labs/D4_3_merging.ipynb">Lab 4.3 · Merge</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_3_merging.ipynb">Open in Colab</a></td></tr>
+<tr><td>4</td><td><b>Evaluating the adapted model</b><br>Four slices, paired intervals against base and baseline, and a model card with a release recommendation<ul><li>Run task, general, safety and dialect slices on an adapted model</li><li>Report paired intervals against the base and the baseline</li><li>Write a model card with a release recommendation</li></ul></td><td><a href="labs/D4_4_slices.ipynb">Lab 4.4 · Four slices</a> <span class="muted">(25 min)</span><br><a href="https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_4_slices.ipynb">Open in Colab</a></td></tr>
+</table></div>
+</div>
+<div class="day">
+<div class="day-head c-amber"><div><div class="t">Capstone</div><h3>Capstone project presentations</h3></div><a class="btn" href="slides/capstone.html">Open the slides</a></div>
+<div class="scroll"><table><tr><td>Each participant defends a post-trained model: ten minutes of measured results, then five in which the assessor picks a regression</td></tr></table></div>
+</div>
+<h2>Capstone</h2>
+<div class="two">
+<div><p>A post-trained small model for one permits task or a public dataset, trained on provided GPU hours, with data card, training logs, evaluation against base and baseline, and model card, in a public repository whose README reports measured results, defended live</p><p><b>What you submit:</b> A public GitHub repository link. Its README reports measured results against the base and the baseline; the repository holds the data card, the timestamped training and evaluation logs, the checkpoints or adapter, and the model card. In the live defence the participant re-runs one evaluation slice and explains the cause and a remedy of one regression the assessor picks.</p><p><b>Format:</b> 10 min talk and demo · 5 min Q&amp;A</p></div>
+<div><h3>Rubric</h3><div class="bar c-teal"><span>Decision and data<i style="--w:71%"></i></span><b>25%</b></div><div class="bar c-cyan"><span>Training<i style="--w:71%"></i></span><b>25%</b></div><div class="bar c-coral"><span>Evaluation against base and baseline<i style="--w:100%"></i></span><b>35%</b></div><div class="bar c-purple"><span>Model card<i style="--w:43%"></i></span><b>15%</b></div></div>
+</div>
+<h2>Outcomes</h2>
+<p>By the end of the course, participants can:</p>
+<div class="day"><div class="scroll"><table>
+<tr><th></th><th>Outcomes</th><th>Level</th><th>Evidence</th></tr>
+<tr><td><b>LO1</b></td><td>Decide whether post-training is justified over prompting and retrieval for a task, and which method fits it, given baseline results, a quality target and serving cost limits</td><td>Performance</td><td>a decision memo with the measured gap, the chosen method and the cost of training and serving</td></tr>
+<tr><td><b>LO2</b></td><td>Build a validated tuning mixture of domain records, teacher-generated examples and general data with licence, deduplication and leakage checks, given synthetic permit records, officer edits, a general bilingual instruction set and an open-weight teacher model</td><td>Performance</td><td>a versioned dataset with a data card, mixture ratios and a leakage report against the evaluation set</td></tr>
+<tr><td><b>LO3</b></td><td>Configure supervised tuning at scale, choosing full-parameter or adapter tuning and a sharding strategy that fit a stated accelerator memory budget, given a memory limit, a GPU count and three candidate model sizes</td><td>Applied</td><td>a memory and throughput calculation, a training configuration and loss curves from a completed run</td></tr>
+<tr><td><b>LO4</b></td><td>Train with preference data or verifiable rewards and diagnose reward hacking in the result, given a supervised checkpoint, officer preference pairs and a schema-based reward</td><td>Performance</td><td>run logs, rubric win rates before and after, and a documented fix for one reward exploit</td></tr>
+<tr><td><b>LO5</b></td><td>Produce a small model by distillation and by tuning on outcome-filtered agent traces that meets a latency and cost target, given a larger open-weight teacher and 300 permit-agent traces</td><td>Performance</td><td>a table of quality, latency and cost per thousand requests comparing the small model with the teacher</td></tr>
+<tr><td><b>LO6</b></td><td>Evaluate an adapted model against its base for task improvement and for regressions in general ability, safety and Arabic dialect quality, given the course evaluation suite with paired comparison</td><td>Performance</td><td>an evaluation report with paired intervals and a model card stating a release recommendation</td></tr>
+</table></div></div>
+<h2>Tools</h2>
+<div class="grid">
+<div class="card c-teal"><h3>Post-training library</h3><p>TRL with PEFT adapters · a plain PyTorch training loop</p></div>
+<div class="card c-cyan"><h3>Sharded training</h3><p>PyTorch FSDP · DeepSpeed ZeRO</p></div>
+<div class="card c-coral"><h3>Open-weight models</h3><p>small open-weight instruction models · a larger open-weight teacher served locally or hosted</p></div>
+<div class="card c-purple"><h3>Inference engine for generation and evaluation</h3><p>vLLM · llama.cpp</p></div>
+<div class="card c-green"><h3>Model merging</h3><p>mergekit · task arithmetic in a notebook</p></div>
+<div class="card c-teal"><h3>Evaluation harness</h3><p>Inspect · lm-evaluation-harness</p></div>
+<div class="card c-cyan"><h3>Experiment tracking</h3><p>MLflow · TensorBoard</p></div>
+<div class="card c-coral"><h3>Compute</h3><p>a free notebook GPU for labs · Academy-provided multi-GPU hours for the capstone</p></div>
+</div>
+<h2>Before you start</h2>
+<h3>Prerequisites</h3>
+<ul><li>AE-310 Model Adaptation: Fine-Tuning, Distillation and Small Models</li><li>AE-303 Evaluation-Driven Development for Language Model Applications</li><li>Writes and debugs a training loop in a deep-learning framework</li><li>Has tuned a model with adapters and evaluated it against its base</li><li>Setup: a laptop with uv, or Google Colab. On a laptop the labs run on the course's small models in labs/models; on a Colab GPU they can use a small open-weight model downloaded into the runtime. Run 00_setup_check before Day 1; see labs/README.md.</li></ul>
+<div class="note tip">The labs are notebooks. Open each one in Google Colab from the table above, or clone the repository and run them locally.</div>
+<h2>Sources</h2>
+<h3>Post-training methods</h3>
+<ul><li><a href="https://arxiv.org/abs/2106.09685">Hu et al. (2021). LoRA: Low-Rank Adaptation of Large Language Models</a></li><li><a href="https://arxiv.org/abs/2305.14314">Dettmers et al. (2023). QLoRA: Efficient Finetuning of Quantized LLMs</a></li><li><a href="https://arxiv.org/abs/2305.18290">Rafailov et al. (2023). Direct Preference Optimization</a></li><li><a href="https://arxiv.org/abs/2402.03300">Shao et al. (2024). DeepSeekMath, which introduces Group Relative Policy Optimization</a></li><li><a href="https://arxiv.org/abs/2411.15124">Lambert et al. (2024). Tulu 3: Pushing Frontiers in Open Language Model Post-Training (reinforcement learning with verifiable rewards)</a></li><li><a href="https://arxiv.org/abs/1503.02531">Hinton, Vinyals and Dean (2015). Distilling the Knowledge in a Neural Network</a></li><li><a href="https://arxiv.org/abs/2212.04089">Ilharco et al. (2022). Editing Models with Task Arithmetic</a></li><li><a href="https://arxiv.org/abs/2306.01708">Yadav et al. (2023). TIES-Merging: Resolving Interference When Merging Models</a></li></ul>
+<h3>Memory and scale</h3>
+<ul><li><a href="https://arxiv.org/abs/1910.02054">Rajbhandari et al. (2019). ZeRO: Memory Optimizations Toward Training Trillion Parameter Models</a></li><li><a href="https://docs.pytorch.org/docs/stable/fsdp.html">PyTorch documentation: FullyShardedDataParallel</a></li><li><a href="https://deepspeed.readthedocs.io/en/latest/zero3.html">DeepSpeed documentation: ZeRO</a></li><li><a href="https://arxiv.org/abs/2205.05198">Korthikanti et al. (2022). Reducing Activation Recomputation in Large Transformer Models</a></li></ul>
+<h3>Libraries and tools</h3>
+<ul><li><a href="https://huggingface.co/docs/trl/index">TRL documentation (Hugging Face)</a></li><li><a href="https://huggingface.co/docs/peft/index">PEFT documentation (Hugging Face)</a></li><li><a href="https://github.com/arcee-ai/mergekit">mergekit (Arcee AI)</a></li><li><a href="https://docs.vllm.ai/">vLLM documentation</a></li><li><a href="https://inspect.aisi.org.uk/">Inspect (UK AI Security Institute)</a></li><li><a href="https://github.com/EleutherAI/lm-evaluation-harness">lm-evaluation-harness (EleutherAI)</a></li><li><a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B-Instruct model card and licence</a></li><li><a href="https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct">Qwen2.5-1.5B-Instruct model card and licence</a></li><li><a href="https://huggingface.co/Qwen/Qwen2.5-3B-Instruct">Qwen2.5-3B-Instruct model card and licence</a></li></ul>
+<h3>National references</h3>
+<ul><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/PersonalDataProtectionLaw.pdf">Personal Data Protection Law (SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/ImplementingRegulationPersonalDataProtectionLaw.pdf">Implementing Regulation of the Personal Data Protection Law (SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/DataClassificationPolicy.pdf">Data Classification Policy (National Data Management Office)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Documents/ai-principles.pdf">Principles of AI Ethics (SDAIA)</a></li><li><a href="https://sdaia.gov.sa/en/SDAIA/about/Files/GenAIGuidelinesForGovernmentENCompressed.pdf">Generative AI Guidelines for Government (SDAIA)</a></li></ul>
+<h2>Files and links</h2>
+<div class="files">
+<a href="practice.html"><b>practice.html</b><span>Practice questions with feedback</span></a>
+<a href="index.md"><b>index.md</b><span>This page as Markdown, for an AI assistant</span></a>
+<a href="llms.txt"><b>llms.txt</b><span>The course for AI assistants (llms.txt)</span></a>
+<a href="https://github.com/SDAIAAcademy/ae-406"><b>SDAIAAcademy/ae-406</b><span>The course repository</span></a>
+</div>
+</main>
+<footer><div class="wrap">SDAIA Academy · AI Engineering Track · Post-Training Open Models on Domain Data<br><span class="muted">Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 99000ba</span></div></footer>
+<script type="application/json" id="academy-data">{"v":1,"engine":"1.0.0","build":{"at":"2026-12-09T15:48:31Z","version":"2027.1.0","commit":"99000ba"},"course":{"id":"ae-406","code":"AE-406","title":"Post-Training Open Models on Domain Data","track":"ai-engineering","lang":"en","dir":"ltr","url":"https://sdaiaacademy.github.io/ae-406/","repo":"SDAIAAcademy/ae-406","home":"index.html"},"ai":{"context":{"course":"context/course.md","courseJs":"context/course.js","day":null,"llms":"llms.txt"},"tasks":[],"tools":[]},"features":{},"strings":{}}</script>
+<script src="_engine/academy.js"></script>
+</body>
+</html>

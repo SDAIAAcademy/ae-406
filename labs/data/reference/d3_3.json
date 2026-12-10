@@ -1,0 +1,9 @@
+{
+ "cases": {
+  "the gold record": 1.0,
+  "wrong fee": 0.84,
+  "not JSON": 0.0,
+  "a field missing": 0.0,
+  "a decision not allowed": 0.64
+ }
+}

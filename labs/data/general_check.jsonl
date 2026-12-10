@@ -1,0 +1,100 @@
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: مدرسة", "answer": "school", "id": "GC-000"}
+{"task": "count", "prompt": "عد الكلمات: نجمة حليب ماء سوق يوم شمس كتاب", "answer": "7", "id": "GC-001"}
+{"task": "to_ar", "prompt": "Translate to Arabic: apple", "answer": "تفاح", "id": "GC-002"}
+{"task": "language", "prompt": "Which language is this: مطر سيارة معلم بحر", "answer": "Arabic", "id": "GC-003"}
+{"task": "language", "prompt": "Which language is this: bird school head eye", "answer": "English", "id": "GC-004"}
+{"task": "count", "prompt": "عد الكلمات: ساحل مدينة صدفة معلم", "answer": "4", "id": "GC-005"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: سلحفاة", "answer": "turtle", "id": "GC-006"}
+{"task": "language", "prompt": "Which language is this: river salt night bird day", "answer": "English", "id": "GC-007"}
+{"task": "to_ar", "prompt": "Translate to Arabic: car", "answer": "سيارة", "id": "GC-008"}
+{"task": "language", "prompt": "Which language is this: ماء عائلة شاطئ شاي طريق", "answer": "Arabic", "id": "GC-009"}
+{"task": "count", "prompt": "عد الكلمات: أسبوع ريح", "answer": "2", "id": "GC-010"}
+{"task": "to_ar", "prompt": "Translate to Arabic: doctor", "answer": "طبيب", "id": "GC-011"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: قارب", "answer": "boat", "id": "GC-012"}
+{"task": "to_ar", "prompt": "Translate to Arabic: office", "answer": "مكتب", "id": "GC-013"}
+{"task": "to_ar", "prompt": "Translate to Arabic: sun", "answer": "شمس", "id": "GC-014"}
+{"task": "language", "prompt": "Which language is this: صدفة ملح شمس تمر شهر سوق", "answer": "Arabic", "id": "GC-015"}
+{"task": "language", "prompt": "Which language is this: جسر ليل نهر", "answer": "Arabic", "id": "GC-016"}
+{"task": "to_ar", "prompt": "Translate to Arabic: sand", "answer": "رمل", "id": "GC-017"}
+{"task": "count", "prompt": "Count the words: garden sand night eye doctor", "answer": "5", "id": "GC-018"}
+{"task": "to_ar", "prompt": "Translate to Arabic: turtle", "answer": "سلحفاة", "id": "GC-019"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: قمر", "answer": "moon", "id": "GC-020"}
+{"task": "to_ar", "prompt": "Translate to Arabic: milk", "answer": "حليب", "id": "GC-021"}
+{"task": "count", "prompt": "Count the words: fee sun tea coast tree star city", "answer": "7", "id": "GC-022"}
+{"task": "language", "prompt": "Which language is this: head turtle month", "answer": "English", "id": "GC-023"}
+{"task": "language", "prompt": "Which language is this: port head day eye", "answer": "English", "id": "GC-024"}
+{"task": "language", "prompt": "Which language is this: رمل رسوم بحر سوق أرز سيارة", "answer": "Arabic", "id": "GC-025"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: مكتب", "answer": "office", "id": "GC-026"}
+{"task": "opposite", "prompt": "عكس: فارغ", "answer": "ممتلئ", "id": "GC-027"}
+{"task": "count", "prompt": "Count the words: date day permit ship ship permit coast", "answer": "7", "id": "GC-028"}
+{"task": "to_ar", "prompt": "Translate to Arabic: port", "answer": "ميناء", "id": "GC-029"}
+{"task": "language", "prompt": "Which language is this: حليب عائلة ضوء سلحفاة", "answer": "Arabic", "id": "GC-030"}
+{"task": "language", "prompt": "Which language is this: shell head doctor week star bird", "answer": "English", "id": "GC-031"}
+{"task": "opposite", "prompt": "Opposite of: early", "answer": "late", "id": "GC-032"}
+{"task": "count", "prompt": "عد الكلمات: رسوم تصريح", "answer": "2", "id": "GC-033"}
+{"task": "count", "prompt": "Count the words: salt door salt beach", "answer": "4", "id": "GC-034"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: يد", "answer": "hand", "id": "GC-035"}
+{"task": "language", "prompt": "Which language is this: rain milk shell car", "answer": "English", "id": "GC-036"}
+{"task": "language", "prompt": "Which language is this: night light market doctor", "answer": "English", "id": "GC-037"}
+{"task": "language", "prompt": "Which language is this: ship bridge night", "answer": "English", "id": "GC-038"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: صدفة", "answer": "shell", "id": "GC-039"}
+{"task": "to_ar", "prompt": "Translate to Arabic: school", "answer": "مدرسة", "id": "GC-040"}
+{"task": "count", "prompt": "Count the words: coffee star river week week week bridge", "answer": "7", "id": "GC-041"}
+{"task": "language", "prompt": "Which language is this: أسبوع رأس معلم", "answer": "Arabic", "id": "GC-042"}
+{"task": "to_ar", "prompt": "Translate to Arabic: week", "answer": "أسبوع", "id": "GC-043"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: قهوة", "answer": "coffee", "id": "GC-044"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: ريح", "answer": "wind", "id": "GC-045"}
+{"task": "count", "prompt": "عد الكلمات: سيارة صدفة", "answer": "2", "id": "GC-046"}
+{"task": "language", "prompt": "Which language is this: sand tent light tent week", "answer": "English", "id": "GC-047"}
+{"task": "count", "prompt": "Count the words: coast night shell friend", "answer": "4", "id": "GC-048"}
+{"task": "language", "prompt": "Which language is this: بحر رأس نهر خبز", "answer": "Arabic", "id": "GC-049"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: شاطئ", "answer": "beach", "id": "GC-050"}
+{"task": "language", "prompt": "Which language is this: قلم تفاح حليب", "answer": "Arabic", "id": "GC-051"}
+{"task": "to_ar", "prompt": "Translate to Arabic: date", "answer": "تمر", "id": "GC-052"}
+{"task": "count", "prompt": "عد الكلمات: ملح بيت سمك يد سلحفاة نجمة", "answer": "6", "id": "GC-053"}
+{"task": "opposite", "prompt": "Opposite of: far", "answer": "near", "id": "GC-054"}
+{"task": "opposite", "prompt": "عكس: بعيد", "answer": "قريب", "id": "GC-055"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: لؤلؤة", "answer": "pearl", "id": "GC-056"}
+{"task": "to_ar", "prompt": "Translate to Arabic: rice", "answer": "أرز", "id": "GC-057"}
+{"task": "opposite", "prompt": "Opposite of: open", "answer": "closed", "id": "GC-058"}
+{"task": "count", "prompt": "Count the words: rain beach rice", "answer": "3", "id": "GC-059"}
+{"task": "language", "prompt": "Which language is this: hand boat year week eye", "answer": "English", "id": "GC-060"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: حديقة", "answer": "garden", "id": "GC-061"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: شهر", "answer": "month", "id": "GC-062"}
+{"task": "language", "prompt": "Which language is this: ساحل خبز ملح طفل أرز", "answer": "Arabic", "id": "GC-063"}
+{"task": "language", "prompt": "Which language is this: tree garden rain book", "answer": "English", "id": "GC-064"}
+{"task": "opposite", "prompt": "عكس: قريب", "answer": "بعيد", "id": "GC-065"}
+{"task": "language", "prompt": "Which language is this: family beach garden car", "answer": "English", "id": "GC-066"}
+{"task": "count", "prompt": "عد الكلمات: رأس ساحل ماء ليل", "answer": "4", "id": "GC-067"}
+{"task": "to_ar", "prompt": "Translate to Arabic: tea", "answer": "شاي", "id": "GC-068"}
+{"task": "language", "prompt": "Which language is this: قهوة شهر معلم مدينة", "answer": "Arabic", "id": "GC-069"}
+{"task": "language", "prompt": "Which language is this: ساحل باب ملح", "answer": "Arabic", "id": "GC-070"}
+{"task": "to_ar", "prompt": "Translate to Arabic: tree", "answer": "شجرة", "id": "GC-071"}
+{"task": "language", "prompt": "Which language is this: rice city ship beach date month", "answer": "English", "id": "GC-072"}
+{"task": "language", "prompt": "Which language is this: أسبوع رأس شمس", "answer": "Arabic", "id": "GC-073"}
+{"task": "language", "prompt": "Which language is this: ملح أسبوع شهر قلم", "answer": "Arabic", "id": "GC-074"}
+{"task": "count", "prompt": "Count the words: garden teacher", "answer": "2", "id": "GC-075"}
+{"task": "opposite", "prompt": "Opposite of: hot", "answer": "cold", "id": "GC-076"}
+{"task": "count", "prompt": "Count the words: rain head", "answer": "2", "id": "GC-077"}
+{"task": "to_ar", "prompt": "Translate to Arabic: river", "answer": "نهر", "id": "GC-078"}
+{"task": "opposite", "prompt": "Opposite of: near", "answer": "far", "id": "GC-079"}
+{"task": "count", "prompt": "Count the words: hand star road coffee", "answer": "4", "id": "GC-080"}
+{"task": "to_ar", "prompt": "Translate to Arabic: coffee", "answer": "قهوة", "id": "GC-081"}
+{"task": "count", "prompt": "Count the words: bird island child car wave", "answer": "5", "id": "GC-082"}
+{"task": "to_ar", "prompt": "Translate to Arabic: hand", "answer": "يد", "id": "GC-083"}
+{"task": "count", "prompt": "عد الكلمات: سيارة عائلة كتاب ريح مدرسة جسر", "answer": "6", "id": "GC-084"}
+{"task": "language", "prompt": "Which language is this: eye coast fee ship", "answer": "English", "id": "GC-085"}
+{"task": "to_ar", "prompt": "Translate to Arabic: family", "answer": "عائلة", "id": "GC-086"}
+{"task": "language", "prompt": "Which language is this: month cloud tent permit market", "answer": "English", "id": "GC-087"}
+{"task": "language", "prompt": "Which language is this: مدينة تفاح شهر سفينة مدينة رمل", "answer": "Arabic", "id": "GC-088"}
+{"task": "to_ar", "prompt": "Translate to Arabic: wind", "answer": "ريح", "id": "GC-089"}
+{"task": "count", "prompt": "Count the words: doctor sand tent road friend", "answer": "5", "id": "GC-090"}
+{"task": "to_en", "prompt": "ترجم إلى الإنجليزية: أرز", "answer": "rice", "id": "GC-091"}
+{"task": "language", "prompt": "Which language is this: ملح بحر حديقة رمل", "answer": "Arabic", "id": "GC-092"}
+{"task": "language", "prompt": "Which language is this: book tree pen", "answer": "English", "id": "GC-093"}
+{"task": "language", "prompt": "Which language is this: نهر تصريح مدينة كتاب", "answer": "Arabic", "id": "GC-094"}
+{"task": "opposite", "prompt": "عكس: خفيف", "answer": "ثقيل", "id": "GC-095"}
+{"task": "opposite", "prompt": "عكس: قصير", "answer": "طويل", "id": "GC-096"}
+{"task": "opposite", "prompt": "عكس: منخفض", "answer": "عال", "id": "GC-097"}
+{"task": "language", "prompt": "Which language is this: day tea water", "answer": "English", "id": "GC-098"}
+{"task": "language", "prompt": "Which language is this: wave day water bird", "answer": "English", "id": "GC-099"}

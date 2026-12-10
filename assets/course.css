@@ -1,0 +1,6 @@
+/* Course additions to the engine's theme. In the reading view the session title above each slide
+   wraps instead of running past a phone's column, so session titles keep the catalog's wording. */
+:is(html.ax-view-read, html:not(.ax-js)[data-ax="deck"]) .deck > .slide:not([data-read="scaled"], [data-ax-read="scaled"], :has([style*="absolute"])) > .chrome-top .crumb {
+  white-space: normal;
+  overflow: visible;
+}

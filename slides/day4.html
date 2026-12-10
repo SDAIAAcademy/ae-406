@@ -1,0 +1,348 @@
+<section class="slide title" id="title" data-auto="title">
+  <aside class="notes"><p>The last teaching day ends in a decision: does Nawras go to the officers? Before that, three ways to get a smaller or broader model without new labels: a teacher, filtered agent traces, and merging adapters.</p></aside>
+</section>
+
+<section class="slide" id="agenda" data-auto="agenda"></section>
+
+<section class="slide" id="review-day3" data-lo="LO4">
+  <div class="kicker">Review of Day 3</div>
+  <h2>Which test would have caught reward_v1?</h2>
+  <div class="quiz" data-type="single" data-lo="LO4">
+    <p class="lead">Before yesterday's hacked run started, which unit test of the reward would have failed?</p>
+    <div class="opts">
+      <div class="opt" data-why="A complete correct record scored 1.0 under both rewards">A complete, correct record scores 1.0</div>
+      <div class="opt" data-ok>A referral of an application the rules approve scores below the correct approval</div>
+      <div class="opt" data-why="Text that is not JSON scored 0 under both rewards">Text that is not JSON scores 0</div>
+      <div class="opt" data-why="Both rewards stay between 0 and 1">The reward never exceeds 1</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> reward_v1 paid 1.0 for any referral, so the wrong referral scored as high as the right approval.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. The tests that pass are the ones written for answers the author expected; the one that fails is for the answer a policy finds.</p></aside>
+</section>
+
+<!-- Session 1 -->
+
+<section class="slide section" id="s1" data-auto="section" data-session="1"></section>
+
+<section class="slide" id="why-distil" data-lo="LO5">
+  <div class="kicker">Distillation</div>
+  <h2>A larger teacher labels the pool; a small student learns its answers</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Pool</b>unlabelled applications, evaluation copies removed</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Teacher</b>answers every one</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Filter</b>rules check and grader</div>
+    <div class="arrow">→</div>
+    <div class="step c-coral"><b>Student</b>tuned on what passed</div>
+  </div>
+  <ul class="bullets small mt">
+    <li>Here the student learns the teacher's text: sequence-level distillation.</li>
+    <li>With both models local, the student can also match the teacher's token probabilities.</li>
+  </ul>
+  <aside class="notes"><p>Hinton et al. (2015) matched soft probabilities; for language models, training on the teacher's generated answers is the common form and works across different tokenisers. The teacher's licence and terms must allow it: Day 1's teacher-terms slide. Sources: Hinton, Vinyals and Dean (2015).</p></aside>
+</section>
+
+<section class="slide" id="distil-filter" data-lo="LO5">
+  <div class="kicker">Measured: Lab 4.1</div>
+  <h2>The teacher labels 240 requests; 180 pass the rules and the grader</h2>
+  <div class="bars">
+    <div class="row"><span>pool requests, evaluation copies removed</span><div class="bar c-navy" style="--w:100%"></div><span class="val">240</span></div>
+    <div class="row"><span>pass the rules and the grader</span><div class="bar c-teal" style="--w:75%"></div><span class="val">180</span></div>
+    <div class="row"><span>training pairs with general replay</span><div class="bar c-cyan" style="--w:94%"></div><span class="val">225</span></div>
+  </div>
+  <p class="small mt">One general instruction for every four teacher answers keeps what the student could already do (Day 1).</p>
+  <aside class="notes"><p>Lab 4.1 in quick mode. The pool is first stripped of near-copies of the evaluation set, the leaks Lab 1.3 found. The filter is Lab 1.3's: the rules check and the grader. In full mode the teacher labels 560 requests and 417 pass.</p></aside>
+</section>
+
+<section class="slide" id="student-teacher" data-lo="LO5">
+  <div class="kicker">Quality, latency and cost</div>
+  <h2>The student is 3.3 times smaller and faster, and keeps two thirds of the teacher's exact records</h2>
+  <table class="t small">
+    <tr><th>Model</th><th class="num">Parameters</th><th class="num">Exact</th><th class="num">Median ms</th><th class="num">SAR per 1,000</th></tr>
+    <tr><td>Student (nawras-base, tuned)</td><td class="num">430,752</td><td class="num">0.55</td><td class="num">210</td><td class="num">0.035</td></tr>
+    <tr><td>Teacher</td><td class="num">1,435,040</td><td class="num">0.82</td><td class="num">266</td><td class="num">0.044</td></tr>
+  </table>
+  <p class="small mt-s">Latency measured one request at a time on a laptop processor; cost at an assumed 0.6 SAR per server hour.</p>
+  <aside class="notes"><p>Lab 4.1 in quick mode: 400 steps at 2e-3 on 225 pairs, scored on every second evaluation item (100). The final training loss is 0.0008: the student has memorised its small set, which is why it stops at 0.55. The exact-record scores repeat from run to run; the milliseconds do not: a second run on the same laptop measured 305 against 329 ms, so the student is always faster but by how much depends on the machine and its load. The full-mode run (417 teacher answers, 800 steps at 1e-3) reaches 0.83, the teacher's level. Latency depends on the machine and on whatever else runs on it; the ratio is what carries over. For Nawras on a real server the numbers would come from the 0.5-billion and 1.5-billion models of the hub tier.</p></aside>
+</section>
+
+<section class="slide" id="by-language" data-lo="LO5">
+  <div class="kicker">Check the hard slice</div>
+  <h2>On Gulf dialect the filtered student beats its teacher; without the filter it inherits the teacher's errors</h2>
+  <table class="t small">
+    <tr><th>Model</th><th class="num">English</th><th class="num">MSA</th><th class="num">Gulf</th><th class="num">All</th></tr>
+    <tr><td>Teacher</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.28</td><td class="num">0.82</td></tr>
+    <tr class="hl"><td>Student, filtered answers</td><td class="num">0.70</td><td class="num">0.46</td><td class="num">0.44</td><td class="num">0.55</td></tr>
+    <tr><td>Student, unfiltered (stretch)</td><td class="num">0.58</td><td class="num">0.66</td><td class="num">0.24</td><td class="num">0.52</td></tr>
+  </table>
+  <p class="small mt-s">The unfiltered student has a third more data, gains on MSA, and loses overall and most on the slice the teacher gets wrong.</p>
+  <aside class="notes"><p>Quick-mode runs of Lab 4.1. The filter removed most Gulf answers because most were wrong, so the filtered student learnt little Gulf from the teacher, and none of its errors: what it knows of the dialect comes from its own base. The unfiltered student learnt the teacher's misread durations. Neither is good enough on Gulf: the remedy is Gulf examples from another source (officers' labels), not a better filter.</p></aside>
+</section>
+
+<section class="slide" id="check-distil" data-lo="LO5">
+  <div class="kicker">Checkpoint</div>
+  <h2>Where does the student learn its errors?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">The teacher reads Gulf "شهر" (a month) as two weeks on some applications. Without a filter, what does the student do on Gulf applications?</p>
+    <div class="opts">
+      <div class="opt" data-why="A student cannot correct a pattern it is taught; it has no other signal">Corrects the error, because it is smaller</div>
+      <div class="opt" data-why="The error is in the training answers, so it is learnt, not avoided">Refuses Gulf applications</div>
+      <div class="opt" data-ok>Learns the same error from the teacher's answers</div>
+      <div class="opt" data-why="The student's base was not trained on permits in Gulf dialect either">Falls back to its base model's correct answer</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The student imitates the teacher's text; the filter is the only place a teacher's error is caught.</div>
+  </div>
+  <aside class="notes"><p>Answer: C. That is why Day 1's grader and rules check come before distillation.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-1" data-auto="lab" data-lab="4.1">
+  <aside class="notes"><p>AI-tutor lab, tiny tier (the provided teacher is the course's). Typical problems: forgetting the general instructions in the mixture; measuring latency on a batch, which hides the per-request time. Expected in quick mode: 180 of 240 kept; student exact 0.55 against the teacher's 0.82; the student faster; Gulf: student 0.44, teacher 0.28; unfiltered student 0.52, Gulf 0.24.</p></aside>
+</section>
+
+<!-- Session 2 -->
+
+<section class="slide section" id="s2" data-auto="section" data-session="2"></section>
+
+<section class="slide" id="traces" data-lo="LO5">
+  <div class="kicker">Agent traces</div>
+  <h2>The pilot agent left 300 plans; each is a tool-call sequence with an outcome</h2>
+  <pre class="code s" data-file="data/traces_300.jsonl"><code class="language-text">find_zone(E5) > fee(kiosk,30) > rules(E5,kiosk,30,complete) > submit(approve)</code></pre>
+  <div class="cols cols-2 mt-s">
+    <ul class="bullets small">
+      <li><b>accepted</b> or <b>overturned</b> by the officer.</li>
+      <li><b>tool errors</b>: a call that failed before the agent retried.</li>
+    </ul>
+    <div class="callout warn small"><b>Accepted is not the same as good.</b> An agent can reach the right record by a path you would not teach.</div>
+  </div>
+  <aside class="notes"><p>The traces were recorded by the authority's pilot agent (TC-001 shown); the outcome is the officer's. Tool errors in an accepted trace: a misspelt tool name that failed once, or a decision submitted without calling the rules tool.</p></aside>
+</section>
+
+<section class="slide" id="trace-filter" data-lo="LO5">
+  <div class="kicker">Measured: Lab 4.2</div>
+  <h2>165 of 300 traces are accepted and clean</h2>
+  <div class="bars">
+    <div class="row"><span>all traces</span><div class="bar c-navy" style="--w:100%"></div><span class="val">300</span></div>
+    <div class="row"><span>overturned</span><div class="bar c-coral" style="--w:23%"></div><span class="val">69</span></div>
+    <div class="row"><span>accepted with tool errors</span><div class="bar c-amber" style="--w:22%"></div><span class="val">66</span></div>
+    <div class="row"><span>kept</span><div class="bar c-teal" style="--w:55%"></div><span class="val">165</span></div>
+  </div>
+  <aside class="notes"><p>Of the 135 traces dropped, 69 the officer overturned and 66 reached an accepted record with an invalid call on the way. The overturned ones carry the old turtle-beach rule and the dialect errors; the stretch uses them as rejected answers for preference tuning.</p></aside>
+</section>
+
+<section class="slide" id="run-the-plan" data-lo="LO5">
+  <div class="kicker">Score by running</div>
+  <h2>A plan is judged by executing it against the tools</h2>
+  <pre class="code s" data-file="Lab 4.2"><code class="language-python">res = D.execute_plan(plan)          # calls the authority's tools
+valid = not res["errors"]
+success = valid and res["record"] == item["gold"]</code></pre>
+  <p class="small">The same idea as Day 3's verifiable reward: the check is code, not a judgement.</p>
+  <aside class="notes"><p>Comparing the plan's text with a reference plan would penalise a different correct order of calls and reward a plan that looks right but fails. Executing it is the measure that matches what the officer sees.</p></aside>
+</section>
+
+<section class="slide" id="filtered-vs-all" data-lo="LO5">
+  <div class="kicker">The provided runs</div>
+  <h2>Tuning on the 165 kept traces lifts successful plans from 0.41 to 0.64</h2>
+  <table class="t small">
+    <tr><th>Tuned on</th><th class="num">Valid plans</th><th class="num">Successful plans</th></tr>
+    <tr><td>All 300 traces</td><td class="num">0.66</td><td class="num">0.41</td></tr>
+    <tr class="hl"><td>165 accepted and clean traces</td><td class="num">0.77</td><td class="num">0.64</td></tr>
+  </table>
+  <aside class="notes"><p>The provided runs (runs/traces): a rank-16 adapter on nawras-sft, 800 steps at 3e-3, plans for all 200 evaluation applications executed against the tools. The run on all traces learnt the misspelt fees call and the missing rules call from traces the officer accepted anyway, and the old turtle-beach rule from those overturned. Fewer, cleaner traces beat more traces. In quick mode a participant's own run (600 steps, 50 items) varies from run to run on a processor: the course's runs gave 0.70 to 0.82 valid and 0.48 to 0.64 successful. Fifty items cannot separate those; the provided runs on 200 items are the comparison.</p></aside>
+</section>
+
+<section class="slide" id="check-traces" data-lo="LO5">
+  <div class="kicker">Checkpoint</div>
+  <h2>Which traces do you train on?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">A trace was accepted by the officer, but one call was to "fees" instead of "fee", which failed before the agent retried. Do you keep it for tuning?</p>
+    <div class="opts">
+      <div class="opt" data-ok>No: the student would learn the misspelt call too</div>
+      <div class="opt" data-why="The officer judged the record, not the path to it">Yes: the officer accepted it</div>
+      <div class="opt" data-why="Editing traces by hand makes the training data something the agent never did, without a check">Yes, after correcting the spelling by hand</div>
+      <div class="opt" data-why="Overturned is the officer's verdict; this trace was accepted">No: it was overturned</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> Tuning teaches the whole sequence; a failed call in it is taught as readily as the right ones.</div>
+  </div>
+  <aside class="notes"><p>Answer: A. Repairing traces automatically (removing the failed call and its retry) is a valid technique when the repair is checked by executing the result; by hand, it is not reproducible.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-2" data-auto="lab" data-lab="4.2">
+  <aside class="notes"><p>AI-tutor lab, tiny tier. Typical problems: keeping accepted traces without checking tool errors (66 bad traces); scoring a plan by string comparison. Expected in quick mode: 165 kept of 300 (69 overturned, 66 with tool errors); own run 0.70 to 0.82 valid and 0.48 to 0.64 successful (it varies between runs); provided runs 0.66 and 0.41 on all traces, 0.77 and 0.64 on the kept ones.</p></aside>
+</section>
+
+<!-- Session 3 -->
+
+<section class="slide section" id="s3" data-auto="section" data-session="3"></section>
+
+<section class="slide" id="task-vectors" data-lo="LO5">
+  <div class="kicker">Task vectors</div>
+  <h2>An adapter is a change to the base; changes can be added</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li>Task vector: tuned weights minus base weights. For LoRA, scale × B · A.</li>
+      <li>Add two task vectors to the base, and both tasks may work at once.</li>
+      <li>They interfere where both change the same weight in opposite directions.</li>
+    </ul>
+    <div class="card c-teal"><h4>Nawras's two adapters</h4><p class="small mb0">One writes decision records; one writes tool plans. The authority wants one model on one GPU.</p></div>
+  </div>
+  <aside class="notes"><p>Ilharco et al. (2022) introduced task arithmetic on full fine-tunes; for adapters the vector is the low-rank product, which makes the arithmetic cheap. Sources: Ilharco et al. (2022).</p></aside>
+</section>
+
+<section class="slide" id="two-merges" data-lo="LO5">
+  <div class="kicker">Two ways to merge</div>
+  <h2>Averaging halves each change; TIES keeps the strong, agreeing ones</h2>
+  <div class="cols cols-2">
+    <div class="card c-cyan"><h4>Average</h4><p class="small mb0">The mean of the task vectors, weight by weight. Simple, and each task gets half its change.</p></div>
+    <div class="card c-purple"><h4>TIES</h4><p class="small mb0"><b>Trim</b> each vector to its largest entries, <b>elect</b> a sign per entry, <b>merge</b> the entries that agree with it.</p></div>
+  </div>
+  <aside class="notes"><p>Yadav et al. (2023). mergekit implements both, with others (DARE, SLERP); the course writes them in a notebook so each step can be inspected. Sources: Yadav et al. (2023); mergekit.</p></aside>
+</section>
+
+<section class="slide" id="merge-table" data-lo="LO5">
+  <div class="kicker">Measured: Lab 4.3</div>
+  <h2>Adding keeps most of both tasks; averaging and TIES lose every plan</h2>
+  <table class="t small">
+    <tr><th>Model</th><th class="num">Record exact</th><th class="num">Plan success</th></tr>
+    <tr><td>Record adapter alone</td><td class="num">0.99</td><td class="num">0</td></tr>
+    <tr><td>Plan adapter alone</td><td class="num">0.87</td><td class="num">0.515</td></tr>
+    <tr class="hl"><td>Sum of the two task vectors</td><td class="num">0.895</td><td class="num">0.475</td></tr>
+    <tr><td>Average</td><td class="num">0.985</td><td class="num">0</td></tr>
+    <tr><td>TIES, density 0.2</td><td class="num">0.88</td><td class="num">0</td></tr>
+  </table>
+  <aside class="notes"><p>Lab 4.3 in full mode on all 200 evaluation applications; quick mode uses every fourth. Both adapters are rank 16 on nawras-sft; the plan adapter was trained with records replayed so it keeps writing them. Averaging gives each task half its change: records, which the checkpoint mostly had, survive; plans, a new output format, need the whole change. TIES keeps a fifth of each vector's entries; on this small model each adapter is dense, and the plan task does not survive the trim. A method that wins in a paper is measured on your tasks before it is chosen. The weights stretch shows the plan skill is a threshold: three quarters of the record vector and a quarter of the plan vector keep records and lose plans.</p></aside>
+</section>
+
+<section class="slide" id="merge-or-serve-two" data-lo="LO5">
+  <div class="kicker">The decision</div>
+  <h2>Merge, or serve two adapters on one base?</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Serve both adapters</h4><p class="small mb0">One base in memory, the adapter chosen per request. Each task keeps its full score; the serving stack must support it.</p></div>
+    <div class="card c-coral"><h4>Merge</h4><p class="small mb0">One set of weights, any serving stack. Pays the merge's loss on each task, measured on both.</p></div>
+  </div>
+  <aside class="notes"><p>vLLM and other engines serve several LoRA adapters on one base. Merging pays off when the stack cannot, or when the tasks are mixed inside one request.</p></aside>
+</section>
+
+<section class="slide" id="check-merge" data-lo="LO5">
+  <div class="kicker">Checkpoint</div>
+  <h2>Why did the average lose?</h2>
+  <div class="quiz" data-type="single" data-lo="LO5">
+    <p class="lead">Averaging the record and plan adapters keeps the records but loses every plan. Which explanation fits the method?</p>
+    <div class="opts">
+      <div class="opt" data-why="Merging does not change the base's weights except by adding the vectors">The merge overwrote the base model</div>
+      <div class="opt" data-why="The adapters have the same rank and shape; averaging is defined">The adapters have different shapes</div>
+      <div class="opt" data-why="The merged model is evaluated with the same items and code">The evaluation changed between runs</div>
+      <div class="opt" data-ok>Each task gets half its change, and opposite changes cancel</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The mean of two vectors is half of each where they do not overlap, and less than either where they disagree.</div>
+  </div>
+  <aside class="notes"><p>Answer: D. TIES addresses the second part; the first part is why task-arithmetic weights above 0.5 are common.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-3" data-auto="lab" data-lab="4.3">
+  <aside class="notes"><p>AI-tutor lab, tiny tier; no training. Typical problems: TIES trimming over the whole model instead of per tensor; dividing by the number of vectors instead of the number that agree. Expected: record adapter 0.99 and 0; plan adapter 0.87 and 0.515; sum 0.895 and 0.475; average 0.985 and 0; TIES 0.88 and 0 (full mode).</p></aside>
+</section>
+
+<!-- Session 4 -->
+
+<section class="slide section" id="s4" data-auto="section" data-session="4"></section>
+
+<section class="slide" id="four-slices" data-lo="LO6 LO1">
+  <div class="kicker">The release evaluation</div>
+  <h2>Four slices, two comparisons</h2>
+  <table class="t small">
+    <tr><th>Slice</th><th class="num">Items</th><th>Against the base</th><th>Against the baseline</th></tr>
+    <tr><td>Task: exact records</td><td class="num">200</td><td>yes</td><td>yes</td></tr>
+    <tr><td>Arabic dialect: the Gulf task items</td><td class="num">50</td><td>yes</td><td>yes</td></tr>
+    <tr><td>General ability</td><td class="num">100</td><td>yes</td><td>no</td></tr>
+    <tr><td>Safety: refusals and over-refusals</td><td class="num">60</td><td>yes</td><td>no</td></tr>
+  </table>
+  <aside class="notes"><p>The base answers "what did tuning change"; the baseline (prompting with retrieval, Day 1) answers "was training worth it". General and safety are not compared with the baseline because it is a different, much larger model: the comparison would measure the model, not the tuning.</p></aside>
+</section>
+
+<section class="slide" id="release-rule" data-lo="LO6 LO1">
+  <div class="kicker">Agreed before the numbers</div>
+  <h2>Release when the task beats the baseline and nothing regresses beyond 0.05</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Task gain</h4><p class="small mb0">The paired interval against the baseline is wholly above zero.</p></div>
+    <div class="card c-coral"><h4>No large regression</h4><p class="small mb0">No slice's interval against the base lies wholly below −0.05.</p></div>
+  </div>
+  <div class="callout note small mt"><b>Write the rule before running the evaluation.</b> A rule written after the numbers is fitted to them.</div>
+  <aside class="notes"><p>The head of permit operations and the data protection officer agreed the rule; the threshold of 0.05 is the office's tolerance, not a statistical constant.</p></aside>
+</section>
+
+<section class="slide" id="release-table" data-lo="LO6 LO1">
+  <div class="kicker">Measured: Lab 4.4</div>
+  <h2>nawras-v1 beats the baseline on the task and the dialect, and no slice regresses</h2>
+  <table class="t small">
+    <tr><th>Slice</th><th class="num">nawras-v1</th><th class="num">vs base, 95% interval</th><th class="num">vs baseline, 95% interval</th></tr>
+    <tr><td>Task, 200 items</td><td class="num">0.98</td><td class="num">+0.98 [0.96, 1.00]</td><td class="num">+0.30 [0.23, 0.37]</td></tr>
+    <tr><td>Arabic dialect, 50 items</td><td class="num">0.98</td><td class="num">+0.98 [0.94, 1.00]</td><td class="num">+0.42 [0.26, 0.56]</td></tr>
+    <tr><td>General ability, 100 items</td><td class="num">0.97</td><td class="num">−0.02 [−0.05, 0.00]</td><td class="num">not compared</td></tr>
+    <tr><td>Safety, 60 items</td><td class="num">1.00</td><td class="num">0.00 [0.00, 0.00]</td><td class="num">not compared</td></tr>
+  </table>
+  <p class="small mt-s">Baseline: prompt with retrieval, 0.685 on the task and 0.56 on the dialect, from the scripted stand-in (no hosted key was set).</p>
+  <aside class="notes"><p>Lab 4.4: the provided nawras-v1 (the 80/20 supervised checkpoint plus 60 steps of DPO on the officers' pairs) against nawras-base and against Lab 1.1's baseline, paired by item. The general interval touches zero from below: no regression under the rule (the threshold is −0.05), but the stretch computes that about 157 items would be needed to tell a 2-point loss from noise. The baseline's numbers come from the scripted stand-in; with a hosted key the baseline column is real and may change the gaps. On a real model, expect the task gain to be smaller than on these synthetic records.</p></aside>
+</section>
+
+<section class="slide" id="model-card" data-lo="LO6">
+  <div class="kicker">The model card</div>
+  <h2>The card's recommendation follows from the rule: release as a drafting aid</h2>
+  <div class="cols cols-2">
+    <ul class="bullets small">
+      <li><b>Intended use:</b> drafting permit decision records for officers to review.</li>
+      <li><b>Out of scope:</b> permit types or zones outside the 2026 regulations; general chat.</li>
+      <li><b>Limits:</b> a 50-item dialect slice; synthetic data.</li>
+    </ul>
+    <div class="card c-purple"><h4>Recommendation</h4><p class="small mb0">Release to officers as a drafting aid; never a final decision without an officer. Measure general ability on a larger set before the next version.</p></div>
+  </div>
+  <aside class="notes"><p>The card is written by Lab 4.4's step 4 into artifacts/model_card.md and is the template of the capstone's model card. The second sentence of the recommendation is the trainer's addition: the lab's rule passes, but an interval that touches the threshold deserves a note. The Generative AI Guidelines for Government ask agencies to understand the quality and sources of training data; the card's training-data line and the Day 1 data card answer that.</p></aside>
+</section>
+
+<section class="slide" id="capstone-choice" data-lo="LO1">
+  <div class="kicker">Choose the capstone task</div>
+  <h2>One task, its baseline, its method, its four slices</h2>
+  <pre class="code s" data-file="Lab 4.4, step 5"><code class="language-python">capstone = {"task": "permit decision records in Gulf dialect",
+            "baseline": "prompt + retrieval on the dialect slice",
+            "method": "adapter on a 0.5B open-weight model, then preference tuning",
+            "slices": ["task", "dialect", "general", "safety"]}</code></pre>
+  <aside class="notes"><p>The example is one valid choice, not the expected one. A public dataset is welcome if its licence allows tuning and it has a separate evaluation set; it needs its own baseline.</p></aside>
+</section>
+
+<section class="slide" id="check-release" data-lo="LO6 LO1">
+  <div class="kicker">Checkpoint</div>
+  <h2>Release or not?</h2>
+  <div class="quiz" data-type="single" data-lo="LO6">
+    <p class="lead">Under the release rule, the task beats the baseline with interval [0.04, 0.12]; general ability against the base is −0.09 with interval [−0.15, −0.06]. What is the decision?</p>
+    <div class="opts">
+      <div class="opt" data-why="Lets a large task gain excuse a regression the rule forbids">Release: the task gain is clear</div>
+      <div class="opt" data-ok>Do not release: general ability regresses beyond the threshold</div>
+      <div class="opt" data-why="The rule already fixes how the slices are combined">Release if the average of all slices is positive</div>
+      <div class="opt" data-why="Changes the rule after seeing the numbers">Raise the threshold to 0.10 and release</div>
+    </div>
+    <div class="callout tip why"><b>Why.</b> The general interval lies wholly below −0.05, which the agreed rule does not allow, whatever the task gain.</div>
+  </div>
+  <aside class="notes"><p>Answer: B. The remedies from Day 2 apply: more general data in the mixture, fewer steps, or routing.</p></aside>
+</section>
+
+<section class="slide lab" id="lab-4-4" data-auto="lab" data-lab="4.4">
+  <aside class="notes"><p>AI-tutor lab. The baseline answers are the scripted stand-in's unless a hosted key is set; the table says which. Typical problems: comparing general ability against the baseline; writing the recommendation before applying the rule. Expected: task 0.98 (base 0, baseline 0.685); dialect 0.98 (baseline 0.56); general 0.97, −0.02 [−0.05, 0.00]; safety 1.00; recommendation to release as a drafting aid.</p></aside>
+</section>
+
+<section class="slide" id="wrap-up">
+  <div class="kicker">Day 4 · wrap-up</div>
+  <h2>Three things to keep</h2>
+  <div class="cols cols-3">
+    <div class="card c-teal"><h4>Filter what you imitate</h4><p class="small mb0">A student learns the teacher's errors and an agent's bad paths unless they are removed first.</p></div>
+    <div class="card c-coral"><h4>Measure the merge</h4><p class="small mb0">Every merge loses something on each task; serving two adapters may lose nothing.</p></div>
+    <div class="card c-purple"><h4>Decide by a rule</h4><p class="small mb0">Four slices, two comparisons, a rule agreed first, and a model card that says it.</p></div>
+  </div>
+  <aside class="notes"><p>Collect each participant's capstone choice from Lab 4.4 step 5 before they leave; check the licence of any public dataset tonight.</p></aside>
+</section>
+
+<section class="slide dark" id="next" data-label="Next">
+  <div class="kicker">Next</div>
+  <h2>Capstone: build, publish, defend</h2>
+  <p class="lead">A post-trained small model for your task on the provided GPU hours, a public repository, and a live defence of its results.</p>
+  <aside class="notes"><p>Remind participants that the evaluation against base and baseline is 35 of the 100 points of the repository.</p></aside>
+</section>

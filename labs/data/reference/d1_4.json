@@ -1,0 +1,59 @@
+{
+ "sizes": {
+  "candidate-0.5B": 494032768,
+  "candidate-1.5B": 1543714304,
+  "candidate-3B": 3085938688
+ },
+ "table": {
+  "candidate-0.5B": {
+   "model": "candidate-0.5B",
+   "adapter params": 8798208,
+   "full": 7.9,
+   "adapter": 1.1,
+   "4bit-adapter": 0.4
+  },
+  "candidate-1.5B": {
+   "model": "candidate-1.5B",
+   "adapter params": 18464768,
+   "full": 24.7,
+   "adapter": 3.4,
+   "4bit-adapter": 1.1
+  },
+  "candidate-3B": {
+   "model": "candidate-3B",
+   "adapter params": 29933568,
+   "full": 49.4,
+   "adapter": 6.7,
+   "4bit-adapter": 2.0
+  }
+ },
+ "grid": {
+  "candidate-0.5B|full|none": 7.9,
+  "candidate-0.5B|full|zero1": 3.5,
+  "candidate-0.5B|full|zero3": 2.0,
+  "candidate-0.5B|adapter|none": 1.1,
+  "candidate-0.5B|adapter|zero1": 1.1,
+  "candidate-0.5B|adapter|zero3": 0.3,
+  "candidate-0.5B|4bit-adapter|none": 0.4,
+  "candidate-0.5B|4bit-adapter|zero1": 0.4,
+  "candidate-0.5B|4bit-adapter|zero3": 0.1,
+  "candidate-1.5B|full|none": 24.7,
+  "candidate-1.5B|full|zero1": 10.8,
+  "candidate-1.5B|full|zero3": 6.2,
+  "candidate-1.5B|adapter|none": 3.4,
+  "candidate-1.5B|adapter|zero1": 3.4,
+  "candidate-1.5B|adapter|zero3": 0.8,
+  "candidate-1.5B|4bit-adapter|none": 1.1,
+  "candidate-1.5B|4bit-adapter|zero1": 1.1,
+  "candidate-1.5B|4bit-adapter|zero3": 0.3,
+  "candidate-3B|full|none": 49.4,
+  "candidate-3B|full|zero1": 21.6,
+  "candidate-3B|full|zero3": 12.3,
+  "candidate-3B|adapter|none": 6.7,
+  "candidate-3B|adapter|zero1": 6.7,
+  "candidate-3B|adapter|zero3": 1.7,
+  "candidate-3B|4bit-adapter|none": 2.0,
+  "candidate-3B|4bit-adapter|zero1": 2.0,
+  "candidate-3B|4bit-adapter|zero3": 0.5
+ }
+}

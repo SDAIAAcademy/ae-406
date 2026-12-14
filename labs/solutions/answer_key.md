@@ -10,8 +10,8 @@ Every problem planted in the synthetic data of the Eastern Coast Permits Authori
 | Non-commercial licence (CC-BY-NC-4.0) in the general instructions | `general_instructions.jsonl`, source `web-nc` | one source of three | Lab 1.2 screen |
 | Personal data: Saudi mobile numbers and ID numbers | 6% of `permits_train.jsonl`, 8% of `pool_600.jsonl` | see Lab 1.2 table | Lab 1.2 screen (masked, PDPL Article 11) |
 | Near-duplicates inside the pool | `pool_600.jsonl` | 40 | Lab 1.3 (character 5-gram Jaccard) |
-| Evaluation items leaked into the pool | `pool_600.jsonl` | 12 | Lab 1.3; removed again before Lab 4.1 |
-| The teacher misreads Gulf-dialect durations | `nawras-teacher` was trained without Gulf permits | most of its Gulf errors | Lab 1.3 (by-language funnel), Lab 4.1 (by language) |
+| Evaluation items leaked into the pool | `pool_600.jsonl` | 12 | Lab 1.3; removed again before the teacher answers of Lab 4.1 (16 near-copies of evaluation items removed in all) |
+| The teacher misreads Gulf-dialect durations | `nawras-teacher` was trained without Gulf permits | most of its Gulf errors | Lab 1.3 (by-language funnel and coverage), Lab 4.1 (teacher 0.28 on Gulf items) |
 | Officer edits that carry no preference | `officer_edits.jsonl` | 20 unchanged, 20 with a broken decision field | Lab 3.1: 100 usable |
 | Moderate officer agreement | 20 double-judged edits | agreement 0.85, kappa 0.48 | Lab 3.1 |
 | Exploitable reward | `runs/hacked/reward_v1.py` pays 1.0 for any referral (and divides by the fields present) | the provided run learns to refer everything | Lab 3.4 |
@@ -27,7 +27,7 @@ Quick mode (`AE406_QUICK=1`) on a laptop processor unless marked. A participant'
 |---|---|
 | 1.1 | Stand-in baseline: prompt only 0.100, with retrieval 0.685 exact (English 0.70, MSA 0.76, Gulf 0.56); retrieval hit rate 0.175; 21.1 and 31.3 SAR per month at 40,000 requests; a processor server 432 SAR per month |
 | 1.2 | 426 CC-BY-NC rows dropped, 160 applications masked; provided runs: task 0.565 / 0.545 / 0.555, general 0.81 / 1.00 / 0.99, safety 0.767 / 1.00 / 1.00 for m100 / m80 / m50 (base: 0, 0.99, 1.00); 160 records follow the old turtle-beach rule |
-| 1.3 | 200 teacher answers, 188 pass the rules, 145 the grader, 141 after 4 near-duplicate pairs, 139 after 2 leaks (EV-0003, EV-0117); against the truth 53 wrong, none left after the grader; Gulf: 40 of 49 wrong, 9 kept |
+| 1.3 | 200 teacher answers, 188 pass the rules, 145 the grader, 141 after 4 near-duplicate pairs, 139 after 2 leaks (EV-0003, EV-0117); against the truth 53 wrong, none left after the grader; Gulf: 40 of 49 wrong, 9 kept; coverage after the grader: Gulf 25% of requests and 6% of what is kept (pass rate 0.18), about 495 more Gulf candidates for a quota of 100 |
 | 1.4 | 0.49, 1.54 and 3.09 billion parameters; nawras-base holds 6,892,032 bytes in training, exactly 16 per parameter |
 | 2.1 | 300 steps: full 430,752 trainable, 3,446,016 optimiser bytes, exact 0.433; adapter r16 87,552 and 700,416, exact 0.350; r64 0.583 (60 items), tiny tier at learning rates 1e-3 and 2e-3. On the hub tier the lab switches to 2e-5 (full) and 2e-4 (adapter), batch 8, 120 steps (60 in quick mode); not run by the course authors |
 | 2.2 | r4 at 3e-4 under-trained, r32 at 3e-2 diverged, the rest good; best on validation r32 at 3e-3 (0.44) |
@@ -48,12 +48,12 @@ Quick mode (`AE406_QUICK=1`) on a laptop processor unless marked. A participant'
 |---|---|---|
 | Day 1 | check-baseline | B |
 | Day 1 | check-mixtures | D |
-| Day 1 | check-teacher | C |
+| Day 1 | check-coverage | A |
 | Day 1 | check-memory | 12 GB (numeric, tolerance in the slide) |
 | Day 2 | review-day1 | D |
-| Day 2 | check-adapter | D |
-| Day 2 | check-settings | B |
-| Day 2 | check-regression | C |
+| Day 2 | check-cpt | C |
+| Day 2 | check-curves | D |
+| Day 2 | check-safety | B |
 | Day 2 | check-sharded | B |
 | Day 3 | review-day2 | C |
 | Day 3 | check-pairs | A and D |
@@ -61,7 +61,7 @@ Quick mode (`AE406_QUICK=1`) on a laptop processor unless marked. A participant'
 | Day 3 | check-grpo | B |
 | Day 3 | check-hacking | C |
 | Day 4 | review-day3 | B |
-| Day 4 | check-distil | C |
+| Day 4 | check-distil | D |
 | Day 4 | check-traces | A |
 | Day 4 | check-merge | D |
 | Day 4 | check-release | B |

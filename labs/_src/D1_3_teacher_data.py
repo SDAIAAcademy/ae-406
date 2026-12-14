@@ -21,7 +21,7 @@
 # - [ ] 2 · Rule filter: schema, zone codes and the fee table (5')
 # - [ ] 3 · Grader filter: every field supported by the request (6')
 # - [ ] 4 · Near-duplicates inside the set (4')
-# - [ ] 5 · Leakage against the 200-item evaluation set (5')
+# - [ ] 5 · Leakage against the 200-item evaluation set, then coverage by language (5')
 # - [ ] ✱ Stretch · Check each filter against the pool's hidden truth: what did it keep that was wrong?
 
 # %%
@@ -166,7 +166,7 @@ print(len(pairs), "near-duplicate pairs;", len(deduped), "left")
 E.check(len(deduped) == len(after_grader) - len({j for _, j, _ in pairs}), "every second copy removed")
 
 # %% [markdown]
-# ## 5 · Leakage against the evaluation set (5')
+# ## 5 · Leakage against the evaluation set, then coverage (5')
 #
 # An evaluation item that also sits in the tuning data measures memory, not skill. `E.leaks(texts, eval_texts,
 # threshold)` returns `(i, k, similarity)` for every training text i that is a near-copy of evaluation text k.
@@ -208,6 +208,22 @@ E.check(report["leaks"] >= 1, "the pool leaks evaluation items")
 E.table([{"stage": "teacher answers", "kept": len(cands)}, {"stage": "rules", "kept": len(after_rules)},
          {"stage": "grader", "kept": len(after_grader)}, {"stage": "near-duplicates", "kept": len(deduped)},
          {"stage": "leakage", "kept": len(clean)}])
+
+# %% [markdown]
+# 🔍 **Look at** coverage. The filters keep correct answers; they do not keep the mix of languages. Compare each
+# language's share of the requests with its share of what the rules and the grader kept, and work out how many more
+# Gulf-dialect candidates a quota of 25% of 400 examples would need at the teacher's Gulf pass rate.
+
+# %%
+cover = [{"language": L, "requests": sum(c["lang"] == L for c in cands),
+          "kept": sum(c["lang"] == L for c in after_grader),
+          "share of requests": round(sum(c["lang"] == L for c in cands) / len(cands), 2),
+          "share kept": round(sum(c["lang"] == L for c in after_grader) / max(1, len(after_grader)), 2)}
+         for L in ("en", "msa", "gulf")]
+E.table(cover)
+g = next(r for r in cover if r["language"] == "gulf")
+rate = g["kept"] / max(1, g["requests"])
+print(f"Gulf pass rate {rate:.2f}; for 100 Gulf examples (25% of 400): about {round((100 - g['kept']) / max(rate, 0.01))} more candidates")
 
 # %% [markdown]
 # ## ✱ Stretch · Against the hidden truth

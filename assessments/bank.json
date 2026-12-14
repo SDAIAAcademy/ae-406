@@ -1359,9 +1359,9 @@
     {
       "id": "q-dist-07",
       "type": "single",
-      "prompt": "A pilot agent left 400 traces of permit plans. Officers accepted 260 of them and rejected 140. Of the 260 accepted traces, 70 contain at least one failed tool call that the agent retried before finishing. Tuning on all 400 traces gave 0.45 successful plans on held-out requests. The team now builds a tuning set by rejection sampling. Which traces go into it?",
+      "prompt": "A pilot agent left 400 traces of permit plans. Officers accepted 260 of them and rejected 140. Of the 260 accepted traces, 70 contain at least one failed tool call that the agent retried before finishing. Tuning on all 400 traces gave 0.45 successful plans on held-out requests. The team now builds a tuning set by rejection sampling, and the student must never be shown an invalid tool call, since the tuning loss covers every turn. Which traces go into it?",
       "options": [
-        "The 260 traces that officers accepted, whether or not a tool call failed in them",
+        "The 260 traces that officers accepted, including the 70 with a failed and retried call",
         "The 190 traces that officers accepted and in which every tool call was valid",
         "All 400 traces, with the officer's verdict added to each one as a label",
         "The 70 accepted traces that show the agent recovering from a failed tool call"

@@ -173,7 +173,7 @@ Lab 1.1 · 25 min
 
 Run prompt-only and retrieval baselines on the 200-item evaluation set and record the gap tuning must close
 
-[D1_1_baselines.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_1_baselines.ipynb)
+[D1_1_baselines.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_1_baselines.ipynb)
 
 - [ ] Score the frozen prompt-only answers on 200 items (5 min)
 - [ ] Retrieve three regulation passages per item with BM25 (6 min)
@@ -278,7 +278,7 @@ Lab 1.2 · 25 min
 
 Build three mixtures of permit pairs and general bilingual instructions and predict, then check on provided runs, which forgets least
 
-[D1_2_mixtures.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_2_mixtures.ipynb)
+[D1_2_mixtures.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_2_mixtures.ipynb)
 
 - [ ] Screen the sources: licence and personal data (6 min)
 - [ ] Build three mixtures: 100/0, 80/20 and 50/50 (6 min)
@@ -387,7 +387,7 @@ Lab 1.3 · 25 min
 
 Generate 200 teacher examples, filter them with rules and a grader, and measure duplication and leakage
 
-[D1_3_teacher_data.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_3_teacher_data.ipynb)
+[D1_3_teacher_data.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_3_teacher_data.ipynb)
 
 - [ ] Generate 200 teacher answers for pool requests (5 min)
 - [ ] Rule filter: schema, zone codes and the fee table (5 min)
@@ -525,7 +525,7 @@ Lab 1.4 · 25 min
 
 Compute memory for full tuning, adapters and quantised adapters at three model sizes, with and without sharding over four GPUs, and pick a set-up
 
-[D1_4_memory.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_4_memory.ipynb)
+[D1_4_memory.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_4_memory.ipynb)
 
 - [ ] Bytes per parameter: weights, gradients, optimiser state (5 min)
 - [ ] Check the formula against a measured optimiser (5 min)

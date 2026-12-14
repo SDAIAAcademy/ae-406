@@ -189,7 +189,7 @@ Lab 1.1 · 25 min
 
 Run prompt-only and retrieval baselines on the 200-item evaluation set and record the gap tuning must close
 
-[D1_1_baselines.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_1_baselines.ipynb)
+[D1_1_baselines.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_1_baselines.ipynb)
 
 - [ ] Score the frozen prompt-only answers on 200 items (5 min)
 - [ ] Retrieve three regulation passages per item with BM25 (6 min)
@@ -294,7 +294,7 @@ Lab 1.2 · 25 min
 
 Build three mixtures of permit pairs and general bilingual instructions and predict, then check on provided runs, which forgets least
 
-[D1_2_mixtures.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_2_mixtures.ipynb)
+[D1_2_mixtures.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_2_mixtures.ipynb)
 
 - [ ] Screen the sources: licence and personal data (6 min)
 - [ ] Build three mixtures: 100/0, 80/20 and 50/50 (6 min)
@@ -403,7 +403,7 @@ Lab 1.3 · 25 min
 
 Generate 200 teacher examples, filter them with rules and a grader, and measure duplication and leakage
 
-[D1_3_teacher_data.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_3_teacher_data.ipynb)
+[D1_3_teacher_data.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_3_teacher_data.ipynb)
 
 - [ ] Generate 200 teacher answers for pool requests (5 min)
 - [ ] Rule filter: schema, zone codes and the fee table (5 min)
@@ -541,7 +541,7 @@ Lab 1.4 · 25 min
 
 Compute memory for full tuning, adapters and quantised adapters at three model sizes, with and without sharding over four GPUs, and pick a set-up
 
-[D1_4_memory.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D1_4_memory.ipynb)
+[D1_4_memory.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_4_memory.ipynb)
 
 - [ ] Bytes per parameter: weights, gradients, optimiser state (5 min)
 - [ ] Check the formula against a measured optimiser (5 min)
@@ -663,7 +663,7 @@ Lab 2.1 · 25 min
 
 Tune a 0.5-billion-parameter model fully and with an adapter for the same step budget and compare loss, memory and task score
 
-[D2_1_full_vs_adapter.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D2_1_full_vs_adapter.ipynb)
+[D2_1_full_vs_adapter.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_1_full_vs_adapter.ipynb)
 
 - [ ] Load the base model and the training pairs (3 min)
 - [ ] Full tuning for the step budget, memory measured (7 min)
@@ -757,7 +757,7 @@ Lab 2.2 · 25 min
 
 Compare learning rates and adapter ranks from provided run logs and one short run of your own
 
-[D2_2_settings.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D2_2_settings.ipynb)
+[D2_2_settings.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_2_settings.ipynb)
 
 - [ ] Load the provided sweep of learning rates and ranks (4 min)
 - [ ] Read the curves: diverged, under-trained, good (7 min)
@@ -854,7 +854,7 @@ Lab 2.3 · 25 min
 
 Evaluate a provided tuned checkpoint on general bilingual and safety refusal sets and quantify what got worse
 
-[D2_3_regressions.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D2_3_regressions.ipynb)
+[D2_3_regressions.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_3_regressions.ipynb)
 
 - [ ] Load the provided permits-only adapter and the base (3 min)
 - [ ] Task score: what tuning bought (5 min)
@@ -944,7 +944,7 @@ Lab 2.4 · 25 min
 
 Read logs of a sharded multi-GPU run, find the throughput bottleneck and estimate cost per thousand examples
 
-[D2_4_sharded_run.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D2_4_sharded_run.ipynb)
+[D2_4_sharded_run.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_4_sharded_run.ipynb)
 
 - [ ] Load the four-rank log (4 min)
 - [ ] Break a step into data, compute and communication (7 min)
@@ -1091,7 +1091,7 @@ Lab 3.1 · 25 min
 
 Build 100 chosen and rejected pairs from officer edits and measure agreement on 20 of them
 
-[D3_1_preference_pairs.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_1_preference_pairs.ipynb)
+[D3_1_preference_pairs.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_1_preference_pairs.ipynb)
 
 - [ ] Read the officer edits (4 min)
 - [ ] Drop unchanged and malformed edits (6 min)
@@ -1187,7 +1187,7 @@ Lab 3.2 · 25 min
 
 Run a short preference tuning from a provided checkpoint and compare rubric win rates with the base
 
-[D3_2_dpo.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_2_dpo.ipynb)
+[D3_2_dpo.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_2_dpo.ipynb)
 
 - [ ] Load the checkpoint and freeze a reference copy (3 min)
 - [ ] Write the DPO loss (6 min)
@@ -1295,7 +1295,7 @@ Lab 3.3 · 25 min
 
 Write a reward for schema validity and field accuracy and run a short reinforcement learning loop on a tiny model
 
-[D3_3_verifiable_reward.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_3_verifiable_reward.ipynb)
+[D3_3_verifiable_reward.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_3_verifiable_reward.ipynb)
 
 - [ ] Write the reward: schema validity and field accuracy (7 min)
 - [ ] Test it on five hand-made answers (4 min)
@@ -1392,7 +1392,7 @@ Lab 3.4 · 25 min
 
 Inspect samples from a provided run whose reward rose while quality fell, and repair the reward
 
-[D3_4_reward_hacking.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_4_reward_hacking.ipynb)
+[D3_4_reward_hacking.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_4_reward_hacking.ipynb)
 
 - [ ] Load the provided run: reward, and exact records on held-out items (4 min)
 - [ ] Read samples where reward rose and quality fell (6 min)
@@ -1521,7 +1521,7 @@ Lab 4.1 · 25 min
 
 Distil teacher answers into a small model and compare quality, latency and cost per thousand requests
 
-[D4_1_distil.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D4_1_distil.ipynb)
+[D4_1_distil.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_1_distil.ipynb)
 
 - [ ] Teacher answers for the pool (4 min)
 - [ ] Filter them with the rules of Day 1 (4 min)
@@ -1604,7 +1604,7 @@ Lab 4.2 · 25 min
 
 Filter 300 permit-agent traces by outcome and tool-call validity and tune on the successful ones
 
-[D4_2_trace_tuning.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D4_2_trace_tuning.ipynb)
+[D4_2_trace_tuning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_2_trace_tuning.ipynb)
 
 - [ ] Read the 300 traces and their outcomes (3 min)
 - [ ] Filter by outcome and tool-call validity (6 min)
@@ -1676,7 +1676,7 @@ Lab 4.3 · 25 min
 
 Merge two provided task adapters by two methods and score each merged model on both tasks against the separate adapters
 
-[D4_3_merging.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D4_3_merging.ipynb)
+[D4_3_merging.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_3_merging.ipynb)
 
 - [ ] Load the two task adapters (3 min)
 - [ ] Score each adapter on both tasks (5 min)
@@ -1767,7 +1767,7 @@ Lab 4.4 · 25 min
 
 Run task, general, safety and dialect slices on a provided adapted model with paired intervals against the base and the prompting baseline
 
-[D4_4_slices.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D4_4_slices.ipynb)
+[D4_4_slices.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_4_slices.ipynb)
 
 - [ ] Run the four slices (7 min)
 - [ ] Paired intervals against the base (5 min)

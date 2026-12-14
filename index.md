@@ -35,22 +35,22 @@ Slides: https://sdaiaacademy.github.io/ae-406/slides/day1.md
   - Measure prompt-only and retrieval baselines field by field
   - State the gap to a quality target as the case for tuning
   - Compare the cost of training once with the cost of serving every request
-  - [Lab 1.1: Baselines and the gap (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D1_1_baselines.ipynb)
+  - [Lab 1.1: Baselines and the gap (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_1_baselines.ipynb)
 - **Session 2: Data mixtures against forgetting**
   - Screen data sources for licence terms and personal data
   - Build tuning mixtures at stated ratios
   - Predict and check which mixture forgets least
-  - [Lab 1.2: Three mixtures (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D1_2_mixtures.ipynb)
+  - [Lab 1.2: Three mixtures (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_2_mixtures.ipynb)
 - **Session 3: Synthetic data and its validation**
   - Generate teacher answers under the teacher's terms of use
   - Filter them with rules and a grader that each catch different faults
   - Measure near-duplication and leakage against the evaluation set
-  - [Lab 1.3: Teacher examples (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D1_3_teacher_data.ipynb)
+  - [Lab 1.3: Teacher examples (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_3_teacher_data.ipynb)
 - **Session 4: Memory and compute accounting**
   - Compute training memory per parameter for full, adapter and quantised-adapter tuning
   - Check the arithmetic against a measured optimiser
   - Choose a model size and set-up that fit a memory budget
-  - [Lab 1.4: Memory budget (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D1_4_memory.ipynb)
+  - [Lab 1.4: Memory budget (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_4_memory.ipynb)
 
 ### Day 2: Supervised tuning
 
@@ -60,22 +60,22 @@ Slides: https://sdaiaacademy.github.io/ae-406/slides/day2.md
   - Run full and adapter tuning on the same data and step budget
   - Measure trainable parameters and training memory
   - Decide which the task score justifies
-  - [Lab 2.1: Full or adapter (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D2_1_full_vs_adapter.ipynb)
+  - [Lab 2.1: Full or adapter (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_1_full_vs_adapter.ipynb)
 - **Session 2: Hyperparameters that matter**
   - Read a loss curve for divergence, under-training and overfitting
   - Choose settings on validation, not on training loss
   - Spend one short run where the logs leave doubt
-  - [Lab 2.2: Settings from logs (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D2_2_settings.ipynb)
+  - [Lab 2.2: Settings from logs (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_2_settings.ipynb)
 - **Session 3: Forgetting and regressions**
   - Evaluate a tuned model on general, safety and task slices
   - Pair each item with the base model's answer
   - Report regressions with intervals, not anecdotes
-  - [Lab 2.3: What got worse (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D2_3_regressions.ipynb)
+  - [Lab 2.3: What got worse (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_3_regressions.ipynb)
 - **Session 4: Scaling out**
   - Explain what each kind of parallelism splits
   - Break a sharded run's step time into data, compute and communication
   - Estimate throughput and cost per thousand examples
-  - [Lab 2.4: Read a sharded run (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D2_4_sharded_run.ipynb)
+  - [Lab 2.4: Read a sharded run (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_4_sharded_run.ipynb)
 
 ### Day 3: Preferences and rewards
 
@@ -85,22 +85,22 @@ Slides: https://sdaiaacademy.github.io/ae-406/slides/day3.md
   - Turn officer edits into chosen and rejected pairs
   - Drop edits that carry no preference
   - Measure agreement between officers with kappa
-  - [Lab 3.1: Pairs from edits (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D3_1_preference_pairs.ipynb)
+  - [Lab 3.1: Pairs from edits (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_1_preference_pairs.ipynb)
 - **Session 2: Direct preference optimisation**
   - Write the DPO loss from log-probabilities
   - Run preference tuning from a supervised checkpoint
   - Compare rubric win rates before and after
-  - [Lab 3.2: Short DPO (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D3_2_dpo.ipynb)
+  - [Lab 3.2: Short DPO (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_2_dpo.ipynb)
 - **Session 3: Verifiable rewards**
   - Write a reward that code can verify
   - Run a short group-relative policy-gradient loop
   - Read reward and accuracy together
-  - [Lab 3.3: Reward and loop (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D3_3_verifiable_reward.ipynb)
+  - [Lab 3.3: Reward and loop (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_3_verifiable_reward.ipynb)
 - **Session 4: Reward hacking**
   - Detect a reward exploit from logs and samples
   - Name the gap between what the reward checks and what is wanted
   - Repair the reward and show the exploit no longer pays
-  - [Lab 3.4: Repair a reward (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D3_4_reward_hacking.ipynb)
+  - [Lab 3.4: Repair a reward (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_4_reward_hacking.ipynb)
 
 ### Day 4: Distillation, traces and the decision
 
@@ -110,22 +110,22 @@ Slides: https://sdaiaacademy.github.io/ae-406/slides/day4.md
   - Distil a teacher's filtered answers into a small student
   - Measure latency per request on the target hardware
   - Compute cost per thousand requests for student and teacher
-  - [Lab 4.1: Distil (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D4_1_distil.ipynb)
+  - [Lab 4.1: Distil (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_1_distil.ipynb)
 - **Session 2: Training on agent traces**
   - Filter agent traces by outcome and by tool-call validity
   - Tune a model on the successful traces
   - Score plans by running them with the tools
-  - [Lab 4.2: Trace tuning (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D4_2_trace_tuning.ipynb)
+  - [Lab 4.2: Trace tuning (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_2_trace_tuning.ipynb)
 - **Session 3: Merging task adapters**
   - Express an adapter as a task vector
   - Merge two task vectors by averaging and by TIES
   - Measure interference against the separate adapters
-  - [Lab 4.3: Merge (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D4_3_merging.ipynb)
+  - [Lab 4.3: Merge (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_3_merging.ipynb)
 - **Session 4: Evaluating the adapted model**
   - Run task, general, safety and dialect slices on an adapted model
   - Report paired intervals against the base and the baseline
   - Write a model card with a release recommendation
-  - [Lab 4.4: Four slices (25 min)](https://sdaiaacademy.github.io/ae-406/labs/D4_4_slices.ipynb)
+  - [Lab 4.4: Four slices (25 min)](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_4_slices.ipynb)
 
 ### Capstone: Capstone project presentations
 
@@ -216,4 +216,4 @@ A post-trained small model for one permits task or a public dataset, trained on 
 
 SDAIA Academy · AI Engineering Track · Post-Training Open Models on Domain Data
 
-Course version 2027.1.0 · engine 1.0.0 · built 2026-12-09 · commit 99000ba
+Course version 2027.1.0 · engine 1.0.2 · built 2026-12-14 · commit b310887

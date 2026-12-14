@@ -117,7 +117,7 @@ Lab 4.1 · 25 min
 
 Distil teacher answers into a small model and compare quality, latency and cost per thousand requests
 
-[D4_1_distil.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D4_1_distil.ipynb)
+[D4_1_distil.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_1_distil.ipynb)
 
 - [ ] Teacher answers for the pool (4 min)
 - [ ] Filter them with the rules of Day 1 (4 min)
@@ -200,7 +200,7 @@ Lab 4.2 · 25 min
 
 Filter 300 permit-agent traces by outcome and tool-call validity and tune on the successful ones
 
-[D4_2_trace_tuning.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D4_2_trace_tuning.ipynb)
+[D4_2_trace_tuning.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_2_trace_tuning.ipynb)
 
 - [ ] Read the 300 traces and their outcomes (3 min)
 - [ ] Filter by outcome and tool-call validity (6 min)
@@ -272,7 +272,7 @@ Lab 4.3 · 25 min
 
 Merge two provided task adapters by two methods and score each merged model on both tasks against the separate adapters
 
-[D4_3_merging.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D4_3_merging.ipynb)
+[D4_3_merging.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_3_merging.ipynb)
 
 - [ ] Load the two task adapters (3 min)
 - [ ] Score each adapter on both tasks (5 min)
@@ -363,7 +363,7 @@ Lab 4.4 · 25 min
 
 Run task, general, safety and dialect slices on a provided adapted model with paired intervals against the base and the prompting baseline
 
-[D4_4_slices.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D4_4_slices.ipynb)
+[D4_4_slices.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_4_slices.ipynb)
 
 - [ ] Run the four slices (7 min)
 - [ ] Paired intervals against the base (5 min)

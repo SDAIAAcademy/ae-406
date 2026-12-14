@@ -135,7 +135,7 @@ Lab 3.1 · 25 min
 
 Build 100 chosen and rejected pairs from officer edits and measure agreement on 20 of them
 
-[D3_1_preference_pairs.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_1_preference_pairs.ipynb)
+[D3_1_preference_pairs.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_1_preference_pairs.ipynb)
 
 - [ ] Read the officer edits (4 min)
 - [ ] Drop unchanged and malformed edits (6 min)
@@ -231,7 +231,7 @@ Lab 3.2 · 25 min
 
 Run a short preference tuning from a provided checkpoint and compare rubric win rates with the base
 
-[D3_2_dpo.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_2_dpo.ipynb)
+[D3_2_dpo.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_2_dpo.ipynb)
 
 - [ ] Load the checkpoint and freeze a reference copy (3 min)
 - [ ] Write the DPO loss (6 min)
@@ -339,7 +339,7 @@ Lab 3.3 · 25 min
 
 Write a reward for schema validity and field accuracy and run a short reinforcement learning loop on a tiny model
 
-[D3_3_verifiable_reward.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_3_verifiable_reward.ipynb)
+[D3_3_verifiable_reward.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_3_verifiable_reward.ipynb)
 
 - [ ] Write the reward: schema validity and field accuracy (7 min)
 - [ ] Test it on five hand-made answers (4 min)
@@ -436,7 +436,7 @@ Lab 3.4 · 25 min
 
 Inspect samples from a provided run whose reward rose while quality fell, and repair the reward
 
-[D3_4_reward_hacking.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D3_4_reward_hacking.ipynb)
+[D3_4_reward_hacking.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_4_reward_hacking.ipynb)
 
 - [ ] Load the provided run: reward, and exact records on held-out items (4 min)
 - [ ] Read samples where reward rose and quality fell (6 min)

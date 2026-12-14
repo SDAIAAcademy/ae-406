@@ -110,7 +110,7 @@ Lab 2.1 · 25 min
 
 Tune a 0.5-billion-parameter model fully and with an adapter for the same step budget and compare loss, memory and task score
 
-[D2_1_full_vs_adapter.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D2_1_full_vs_adapter.ipynb)
+[D2_1_full_vs_adapter.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_1_full_vs_adapter.ipynb)
 
 - [ ] Load the base model and the training pairs (3 min)
 - [ ] Full tuning for the step budget, memory measured (7 min)
@@ -204,7 +204,7 @@ Lab 2.2 · 25 min
 
 Compare learning rates and adapter ranks from provided run logs and one short run of your own
 
-[D2_2_settings.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D2_2_settings.ipynb)
+[D2_2_settings.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_2_settings.ipynb)
 
 - [ ] Load the provided sweep of learning rates and ranks (4 min)
 - [ ] Read the curves: diverged, under-trained, good (7 min)
@@ -301,7 +301,7 @@ Lab 2.3 · 25 min
 
 Evaluate a provided tuned checkpoint on general bilingual and safety refusal sets and quantify what got worse
 
-[D2_3_regressions.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D2_3_regressions.ipynb)
+[D2_3_regressions.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_3_regressions.ipynb)
 
 - [ ] Load the provided permits-only adapter and the base (3 min)
 - [ ] Task score: what tuning bought (5 min)
@@ -391,7 +391,7 @@ Lab 2.4 · 25 min
 
 Read logs of a sharded multi-GPU run, find the throughput bottleneck and estimate cost per thousand examples
 
-[D2_4_sharded_run.ipynb](https://sdaiaacademy.github.io/ae-406/labs/D2_4_sharded_run.ipynb)
+[D2_4_sharded_run.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_4_sharded_run.ipynb)
 
 - [ ] Load the four-rank log (4 min)
 - [ ] Break a step into data, compute and communication (7 min)

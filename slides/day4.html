@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>The last teaching day ends in a decision: does Nawras go to the officers? Before that, three ways to get a smaller or broader model without new labels: a teacher, filtered agent traces, and merging adapters.</p></aside>
+  <aside class="notes"><p>The last teaching day ends in a decision: does Nawras go to the officers? Before that, three ways to get a smaller or broader model without new labels: a teacher's probabilities, filtered agent traces, and merged adapters.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -24,80 +24,140 @@
 
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
-<section class="slide" id="why-distil" data-lo="LO5">
-  <div class="kicker">Distillation</div>
-  <h2>A larger teacher labels the pool; a small student learns its answers</h2>
+<section class="slide" id="recap-sequence" data-lo="LO5">
+  <div class="kicker">Recap from AE-310</div>
+  <h2>AE-310 distilled answers: the student copies the token the teacher wrote</h2>
   <div class="flow">
-    <div class="step c-teal"><b>Pool</b>unlabelled applications, evaluation copies removed</div>
+    <div class="step c-teal"><b>Pool</b>evaluation copies removed</div>
     <div class="arrow">→</div>
-    <div class="step c-cyan"><b>Teacher</b>answers every one</div>
+    <div class="step c-cyan"><b>Teacher</b>answers every request</div>
     <div class="arrow">→</div>
-    <div class="step c-purple"><b>Filter</b>rules check and grader</div>
+    <div class="step c-purple"><b>Filter</b>rules and grader</div>
     <div class="arrow">→</div>
-    <div class="step c-coral"><b>Student</b>tuned on what passed</div>
+    <div class="step c-coral"><b>Student</b>tuned on the answers kept</div>
   </div>
-  <ul class="bullets small mt">
-    <li>Here the student learns the teacher's text: sequence-level distillation.</li>
-    <li>With both models local, the student can also match the teacher's token probabilities.</li>
-  </ul>
-  <aside class="notes"><p>Hinton et al. (2015) matched soft probabilities; for language models, training on the teacher's generated answers is the common form and works across different tokenisers. The teacher's licence and terms must allow it: Day 1's teacher-terms slide. Sources: Hinton, Vinyals and Dean (2015).</p></aside>
+  <p class="small mt">This is sequence-level distillation. The filter stays: a student learns every error it is shown.</p>
+  <aside class="notes"><p>AE-310 owns this pipeline; Day 1 of this course rebuilt its filter (rules check and grader) at scale. Here the teacher answered 584 pool requests and 437 passed. The teacher reads Gulf dialect badly, so most of its Gulf answers were filtered out, and the student learns none of those errors. Kim and Rush (2016) introduced sequence-level distillation for translation models.</p></aside>
 </section>
 
-<section class="slide" id="distil-filter" data-lo="LO5">
-  <div class="kicker">Measured: Lab 4.1</div>
-  <h2>The teacher labels 240 requests; 180 pass the rules and the grader</h2>
-  <div class="bars">
-    <div class="row"><span>pool requests, evaluation copies removed</span><div class="bar c-navy" style="--w:100%"></div><span class="val">240</span></div>
-    <div class="row"><span>pass the rules and the grader</span><div class="bar c-teal" style="--w:75%"></div><span class="val">180</span></div>
-    <div class="row"><span>training pairs with general replay</span><div class="bar c-cyan" style="--w:94%"></div><span class="val">225</span></div>
+<section class="slide" id="soft-targets" data-lo="LO5">
+  <div class="kicker">What an answer hides</div>
+  <h2>The teacher's distribution holds more than the token it wrote</h2>
+  <table class="t small">
+    <tr><th>Next token</th><th class="num">"1" (14 days)</th><th class="num">"9" (90 days)</th><th class="num">"3" (30 days)</th><th class="num">"7" (7 days)</th><th class="num">All others</th></tr>
+    <tr><td>Teacher, T = 1</td><td class="num">0.784</td><td class="num">0.193</td><td class="num">0.018</td><td class="num">0.003</td><td class="num">0.002</td></tr>
+    <tr class="hl"><td>Teacher, T = 2</td><td class="num">0.457</td><td class="num">0.227</td><td class="num">0.069</td><td class="num">0.030</td><td class="num">0.217</td></tr>
+  </table>
+  <p class="small mt-s">A Gulf-dialect request for three months of marine works. The teacher wrote 14 days, which is wrong, yet it gave the right first digit, "9", almost one chance in five. Copying the written answer throws that away.</p>
+  <aside class="notes"><p>Measured with the course's teacher on pool request PL-0001 (runs/distil/teacher_answers.jsonl), at the first digit of the "days" field, teacher-forced on its own answer. The tokeniser writes numbers digit by digit, so "1" starts 14 and "9" starts 90. This answer failed the grader and is not in the kept set; the point is what one answer hides. Hinton, Vinyals and Dean (2015) trained students on these softened probabilities: they tell the student which wrong answers are nearly right.</p></aside>
+</section>
+
+<section class="slide" id="temperature" data-lo="LO5">
+  <div class="kicker">Softening</div>
+  <h2>A temperature above 1 lets the small probabilities carry signal</h2>
+  <div class="cols cols-2">
+    <div class="card c-cyan"><h4>Soften both</h4><p class="small mb0">p = softmax(logits / T) for the teacher and the student. T = 1 is the model as it is.</p></div>
+    <div class="card c-purple"><h4>Scale the loss</h4><p class="small mb0">Multiply the loss by T². Softening shrinks the gradients by about 1/T²; the factor restores them.</p></div>
   </div>
-  <p class="small mt">One general instruction for every four teacher answers keeps what the student could already do (Day 1).</p>
-  <aside class="notes"><p>Lab 4.1 in quick mode. The pool is first stripped of near-copies of the evaluation set, the leaks Lab 1.3 found. The filter is Lab 1.3's: the rules check and the grader. In full mode the teacher labels 560 requests and 417 pass.</p></aside>
+  <aside class="notes"><p>Hinton, Vinyals and Dean (2015) introduced the temperature and the T² factor. At T = 1 a confident teacher gives almost all its probability to one token, so its distribution says little more than its answer. At T = 2 or 3 the ranking of the other tokens becomes visible. The course uses T = 2; it is a setting to sweep like a learning rate.</p></aside>
+</section>
+
+<section class="slide" id="token-kl" data-lo="LO5">
+  <div class="kicker">The loss, token by token</div>
+  <h2>Kullback-Leibler divergence from the teacher to the student, on answer tokens only</h2>
+  <pre class="code s" data-file="post.py"><code class="language-python">def token_kl(student_logits, teacher_logits, labels, temperature=2.0):
+    s = F.log_softmax(student_logits[:, :-1] / temperature, -1)
+    t = F.log_softmax(teacher_logits[:, :-1] / temperature, -1)
+    keep = (labels[:, 1:] != -100).float()          # answer positions
+    kl = (t.exp() * (t - s)).sum(-1)                # KL(teacher || student)
+    return (kl * keep).sum() / keep.sum() * temperature ** 2</code></pre>
+  <p class="small">The prompt positions are skipped, as in supervised tuning. The loss is zero only when the student's softened distribution equals the teacher's at every answer token.</p>
+  <aside class="notes"><p>The teacher runs in inference mode on the same batch; only the student learns. KL(teacher ‖ student) is zero only when the two distributions match at every answer position. Lab 4.1 step 3 asks participants to write this function and check it against post.py. A fifth of each batch still replays general instructions with the plain next-token loss.</p></aside>
+</section>
+
+<section class="slide" id="shared-tokeniser" data-lo="LO5">
+  <div class="kicker">The price of the token level</div>
+  <h2>Token-level distillation needs one vocabulary and the teacher at every step</h2>
+  <div class="cols cols-2">
+    <div class="card c-amber"><h4>One vocabulary</h4><p class="small mb0">The two distributions must be over the same tokens. Choose a student from the teacher's family, or distil the text.</p></div>
+    <div class="card c-coral"><h4>Teacher compute</h4><p class="small mb0">The teacher runs forward on every batch, not once. Storing its top probabilities instead saves compute but costs disk.</p></div>
+  </div>
+  <aside class="notes"><p>Nawras's two models share the course's 1,024-entry tokeniser, so Lab 4.1 can do both. With open-weight families, a 0.5-billion and a 7-billion model of the same family usually share a tokeniser; models of different families do not. Methods that align two vocabularies exist but are beyond this course. Sequence-level distillation works across any pair, which is why AE-310 taught it first.</p></aside>
+</section>
+
+<section class="slide" id="token-vs-sequence" data-lo="LO5">
+  <div class="kicker">Measured: Lab 4.1</div>
+  <h2>@@H2_TVS@@</h2>
+  <table class="t small">
+    <tr><th>Model</th><th class="num">Exact, 200 items</th><th class="num">English</th><th class="num">Arabic</th><th class="num">Gulf</th><th class="num">General</th></tr>
+    <tr><td>Teacher</td><td class="num">0.82</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.28</td><td class="num">n/a</td></tr>
+    @@ROWS_TVS@@
+  </table>
+  <p class="small mt-s">@@TVS_LINE@@</p>
+  <aside class="notes"><p>@@NOTE_TVS@@</p></aside>
+</section>
+
+<section class="slide" id="on-policy" data-lo="LO5">
+  <div class="kicker">On-policy distillation</div>
+  <h2>The student writes its own answer; the teacher scores every token of it</h2>
+  <div class="flow">
+    <div class="step c-teal"><b>Student</b>samples an answer</div>
+    <div class="arrow">→</div>
+    <div class="step c-cyan"><b>Teacher</b>gives its distribution at each token</div>
+    <div class="arrow">→</div>
+    <div class="step c-purple"><b>Loss</b>KL on the student's own path</div>
+  </div>
+  <ul class="bullets small mt">
+    <li>Off-policy, the student only sees the teacher's paths, never its own mistakes.</li>
+    <li>On-policy, it learns what to do after its own errors.</li>
+    <li>The cost: a generation step for every batch.</li>
+  </ul>
+  <aside class="notes"><p>Agarwal et al. (2024) call this generalised knowledge distillation (GKD) and report gains over off-policy distillation on summarisation, translation and arithmetic reasoning. The mismatch it fixes is called exposure bias: at inference the student continues from its own tokens, which it never trained on. Lab 4.1's stretch runs a few steps with half the batches on-policy and compares the time per step; the measured cost is the generation.</p></aside>
 </section>
 
 <section class="slide" id="student-teacher" data-lo="LO5">
   <div class="kicker">Quality, latency and cost</div>
-  <h2>The student is 3.3 times smaller and faster, and keeps two thirds of the teacher's exact records</h2>
+  <h2>Both students cost the same to serve: 3.3 times fewer parameters than the teacher</h2>
   <table class="t small">
-    <tr><th>Model</th><th class="num">Parameters</th><th class="num">Exact</th><th class="num">Median ms</th><th class="num">SAR per 1,000</th></tr>
-    <tr><td>Student (nawras-base, tuned)</td><td class="num">430,752</td><td class="num">0.55</td><td class="num">210</td><td class="num">0.035</td></tr>
-    <tr><td>Teacher</td><td class="num">1,435,040</td><td class="num">0.82</td><td class="num">266</td><td class="num">0.044</td></tr>
+    <tr><th>Model</th><th class="num">Parameters</th><th class="num">Median ms</th><th class="num">SAR per 1,000</th></tr>
+    <tr><td>Student (either kind)</td><td class="num">430,752</td><td class="num">210</td><td class="num">0.035</td></tr>
+    <tr><td>Teacher</td><td class="num">1,435,040</td><td class="num">266</td><td class="num">0.044</td></tr>
   </table>
-  <p class="small mt-s">Latency measured one request at a time on a laptop processor; cost at an assumed 0.6 SAR per server hour.</p>
-  <aside class="notes"><p>Lab 4.1 in quick mode: 400 steps at 2e-3 on 225 pairs, scored on every second evaluation item (100). The final training loss is 0.0008: the student has memorised its small set, which is why it stops at 0.55. The exact-record scores repeat from run to run; the milliseconds do not: a second run on the same laptop measured 305 against 329 ms, so the student is always faster but by how much depends on the machine and its load. The full-mode run (417 teacher answers, 800 steps at 1e-3) reaches 0.83, the teacher's level. Latency depends on the machine and on whatever else runs on it; the ratio is what carries over. For Nawras on a real server the numbers would come from the 0.5-billion and 1.5-billion models of the hub tier.</p></aside>
+  <p class="small mt-s">One request at a time on a laptop processor, at an assumed 0.6 SAR per server hour.</p>
+  <aside class="notes"><p>How a student was trained does not change its size, so its speed and cost are the same for both kinds of distillation. Latency was measured one request at a time; the milliseconds vary with the machine and its load (a second run measured 305 against 329 ms), but the student is always faster. Cost per 1,000 = milliseconds / 1,000 × 1,000 / 3,600 × 0.6 SAR. On a real server the 0.5-billion and 1.5-billion models of the hub tier give the numbers.</p></aside>
 </section>
 
-<section class="slide" id="by-language" data-lo="LO5">
-  <div class="kicker">Check the hard slice</div>
-  <h2>On Gulf dialect the filtered student beats its teacher; without the filter it inherits the teacher's errors</h2>
+<section class="slide" id="which-distillation" data-lo="LO5 LO1">
+  <div class="kicker">The decision</div>
+  <h2>Choose the distillation by the tokeniser, the budget and where the student fails</h2>
   <table class="t small">
-    <tr><th>Model</th><th class="num">English</th><th class="num">MSA</th><th class="num">Gulf</th><th class="num">All</th></tr>
-    <tr><td>Teacher</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.28</td><td class="num">0.82</td></tr>
-    <tr class="hl"><td>Student, filtered answers</td><td class="num">0.70</td><td class="num">0.46</td><td class="num">0.44</td><td class="num">0.55</td></tr>
-    <tr><td>Student, unfiltered (stretch)</td><td class="num">0.58</td><td class="num">0.66</td><td class="num">0.24</td><td class="num">0.52</td></tr>
+    <tr><th>Situation</th><th>Use</th></tr>
+    <tr><td>Different tokenisers, or only the teacher's text is available</td><td>Sequence level</td></tr>
+    <tr><td>Shared tokeniser, teacher runs locally, budget allows a teacher pass per batch</td><td>Token level</td></tr>
+    <tr><td>The student's own answers drift where the teacher's never go</td><td>On-policy</td></tr>
   </table>
-  <p class="small mt-s">The unfiltered student has a third more data, gains on MSA, and loses overall and most on the slice the teacher gets wrong.</p>
-  <aside class="notes"><p>Quick-mode runs of Lab 4.1. The filter removed most Gulf answers because most were wrong, so the filtered student learnt little Gulf from the teacher, and none of its errors: what it knows of the dialect comes from its own base. The unfiltered student learnt the teacher's misread durations. Neither is good enough on Gulf: the remedy is Gulf examples from another source (officers' labels), not a better filter.</p></aside>
+  <p class="small mt-s">The three can be combined: many teams start at the sequence level, then add a token-level or on-policy phase when the budget allows.</p>
+  <aside class="notes"><p>A hosted teacher usually returns text, sometimes the top few log-probabilities, never the full distribution: that is sequence level by necessity. Check the teacher's terms for distillation as Day 1 did. Lab 4.1 step 5 asks the capstone question: a 7-billion teacher and a 1-billion student from another family.</p></aside>
 </section>
 
 <section class="slide" id="check-distil" data-lo="LO5">
   <div class="kicker">Checkpoint</div>
-  <h2>Where does the student learn its errors?</h2>
+  <h2>Which distillation can you use?</h2>
   <div class="quiz" data-type="single" data-lo="LO5">
-    <p class="lead">The teacher reads Gulf "شهر" (a month) as two weeks on some applications. Without a filter, what does the student do on Gulf applications?</p>
+    <p class="lead">Your teacher is a hosted model that returns only text. Your student is a 1-billion open-weight model with a different tokeniser. Which distillation fits?</p>
     <div class="opts">
-      <div class="opt" data-why="A student cannot correct a pattern it is taught; it has no other signal">Corrects the error, because it is smaller</div>
-      <div class="opt" data-why="The error is in the training answers, so it is learnt, not avoided">Refuses Gulf applications</div>
-      <div class="opt" data-ok>Learns the same error from the teacher's answers</div>
-      <div class="opt" data-why="The student's base was not trained on permits in Gulf dialect either">Falls back to its base model's correct answer</div>
+      <div class="opt" data-why="Needs the teacher's full distribution over the student's vocabulary">Token-level, with the KL loss at temperature 2</div>
+      <div class="opt" data-why="Needs the teacher to score every token of the student's answers">On-policy, with the teacher scoring the student's samples</div>
+      <div class="opt" data-why="A temperature softens distributions; text has none to soften">Token-level at temperature 1, to avoid softening</div>
+      <div class="opt" data-ok>Sequence-level, tuning the student on the teacher's filtered answers</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The student imitates the teacher's text; the filter is the only place a teacher's error is caught.</div>
+    <div class="callout tip why"><b>Why.</b> Only the teacher's text is available, and the vocabularies differ: the student can learn from answers, not from probabilities.</div>
   </div>
-  <aside class="notes"><p>Answer: C. That is why Day 1's grader and rules check come before distillation.</p></aside>
+  <aside class="notes"><p>Answer: D. If the hosted teacher returned the top 5 log-probabilities per token and the tokenisers matched, a partial token-level loss would be possible; ask the room what it would miss.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-1" data-auto="lab" data-lab="4.1">
-  <aside class="notes"><p>AI-tutor lab, tiny tier (the provided teacher is the course's). Typical problems: forgetting the general instructions in the mixture; measuring latency on a batch, which hides the per-request time. Expected in quick mode: 180 of 240 kept; student exact 0.55 against the teacher's 0.82; the student faster; Gulf: student 0.44, teacher 0.28; unfiltered student 0.52, Gulf 0.24.</p></aside>
+  <aside class="notes"><p>AI-tutor lab, tiny tier (the provided teacher is the course's). Typical problems: computing KL in the wrong direction; forgetting to skip the prompt positions; measuring latency on a batch, which hides the per-request time. Expected: @@LAB41_EXPECTED@@</p></aside>
 </section>
 
 <!-- Session 2 -->
@@ -127,6 +187,7 @@
     <div class="row"><span>accepted with tool errors</span><div class="bar c-amber" style="--w:22%"></div><span class="val">66</span></div>
     <div class="row"><span>kept</span><div class="bar c-teal" style="--w:55%"></div><span class="val">165</span></div>
   </div>
+  <p class="small mt-s">Kept means the officer accepted the record and no tool call failed on the way.</p>
   <aside class="notes"><p>Of the 135 traces dropped, 69 the officer overturned and 66 reached an accepted record with an invalid call on the way. The overturned ones carry the old turtle-beach rule and the dialect errors; the stretch uses them as rejected answers for preference tuning.</p></aside>
 </section>
 
@@ -137,6 +198,7 @@
 valid = not res["errors"]
 success = valid and res["record"] == item["gold"]</code></pre>
   <p class="small">The same idea as Day 3's verifiable reward: the check is code, not a judgement.</p>
+  <p class="small">A plan is valid when every call runs without an error. It is successful when it is valid and its record equals the gold record.</p>
   <aside class="notes"><p>Comparing the plan's text with a reference plan would penalise a different correct order of calls and reward a plan that looks right but fails. Executing it is the measure that matches what the officer sees.</p></aside>
 </section>
 
@@ -148,6 +210,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <tr><td>All 300 traces</td><td class="num">0.66</td><td class="num">0.41</td></tr>
     <tr class="hl"><td>165 accepted and clean traces</td><td class="num">0.77</td><td class="num">0.64</td></tr>
   </table>
+  <p class="small mt-s">The run on all traces copied the accepted plans' mistakes: a misspelt tool name, a missing rules call, and the old turtle-beach rule.</p>
   <aside class="notes"><p>The provided runs (runs/traces): a rank-16 adapter on nawras-sft, 800 steps at 3e-3, plans for all 200 evaluation applications executed against the tools. The run on all traces learnt the misspelt fees call and the missing rules call from traces the officer accepted anyway, and the old turtle-beach rule from those overturned. Fewer, cleaner traces beat more traces. In quick mode a participant's own run (600 steps, 50 items) varies from run to run on a processor: the course's runs gave 0.70 to 0.82 valid and 0.48 to 0.64 successful. Fifty items cannot separate those; the provided runs on 200 items are the comparison.</p></aside>
 </section>
 
@@ -196,6 +259,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <div class="card c-cyan"><h4>Average</h4><p class="small mb0">The mean of the task vectors, weight by weight. Simple, and each task gets half its change.</p></div>
     <div class="card c-purple"><h4>TIES</h4><p class="small mb0"><b>Trim</b> each vector to its largest entries, <b>elect</b> a sign per entry, <b>merge</b> the entries that agree with it.</p></div>
   </div>
+  <p class="small mt">Adding is task arithmetic with a weight of 1 on each vector; averaging uses 0.5 on each.</p>
   <aside class="notes"><p>Yadav et al. (2023). mergekit implements both, with others (DARE, SLERP); the course writes them in a notebook so each step can be inspected. Sources: Yadav et al. (2023); mergekit.</p></aside>
 </section>
 
@@ -210,6 +274,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <tr><td>Average</td><td class="num">0.985</td><td class="num">0</td></tr>
     <tr><td>TIES, density 0.2</td><td class="num">0.88</td><td class="num">0</td></tr>
   </table>
+  <p class="small mt-s">Each row is one model scored on both tasks. Only the sum keeps plans, and it pays about 0.1 on records for them.</p>
   <aside class="notes"><p>Lab 4.3 in full mode on all 200 evaluation applications; quick mode uses every fourth. Both adapters are rank 16 on nawras-sft; the plan adapter was trained with records replayed so it keeps writing them. Averaging gives each task half its change: records, which the checkpoint mostly had, survive; plans, a new output format, need the whole change. TIES keeps a fifth of each vector's entries; on this small model each adapter is dense, and the plan task does not survive the trim. A method that wins in a paper is measured on your tasks before it is chosen. The weights stretch shows the plan skill is a threshold: three quarters of the record vector and a quarter of the plan vector keep records and lose plans.</p></aside>
 </section>
 
@@ -257,7 +322,8 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <tr><td>General ability</td><td class="num">100</td><td>yes</td><td>no</td></tr>
     <tr><td>Safety: refusals and over-refusals</td><td class="num">60</td><td>yes</td><td>no</td></tr>
   </table>
-  <aside class="notes"><p>The base answers "what did tuning change"; the baseline (prompting with retrieval, Day 1) answers "was training worth it". General and safety are not compared with the baseline because it is a different, much larger model: the comparison would measure the model, not the tuning.</p></aside>
+  <p class="small mt-s">Every comparison is paired by item. The base shows what tuning changed; the baseline shows whether training was worth its cost.</p>
+  <aside class="notes"><p>Every comparison is paired by item, with AE-303's paired bootstrap; here it is a tool, not a topic. The base answers "what did tuning change"; the baseline (prompting with retrieval, Day 1) answers "was training worth it". General and safety are not compared with the baseline because it is a different, much larger model: the comparison would measure the model, not the tuning.</p></aside>
 </section>
 
 <section class="slide" id="release-rule" data-lo="LO6 LO1">
@@ -306,6 +372,11 @@ success = valid and res["record"] == item["gold"]</code></pre>
             "baseline": "prompt + retrieval on the dialect slice",
             "method": "adapter on a 0.5B open-weight model, then preference tuning",
             "slices": ["task", "dialect", "general", "safety"]}</code></pre>
+  <ul class="bullets small">
+    <li>Choose a task whose answers code can check.</li>
+    <li>Choose a baseline you can run on the same items.</li>
+    <li>Choose slices that match the people who will use the model.</li>
+  </ul>
   <aside class="notes"><p>The example is one valid choice, not the expected one. A public dataset is welcome if its licence allows tuning and it has a separate evaluation set; it needs its own baseline.</p></aside>
 </section>
 
@@ -322,7 +393,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     </div>
     <div class="callout tip why"><b>Why.</b> The general interval lies wholly below −0.05, which the agreed rule does not allow, whatever the task gain.</div>
   </div>
-  <aside class="notes"><p>Answer: B. The remedies from Day 2 apply: more general data in the mixture, fewer steps, or routing.</p></aside>
+  <aside class="notes"><p>Answer: B. The remedies: more general data in the mixture (Day 1), safety examples at the share Day 2 chose, fewer steps, or routing general requests to the base.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-4-4" data-auto="lab" data-lab="4.4">
@@ -333,7 +404,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
   <div class="kicker">Day 4 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Filter what you imitate</h4><p class="small mb0">A student learns the teacher's errors and an agent's bad paths unless they are removed first.</p></div>
+    <div class="card c-teal"><h4>Learn more than the answer</h4><p class="small mb0">With one tokeniser, a student can match the teacher's probabilities. Filter first: it still learns every error it is shown.</p></div>
     <div class="card c-coral"><h4>Measure the merge</h4><p class="small mb0">Every merge loses something on each task; serving two adapters may lose nothing.</p></div>
     <div class="card c-purple"><h4>Decide by a rule</h4><p class="small mb0">Four slices, two comparisons, a rule agreed first, and a model card that says it.</p></div>
   </div>

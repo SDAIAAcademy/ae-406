@@ -7,7 +7,7 @@ AI Engineering Track · SDAIA Academy · AE-406 · Level 400
 
 Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality
 
-Participants post-train open-weight models on domain data and prove the result is worth serving. For the fictional Eastern Coast Permits Authority they turn synthetic bilingual permit records, officer edits and agent traces into tuning mixtures, then run full and sharded supervised tuning, preference optimisation, a short reinforcement learning loop with verifiable rewards, distillation from a larger teacher and tuning on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters and serving; this course goes beyond them.
+Participants post-train open-weight models on domain data and prove the result is worth serving. For the fictional Eastern Coast Permits Authority they turn synthetic bilingual permit records, an archive of unlabelled decision letters, officer edits and agent traces into training data. They continue pre-training on domain text, plan labelled data from learning curves, keep refusals without over-refusal, run sharded supervised tuning, preference optimisation and a short reinforcement learning loop with verifiable rewards, distil a teacher's token probabilities into a small student and tune on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters, sequence-level distillation and serving; this course starts where it ends.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -30,10 +30,10 @@ Participants post-train open-weight models on domain data and prove the result i
 
 | Unit | Title | Sessions | Slides |
 |---|---|---|---|
-| Day 1 | Data decides the result | When post-training beats prompting and retrieval; Data mixtures against forgetting; Synthetic data and its validation; Memory and compute accounting | [`slides/day1.html`](slides/day1.html) |
-| Day 2 | Supervised tuning | Full tuning against adapters; Hyperparameters that matter; Forgetting and regressions; Scaling out | [`slides/day2.html`](slides/day2.html) |
+| Day 1 | Data decides the result | When post-training beats prompting and retrieval; Data mixtures against forgetting; Synthetic data: correctness and coverage; Memory and compute accounting | [`slides/day1.html`](slides/day1.html) |
+| Day 2 | Supervised tuning at scale | Continued pre-training on domain text; How much data: learning curves for tuning; Safety after tuning: refusals against over-refusals; Scaling out | [`slides/day2.html`](slides/day2.html) |
 | Day 3 | Preferences and rewards | Preference data from expert edits; Direct preference optimisation; Verifiable rewards; Reward hacking | [`slides/day3.html`](slides/day3.html) |
-| Day 4 | Distillation, traces and the decision | Distilling a teacher; Training on agent traces; Merging task adapters; Evaluating the adapted model | [`slides/day4.html`](slides/day4.html) |
+| Day 4 | Distillation, traces and the decision | Distilling probabilities: token-level and on-policy distillation; Training on agent traces; Merging task adapters; The release decision for a post-trained model | [`slides/day4.html`](slides/day4.html) |
 | Capstone | Capstone project presentations |  | [`slides/capstone.html`](slides/capstone.html) |
 <!-- /academy:units -->
 
@@ -52,15 +52,15 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 | 1.2 | Day 1 · Session 2 | Three mixtures | [`D1_2_mixtures.ipynb`](labs/D1_2_mixtures.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_2_mixtures.ipynb) |
 | 1.3 | Day 1 · Session 3 | Teacher examples | [`D1_3_teacher_data.ipynb`](labs/D1_3_teacher_data.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_3_teacher_data.ipynb) |
 | 1.4 | Day 1 · Session 4 | Memory budget | [`D1_4_memory.ipynb`](labs/D1_4_memory.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_4_memory.ipynb) |
-| 2.1 | Day 2 · Session 1 | Full or adapter | [`D2_1_full_vs_adapter.ipynb`](labs/D2_1_full_vs_adapter.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_1_full_vs_adapter.ipynb) |
-| 2.2 | Day 2 · Session 2 | Settings from logs | [`D2_2_settings.ipynb`](labs/D2_2_settings.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_2_settings.ipynb) |
-| 2.3 | Day 2 · Session 3 | What got worse | [`D2_3_regressions.ipynb`](labs/D2_3_regressions.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_3_regressions.ipynb) |
+| 2.1 | Day 2 · Session 1 | Read the archive first | [`D2_1_continued_pretraining.ipynb`](labs/D2_1_continued_pretraining.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_1_continued_pretraining.ipynb) |
+| 2.2 | Day 2 · Session 2 | How much data? | [`D2_2_learning_curves.ipynb`](labs/D2_2_learning_curves.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_2_learning_curves.ipynb) |
+| 2.3 | Day 2 · Session 3 | Refusals against over-refusals | [`D2_3_safety_shares.ipynb`](labs/D2_3_safety_shares.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_3_safety_shares.ipynb) |
 | 2.4 | Day 2 · Session 4 | Read a sharded run | [`D2_4_sharded_run.ipynb`](labs/D2_4_sharded_run.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_4_sharded_run.ipynb) |
 | 3.1 | Day 3 · Session 1 | Pairs from edits | [`D3_1_preference_pairs.ipynb`](labs/D3_1_preference_pairs.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_1_preference_pairs.ipynb) |
 | 3.2 | Day 3 · Session 2 | Short DPO | [`D3_2_dpo.ipynb`](labs/D3_2_dpo.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_2_dpo.ipynb) |
 | 3.3 | Day 3 · Session 3 | Reward and loop | [`D3_3_verifiable_reward.ipynb`](labs/D3_3_verifiable_reward.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_3_verifiable_reward.ipynb) |
 | 3.4 | Day 3 · Session 4 | Repair a reward | [`D3_4_reward_hacking.ipynb`](labs/D3_4_reward_hacking.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_4_reward_hacking.ipynb) |
-| 4.1 | Day 4 · Session 1 | Distil | [`D4_1_distil.ipynb`](labs/D4_1_distil.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_1_distil.ipynb) |
+| 4.1 | Day 4 · Session 1 | Distil the probabilities | [`D4_1_distil_tokens.ipynb`](labs/D4_1_distil_tokens.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_1_distil_tokens.ipynb) |
 | 4.2 | Day 4 · Session 2 | Trace tuning | [`D4_2_trace_tuning.ipynb`](labs/D4_2_trace_tuning.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_2_trace_tuning.ipynb) |
 | 4.3 | Day 4 · Session 3 | Merge | [`D4_3_merging.ipynb`](labs/D4_3_merging.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_3_merging.ipynb) |
 | 4.4 | Day 4 · Session 4 | Four slices | [`D4_4_slices.ipynb`](labs/D4_4_slices.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_4_slices.ipynb) |
@@ -107,6 +107,14 @@ Each line is a capability; the examples are interchangeable.
 - [Hinton, Vinyals and Dean (2015). Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531)
 - [Ilharco et al. (2022). Editing Models with Task Arithmetic](https://arxiv.org/abs/2212.04089)
 - [Yadav et al. (2023). TIES-Merging: Resolving Interference When Merging Models](https://arxiv.org/abs/2306.01708)
+- [Gururangan et al. (2020). Don't Stop Pretraining: Adapt Language Models to Domains and Tasks](https://arxiv.org/abs/2004.10964)
+- [Ibrahim et al. (2024). Simple and Scalable Strategies to Continually Pre-train Large Language Models](https://arxiv.org/abs/2403.08763)
+- [Biderman et al. (2024). LoRA Learns Less and Forgets Less](https://arxiv.org/abs/2405.09673)
+- [Zhou et al. (2023). LIMA: Less Is More for Alignment](https://arxiv.org/abs/2305.11206)
+- [Qi et al. (2023). Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!](https://arxiv.org/abs/2310.03693)
+- [Bianchi et al. (2023). Safety-Tuned LLaMAs: Lessons From Improving the Safety of Large Language Models that Follow Instructions](https://arxiv.org/abs/2309.07875)
+- [Kim and Rush (2016). Sequence-Level Knowledge Distillation](https://arxiv.org/abs/1606.07947)
+- [Agarwal et al. (2024). On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes](https://arxiv.org/abs/2306.13649)
 
 ### Memory and scale
 
@@ -114,6 +122,7 @@ Each line is a capability; the examples are interchangeable.
 - [PyTorch documentation: FullyShardedDataParallel](https://docs.pytorch.org/docs/stable/fsdp.html)
 - [DeepSpeed documentation: ZeRO](https://deepspeed.readthedocs.io/en/latest/zero3.html)
 - [Korthikanti et al. (2022). Reducing Activation Recomputation in Large Transformer Models](https://arxiv.org/abs/2205.05198)
+- [Kaplan et al. (2020). Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361)
 
 ### Libraries and tools
 

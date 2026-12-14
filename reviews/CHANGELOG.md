@@ -1,0 +1,19 @@
+# Changes
+
+## 2027.2.0 (2026-12-14)
+
+The course now starts where AE-310 ends: single-GPU adapters, sequence-level distillation and the choice between prompting, retrieval and tuning are AE-310's, and this course recalls them in one slide each.
+
+- Day 1, session 3: "Synthetic data and its validation" becomes "Synthetic data: correctness and coverage". The five-filter pipeline is a recall from AE-310 (`teacher-candidates`, `duplicates-and-leaks`); removed `rules-and-grader`. New slides `coverage-by-slice`, `quotas`, `targeted-generation` and `reverify` measure what the filters do to each language's share (Gulf dialect: 25% of requests, 6% of what the grader keeps), set quotas per slice, generate label-preserving variants of officer-labelled Gulf records and re-check them. The checkpoint `check-teacher` is replaced by `check-coverage`. Lab 1.3 gains a coverage step (same file).
+- Day 1, session 4: new recall slide `full-or-adapter` (start with an adapter; full tuning only when a run at the same budget shows a gain).
+- Day 2 is now "Supervised tuning at scale".
+  - Session 1: "Full tuning against adapters" is replaced by "Continued pre-training on domain text": next-token loss on raw text, perplexity, a re-warmed learning rate, general replay, whether reading pays after supervised tuning, and the 6 × parameters × tokens cost rule. Lab 2.1 replaced: `D2_1_continued_pretraining` on a new archive of 4,000 synthetic decision letters (`data/archive_letters.jsonl`, 300 held out in `data/archive_heldout.jsonl`), with the provided checkpoint `models/nawras-cpt` and runs in `runs/cpt/`.
+  - Session 2: "Hyperparameters that matter" is replaced by "How much data: learning curves for tuning": nested subsets, a log-linear fit, a prediction priced in SAR, the curve by language and a different mix at the same size. Lab 2.2 replaced: `D2_2_learning_curves` reads the provided runs in `runs/curves/`. The learning-rate and rank sweep (`runs/sweep/`) is removed; setting sweeps belong to AE-310.
+  - Session 3: "Forgetting and regressions" is re-aimed to "Safety after tuning: refusals against over-refusals": harmless tuning wears away refusals, four adapters with 0%, 3% and 10% safety examples (one with harmless look-alikes), two floors and the smallest share that meets both. The paired comparison is a recall from AE-303 and AE-310. Lab 2.3 replaced: `D2_3_safety_shares` reads the provided adapters in `runs/safety/`.
+- Day 4, session 1: "Distilling a teacher" is re-aimed to "Distilling probabilities: token-level and on-policy distillation": soft targets and temperature, the token-level KL loss, the shared-tokeniser condition, token-level against sequence-level students at the same data and steps, and on-policy distillation. Lab 4.1 replaced: `D4_1_distil_tokens`, with the provided students and teacher results in `runs/distil/`.
+- Day 4, session 4 is titled "The release decision for a post-trained model"; paired intervals are a recall from AE-303.
+- `labs/post.py` gains `perplexity`, `cpt`, `token_kl` and `distil`; `labs/_tools/make_runs.py` gains the parts `archive`, `cpt`, `cpt_sft`, `cpt_noreplay`, `curves`, `safety`, `distil` and `distil_teacher` and loses `sweep`.
+- Outcomes: LO3 covers continued pre-training and its schedule; LO5 token-level and sequence-level distillation with a shared tokeniser; LO6 the release rule and over-refusals.
+- Practice bank: 23 exam-style items added (four "choose TWO" or scenario sets across all four days); two setting-sweep items removed; four items re-pointed to the slides that now teach them.
+- More explanation on the slides of Days 3 and 4 for second-language readers.
+- Sources: added Gururangan et al. (2020), Ibrahim et al. (2024), Biderman et al. (2024), Zhou et al. (2023), Qi et al. (2023), Bianchi et al. (2023), Kim and Rush (2016), Agarwal et al. (2024) and Kaplan et al. (2020).

@@ -134,8 +134,8 @@ print(plan)
 # %% [markdown]
 # ## 5 · Which records to buy (5')
 #
-# Read the largest run by language, and the provided run with the same number of records as the second subset but
-# with Gulf dialect raised to 40%.
+# Read the curve by language, and the provided run with the same number of records as the second subset but with Gulf
+# dialect raised to 40%. Then decide which records to buy.
 
 # %%
 same = next(r for r in CURVE if r["records"] == MIX["records"]) if MIX else None
@@ -145,8 +145,12 @@ if MIX:
              {"run": "Gulf raised", "records": MIX["records"], "Gulf share": round(MIX["by_lang_records"]["gulf"] / MIX["records"], 2),
               "val exact": MIX["val_exact"], **MIX["val_by_lang"]}])
     print("paired, Gulf raised minus natural, 100 items:", E.paired_bootstrap(same["per_item"], MIX["per_item"]))
-decision = {"fit": [round(a, 3), round(b, 3)], **plan,
-            "buy": "Gulf-dialect records first" if CURVE[-1]["val_by_lang"]["gulf"] < min(CURVE[-1]["val_by_lang"][L] for L in ("en", "msa")) else "the natural mix"}
+# The slice still rising between the two largest subsets is where new labels pay; if none rises, more of the same
+# records will not reach the target.
+gain = {L: round(CURVE[-1]["val_by_lang"][L] - CURVE[-2]["val_by_lang"][L], 3) for L in ("en", "msa", "gulf")}
+best = max(gain, key=gain.get)
+decision = {"fit": [round(a, 3), round(b, 3)], **plan, "gain_by_language_last_step": gain,
+            "buy": f"{best} records first" if gain[best] > 0.05 else "no slice still rises: change the recipe or the model first"}
 print(decision)
 E.write_jsonl(E.ARTIFACTS / "d2_2_curve.jsonl", [decision])
 

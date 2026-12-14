@@ -12,6 +12,7 @@ of Lab 2.4, which prepare_data.py simulates.
 from __future__ import annotations
 
 import json
+import math
 import os
 import random
 import sys
@@ -383,7 +384,8 @@ def part_archive() -> None:
 # ---------------------------------------------------------------------------------------------
 # Lab 2.2: learning curves, the same recipe on growing subsets of the labelled records
 
-CURVE_SIZES, CURVE_STEPS = [100, 300, 900, 2700], 300
+CURVE_SIZES = [100, 300, 900, 2700]
+CURVE_START, CURVE_LR, CURVE_EPOCHS, CURVE_MIN_STEPS = "nawras-cpt", 1e-3, 3, 200
 
 
 def current_records() -> list[dict]:
@@ -399,17 +401,20 @@ def current_records() -> list[dict]:
 def curve_run(records: list[dict], general: list[dict], name: str, out: Path) -> dict:
     pairs = [(p["text"], E.dumps(p["gold"])) for p in records]
     pairs += [(g["prompt"], g["answer"]) for g in random.Random(406).sample(general, len(pairs) // 4)]
-    model, tok = P.load("nawras-base", "tiny")
-    model = P.add_lora(model, r=MIX_RANK, alpha=2 * MIX_RANK)
+    # Full tuning from the continued pre-training checkpoint (Lab 2.1), three passes over the data, at least
+    # CURVE_MIN_STEPS steps: a fixed number of steps would starve the larger subsets and flatten the curve.
+    steps = max(CURVE_MIN_STEPS, math.ceil(CURVE_EPOCHS * len(pairs) / 16))
+    model, tok = P.load(CURVE_START, "tiny")
     t0 = time.time()
-    log = P.sft(model, tok, pairs, steps=CURVE_STEPS, lr=MIX_LR, batch=16, log_every=25, quiet=True)
+    log = P.sft(model, tok, pairs, steps=steps, lr=CURVE_LR, batch=16, log_every=25, quiet=True)
     val = E.read_jsonl("val_100.jsonl")
     t = P.eval_task(model, tok, val)
     by = {L: round(sum(t["per_item"][i] for i, x in enumerate(val) if x["lang"] == L) / sum(x["lang"] == L for x in val), 3)
           for L in ("en", "msa", "gulf")}
     langs = Counter(p["lang"] for p in records)
-    res = {"records": len(records), "by_lang_records": dict(langs), "steps": CURVE_STEPS, "lr": MIX_LR,
-           "adapter_rank": MIX_RANK, "seconds": round(time.time() - t0), "final_loss": log[-1]["smooth"],
+    res = {"records": len(records), "by_lang_records": dict(langs), "start": CURVE_START, "pairs": len(pairs),
+           "epochs": round(steps * 16 / len(pairs), 1), "steps": steps, "lr": CURVE_LR,
+           "seconds": round(time.time() - t0), "final_loss": log[-1]["smooth"],
            "val_exact": round(t["exact"], 3), "val_by_lang": by, "per_item": t["per_item"]}
     dump(out / f"{name}.json", res)
     print(name, res["records"], res["val_exact"], by)

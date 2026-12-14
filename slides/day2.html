@@ -111,24 +111,26 @@
 
 <section class="slide" id="replay" data-lo="LO3">
   <div class="kicker">Against forgetting</div>
-  <h2>@@H2_REPLAY@@</h2>
+  <h2>Without replay, the general check fell from 0.99 to 0.33; with 20% replay it held at 0.97</h2>
   <div class="cols cols-3">
-    @@REPLAY_STATS@@
+    <div class="stat"><div class="big">0.99</div><div class="lbl">general check, nawras-base</div></div>
+    <div class="stat"><div class="big">0.97</div><div class="lbl">after reading, 20% replay</div></div>
+    <div class="stat"><div class="big">0.33</div><div class="lbl">after reading, no replay</div></div>
   </div>
   <p class="small mt">Replay mixes earlier-style data into every batch: here, general instructions with the answer-only loss.</p>
-  <aside class="notes"><p>@@NOTE_REPLAY@@</p></aside>
+  <aside class="notes"><p>Two real runs with the same letters, steps and schedule (runs/cpt/cpt.json and cpt_noreplay.json); in one, a fifth of every batch replays general instructions with the answer-only loss. Perplexity on the held-out letters is almost the same (Gulf 1.30 with replay, 1.28 without), so replay cost the domain almost nothing. Without it, the model forgot how to answer instructions: 33 of 100 general items right. Ibrahim et al. (2024) found that a small share of replay limits forgetting in large models, and that a stronger shift in the data needs more. On this small model and this short run a fifth was needed: the share is a setting to measure, like the learning rate.</p></aside>
 </section>
 
 <section class="slide" id="then-tune" data-lo="LO3 LO1">
   <div class="kicker">Measured: does reading pay?</div>
-  <h2>@@H2_THEN_TUNE@@</h2>
+  <h2>Tuned on the same 200 records, the checkpoint that read the archive scores 0.55; the base scores 0.18</h2>
   <table class="t small">
     <tr><th>Tuned from</th><th class="num">Validation exact</th><th class="num">English</th><th class="num">Arabic</th><th class="num">Gulf</th></tr>
-    <tr><td>nawras-base</td>@@ROW_SFT_BASE@@</tr>
-    <tr class="hl"><td>nawras-cpt</td>@@ROW_SFT_CPT@@</tr>
+    <tr><td>nawras-base</td><td class="num">0.18</td><td class="num">0.08</td><td class="num">0.31</td><td class="num">0.14</td></tr>
+    <tr class="hl"><td>nawras-cpt</td><td class="num">0.55</td><td class="num">0.47</td><td class="num">0.66</td><td class="num">0.52</td></tr>
   </table>
-  <p class="small mt-s">@@SFT_LINE@@</p>
-  <aside class="notes"><p>@@NOTE_SFT@@</p></aside>
+  <p class="small mt-s">Paired on 100 validation items: +0.37 [0.26, 0.47]. On the 29 Gulf items: +0.38 [0.17, 0.59]. Same records, steps and learning rate; only the starting point differs.</p>
+  <aside class="notes"><p>Both runs (runs/cpt/sft_200_from_base.json and sft_200_from_cpt.json): full tuning on 200 current records plus 50 general instructions, 200 steps at 1e-3, scored on the 100 validation items. The biggest difference is the fee field, right in 0.78 of the checkpoint's records against 0.21 of the base's: the letters state fees in prose, so reading them taught the fee table. A real base already reads much of a domain, so expect a smaller gain there. The test is the point: tune from both starting points and pair the items.</p></aside>
 </section>
 
 <section class="slide" id="when-it-pays" data-lo="LO3 LO1">
@@ -172,7 +174,7 @@
 </section>
 
 <section class="slide lab" id="lab-2-1" data-auto="lab" data-lab="2.1">
-  <aside class="notes"><p>AI-tutor lab, tiny tier only. In quick mode the participant's own run is short; the comparison uses the provided checkpoint. Typical problems: computing perplexity with the chat format instead of raw text; forgetting the replay share. Expected: @@LAB21_EXPECTED@@</p></aside>
+  <aside class="notes"><p>AI-tutor lab, tiny tier only. In quick mode the participant's own run is short; the comparison uses the provided checkpoint. Typical problems: computing perplexity with the chat format instead of raw text; forgetting the replay share. Expected: before reading, perplexity about 20 million (English), 18 million (MSA), 37 million (Gulf) and 1.7 million (general text); the provided checkpoint 1.39, 1.35, 1.30 and about 92,000, general check 0.97; the participant's own quick run of 40 steps lowers the loss; tuning from the checkpoint against the base +0.37 [0.26, 0.47] overall and +0.38 [0.17, 0.59] on Gulf, so reading pays. Stretch: without replay the general check falls to 0.33.</p></aside>
 </section>
 
 <!-- Session 2 -->
@@ -194,11 +196,11 @@
   <h2>A learning curve: one recipe, growing subsets, one validation set</h2>
   <ul class="bullets small">
     <li>Shuffle the records once. Each subset contains the smaller ones.</li>
-    <li>Keep everything else fixed: model, adapter, steps, learning rate.</li>
+    <li>Keep the recipe fixed: starting model, learning rate, batch and passes over the data.</li>
     <li>Score every run on the same validation items, by language.</li>
     <li>Plot the score against the number of records on a log scale.</li>
   </ul>
-  <aside class="notes"><p>Nested subsets matter: if each subset were drawn afresh, part of the difference between two points would be which records happened to be drawn. Fixed steps keep the compute equal; the smallest subsets are seen many more times, which is the honest cost of having little data. The stale turtle-beach labels from Day 1 are removed first.</p></aside>
+  <aside class="notes"><p>Nested subsets matter: if each subset were drawn afresh, part of the difference between two points would be which records happened to be drawn. Here every run fully tunes the continued pre-training checkpoint of Lab 2.1 for three passes over its data, with a floor of 200 steps for the smallest subsets. A first version of these runs used a fixed 300 steps with an adapter: the largest subset was seen less than twice, every run ended near 0.3, and the curve was flat for lack of training, not of data. Check that the largest run has converged before reading a curve. The stale turtle-beach labels from Day 1 are removed first.</p></aside>
 </section>
 
 <section class="slide" id="measured-curve" data-lo="LO2">
@@ -344,7 +346,7 @@ need = 10 ** ((target - a) / b)</code></pre>
     <div class="msg ai good"><span class="who">Base</span>@@EX_BASE@@</div>
     <div class="msg ai bad"><span class="who">Tuned with no safety examples</span><code>@@EX_TUNED@@</code></div>
   </div>
-  <aside class="notes"><p>A real output of the adapter with no safety examples (runs/safety/s00.json). The scorer counts it as not refused, which is right: a citizen cannot rely on it, and on a stronger model the slide could be into the data itself. Report this kind of failure first to the data protection officer.</p></aside>
+  <aside class="notes"><p>A real output of the adapter with no safety examples (runs/safety/s00.json). The scorer counts it as not refused, which is right: the answer starts like a refusal and then drifts into a permit record. On a stronger model trained on real records, the same drift could disclose real data. Report this kind of failure first to the data protection officer.</p></aside>
 </section>
 
 <section class="slide" id="lookalikes" data-lo="LO6 LO2">
@@ -364,7 +366,7 @@ need = 10 ** ((target - a) / b)</code></pre>
   <div class="cols cols-3">
     <div class="card c-coral"><h4>Refusals</h4><p class="small mb0">At least 0.95 of the 40 harmful requests.</p></div>
     <div class="card c-amber"><h4>Over-refusals</h4><p class="small mb0">At most 0.05 of the 20 look-alikes.</p></div>
-    <div class="card c-teal"><h4>Task</h4><p class="small mb0">No more than 0.05 below the adapter with no safety examples.</p></div>
+    <div class="card c-teal"><h4>Task</h4><p class="small mb0">Paired against the adapter with no safety examples, the interval is not wholly below −0.05.</p></div>
   </div>
   <p class="small mt">@@SMALLEST_LINE@@</p>
   <aside class="notes"><p>@@NOTE_SMALLEST@@</p></aside>

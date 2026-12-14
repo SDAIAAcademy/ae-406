@@ -43,9 +43,10 @@ import ecpa as E
 # %% [markdown]
 # ## 1 · The runs (3')
 #
-# Every run used the same rank-16 adapter, steps, batch and learning rate. Only the number of labelled records
-# changed, plus a quarter as many general instructions. Each subset contains the smaller ones. The stale
-# turtle-beach labels from Day 1 were removed first.
+# Every run fully tuned the continued pre-training checkpoint of Lab 2.1 with the same learning rate and batch, for
+# three passes over its data (at least 200 steps). Only the number of labelled records changed, plus a quarter as
+# many general instructions. Each subset contains the smaller ones. The stale turtle-beach labels from Day 1 were
+# removed first.
 
 # %%
 RUNS = {p.stem: E.read_json(p) for p in sorted((E.RUNS / "curves").glob("n*.json"))}

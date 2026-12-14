@@ -87,14 +87,15 @@
 
 <section class="slide" id="token-vs-sequence" data-lo="LO5">
   <div class="kicker">Measured: Lab 4.1</div>
-  <h2>@@H2_TVS@@</h2>
+  <h2>At the same data and steps, the sequence-level student writes more exact records; the token-level one keeps more general ability</h2>
   <table class="t small">
     <tr><th>Model</th><th class="num">Exact, 200 items</th><th class="num">English</th><th class="num">Arabic</th><th class="num">Gulf</th><th class="num">General</th></tr>
     <tr><td>Teacher</td><td class="num">0.82</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.28</td><td class="num">n/a</td></tr>
-    @@ROWS_TVS@@
+    <tr><td>Sequence-level student</td><td class="num">0.705</td><td class="num">0.78</td><td class="num">0.69</td><td class="num">0.62</td><td class="num">0.84</td></tr>
+    <tr class="hl"><td>Token-level student, T = 2</td><td class="num">0.625</td><td class="num">0.63</td><td class="num">0.64</td><td class="num">0.60</td><td class="num">0.93</td></tr>
   </table>
-  <p class="small mt-s">@@TVS_LINE@@</p>
-  <aside class="notes"><p>@@NOTE_TVS@@</p></aside>
+  <p class="small mt-s">Token minus sequence, paired on 200 items: −0.08 [−0.16, 0.00]. Both students beat the teacher on Gulf dialect: they saw only answers that passed the filter.</p>
+  <aside class="notes"><p>Provided runs (runs/distil/sequence.json and token.json): both start from nawras-base and train 400 steps at 2e-3 on the same 437 kept teacher answers, with 20% general replay. The sequence-level run copies the answers; the token-level run matches the teacher's distributions at T = 2 on the answer tokens. 33 and 40 minutes on a laptop processor. The base has read Gulf-dialect applications in an older record format; the teacher never has, which is why both students pass it on that slice. On this small model and this budget, copying filtered answers was the better route to exact records, and matching distributions kept more general ability (0.93 against 0.84), possibly because a soft target pulls the student less far from what it already did. Published gains for the token level (Hinton et al. 2015; Agarwal et al. 2024) are on larger models and longer runs: measure on your own task before paying for a teacher pass on every batch.</p></aside>
 </section>
 
 <section class="slide" id="on-policy" data-lo="LO5">
@@ -157,7 +158,7 @@
 </section>
 
 <section class="slide lab" id="lab-4-1" data-auto="lab" data-lab="4.1">
-  <aside class="notes"><p>AI-tutor lab, tiny tier (the provided teacher is the course's). Typical problems: computing KL in the wrong direction; forgetting to skip the prompt positions; measuring latency on a batch, which hides the per-request time. Expected: @@LAB41_EXPECTED@@</p></aside>
+  <aside class="notes"><p>AI-tutor lab, tiny tier (the provided teacher is the course's). Typical problems: computing KL in the wrong direction; forgetting to skip the prompt positions; measuring latency on a batch, which hides the per-request time. Expected: 584 pool answers after near-copies of evaluation items are removed, 437 kept; the hand-written loss agrees with P.token_kl; the participant's short run (20 steps in quick mode) lowers the loss; provided students 0.705 (sequence) and 0.625 (token), token minus sequence −0.08 [−0.16, 0.00], general 0.84 and 0.93; the student answers faster than the teacher (machine-dependent, about 210 against 266 ms).</p></aside>
 </section>
 
 <!-- Session 2 -->
@@ -404,7 +405,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
   <div class="kicker">Day 4 · wrap-up</div>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>Learn more than the answer</h4><p class="small mb0">With one tokeniser, a student can match the teacher's probabilities. Filter first: it still learns every error it is shown.</p></div>
+    <div class="card c-teal"><h4>Measure the distillation</h4><p class="small mb0">With one tokeniser, a student can match the teacher's probabilities; measure whether that beats copying its filtered answers.</p></div>
     <div class="card c-coral"><h4>Measure the merge</h4><p class="small mb0">Every merge loses something on each task; serving two adapters may lose nothing.</p></div>
     <div class="card c-purple"><h4>Decide by a rule</h4><p class="small mb0">Four slices, two comparisons, a rule agreed first, and a model card that says it.</p></div>
   </div>

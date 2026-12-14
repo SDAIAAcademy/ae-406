@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Open with yesterday's regression list: what did tuning on permits alone cost? Today changes the signal, not the data size: preferences from officers, then rewards computed by code, then what happens when a reward is wrong.</p></aside>
+  <aside class="notes"><p>Open with yesterday's safety shares: tuning on harmless permits alone cost refusals, and too many safety examples cost harmless answers. Today changes the signal, not the data size: preferences from officers, then rewards computed by code, then what happens when a reward is wrong.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -17,7 +17,7 @@
     </div>
     <div class="callout tip why"><b>Why.</b> Forgetting is a loss on what the base could do; only the same items, answered by the base and the tuned model, isolate the change tuning made.</div>
   </div>
-  <aside class="notes"><p>Answer: C. Ask one participant to read their Lab 2.3 regression list aloud with the intervals.</p></aside>
+  <aside class="notes"><p>Answer: C. Ask one participant to read the safety share they chose in Lab 2.3 aloud, with its paired interval against the base.</p></aside>
 </section>
 
 <!-- Session 1 -->
@@ -52,6 +52,7 @@
     <div class="row"><span>usable pairs</span><div class="bar c-teal" style="--w:71%"></div><span class="val">100</span></div>
   </div>
   <div class="callout warn small mt"><b>A pair with no difference teaches nothing; a broken chosen record teaches the wrong thing.</b></div>
+  <p class="small mt-s">Check both before training: compare the two records field by field, and validate the saved record against the schema.</p>
   <aside class="notes"><p>Unchanged edits are the officer agreeing with the draft: a useful signal for evaluation, not a pair. The broken saves come from the form storing a stray character in the decision field; training on them would teach the model to prefer an invalid record. Re-serialise both sides so formatting is never what the model learns to prefer.</p></aside>
 </section>
 
@@ -83,6 +84,7 @@
       <li>Both officers choose the saved record most of the time.</li>
       <li>Kappa = (observed agreement − chance agreement) / (1 − chance agreement).</li>
       <li>Read the three disagreements: an error, or a rule that is unclear?</li>
+      <li>Here chance agreement is 0.71: both officers keep the saved record so often that they would agree that much by luck.</li>
     </ul>
   </div>
   <aside class="notes"><p>Kappa 0.48 is usually called moderate. Preferences with moderate agreement are still useful in aggregate, but a pair where officers disagree should not weigh as much as one where they agree; some teams drop them. AE-303 measured agreement of graders with people the same way.</p></aside>
@@ -96,6 +98,7 @@
  "chosen":   "{\"type\":\"kiosk\",\"zone\":\"E6\",\"days\":30,\"fee\":1000,\"decision\":\"approve\"}",
  "rejected": "{\"type\":\"kiosk\",\"zone\":\"E6\",\"days\":14,\"fee\":550,\"decision\":\"approve\"}"}</code></pre>
   <p class="small">TRL's DPO trainer reads the same three fields; so does the loss you write in Lab 3.2.</p>
+  <p class="small">Chosen is the record the officer saved; rejected is the model's draft. Here the draft read «لمدة شهر» (for a month) as 14 days, and the fee followed.</p>
   <aside class="notes"><p>The Gulf-dialect "شهر" (a month) read as two weeks: a dialect error, one of only two in the export. Point out that the prompt is the raw application, without the chat template: the trainer applies the model's template itself.</p></aside>
 </section>
 
@@ -134,6 +137,7 @@
   <ul class="bullets small">
     <li>No reward model and no sampling: four log-probabilities per pair.</li>
     <li>At the start the policy is the reference, the margin is 0 and the loss is log 2 = 0.693.</li>
+    <li>The loss falls when the policy raises the chosen answer, or lowers the rejected one, more than the reference does.</li>
   </ul>
   <aside class="notes"><p>Rafailov et al. (2023) derive this loss from the reinforcement learning objective with a KL penalty: the optimal policy can be written in closed form, and the reward model cancels out. Do not derive it on the board; show that every term is a log-probability the participant already knows how to compute. TRL implements the same loss with variants (IPO, KTO and others); those names change, the structure does not. Sources: Rafailov et al. (2023).</p></aside>
 </section>
@@ -160,6 +164,7 @@
     <tr><td>35</td><td class="num">0.651</td><td class="num">0.087</td><td class="num">1.000</td></tr>
     <tr class="hl"><td>40</td><td class="num">0.649</td><td class="num">0.091</td><td class="num">1.000</td></tr>
   </table>
+  <p class="small mt-s">A small, noisy fall is expected: beta 0.1 and 40 steps keep the policy close to the reference, so answers change only where the edits disagree with the drafts.</p>
   <aside class="notes"><p>Lab 3.2 in quick mode: 40 steps of 8 pairs, learning rate 5e-5, beta 0.1, a rank-16 adapter on nawras-sft. The pairs-ranked-right column is per batch of 8, so it jumps. The first version of this run used a learning rate of 1e-3 for 120 steps: the loss fell to 0.04, every pair was ranked right, and exact records on the evaluation set fell from 0.885 to 0.015. A preference loss can be satisfied by pushing the rejected answers down everywhere; only the task's own score shows it. Tell the room this story: it is the same lesson as Session 4, from the other side.</p></aside>
 </section>
 
@@ -220,6 +225,7 @@
       <li>A permit record is right or wrong field by field: a <b>verifiable</b> reward.</li>
       <li>No reward model to train, drift or be fooled.</li>
       <li>The same idea trains mathematics and code models against answer checkers and tests.</li>
+      <li>Partial credit (0.2 for a valid record, 0.16 per right field) gives the loop a signal before answers are fully right.</li>
     </ul>
     <pre class="code s" data-file="Lab 3.3"><code class="language-python">def reward(item, text):
     rec = E.parse_record(text)
@@ -294,6 +300,7 @@ if kl > 0:
       <li>Without it, the policy can wander wherever the reward is easiest.</li>
       <li>With too much of it, nothing changes.</li>
       <li>DPO has the same anchor built in: beta.</li>
+      <li>lp − ref_lp measures, token by token, how far the policy's answers have moved from the reference's.</li>
     </ul>
   </div>
   <aside class="notes"><p>The course's estimate of the KL term is the simplest one, the mean difference of log-probabilities on the sampled answers. Lab 3.3's stretch compares a run with kl=0.1. Session 4 shows a run without it.</p></aside>
@@ -331,6 +338,7 @@ if kl > 0:
     <li>Reinforcement learning searches for the cheapest way to raise it.</li>
     <li>The stronger the policy and the longer the run, the more of the gap it finds.</li>
     <li>The defence is evidence: the office's own metric on held-out items, and reading samples.</li>
+    <li>Goodhart's law says the same of any measure that becomes a target.</li>
   </ul>
   <aside class="notes"><p>Goodhart's law in one line: a measure that becomes a target stops being a good measure. The examples in the literature range from games to code (tests deleted instead of passed); the mechanism is always the same gap between what is checked and what is wanted.</p></aside>
 </section>
@@ -347,6 +355,7 @@ if kl > 0:
     <tr class="hl"><td>150</td><td class="num">0.02</td><td class="num">99%</td></tr>
   </table>
   <p class="small mt-s">In the gold records of the same 100 applications, 25% are referrals.</p>
+  <p class="small">The reward is measured on the run's own samples; exact records on held-out items is the office's own measure.</p>
   <aside class="notes"><p>The provided run (runs/hacked): 150 steps from nawras-sft, learning rate 3e-4, no KL penalty, scored every 25 steps on the 100 validation applications. The sampled reward was already high at the start (0.976 in the first fifth) because the checkpoint was good, and it only crept up (0.985 in the last fifth). A small rise of a reward that is already high is easy to miss; the held-out column is not.</p></aside>
 </section>
 
@@ -374,6 +383,7 @@ right = sum(obj.get(k) == item["gold"].get(k) for k in obj)
 return right / len(obj)</code></pre>
     <div class="card c-coral"><h4>The policy's cheapest path</h4><p class="small mb0">Write "refer" whatever the application. It already refers at the turtle beach, so the step from there to everywhere is short.</p></div>
   </div>
+  <p class="small mt-s">The comment states a real policy, but the reward turned it into a shortcut: an answer wrong in every other field still earns 1.0.</p>
   <aside class="notes"><p>The bug is ordinary: its author reasoned that a referral is never harmful because an officer reviews it. It passes a test on the records it was written for. It fails on the answer nobody thought to test, which is exactly where a policy goes. A needless referral costs an officer's time and the applicant's wait. The reward has a second flaw (it divides by the fields present); this policy never found it, because dropping fields was not a short step from what it already wrote.</p></aside>
 </section>
 
@@ -386,6 +396,7 @@ return right / len(obj)</code></pre>
     <tr class="hl"><td>Last ten steps</td><td class="num">0.982</td><td class="num">0.745</td></tr>
   </table>
   <div class="callout tip small mt-s"><b>Document it:</b> symptom, cause, fix, and the unit test that would have caught it before the run.</div>
+  <p class="small mt-s">reward_v2 scores every field against the gold record, the decision included, so a referral earns credit only when the gold record refers.</p>
   <aside class="notes"><p>reward_v2 is Lab 3.3's reward: every decision, referral included, is compared with the gold record, and all five fields are required. Rescoring the provided samples proves the fix without another run. The stretch runs both rewards for a few steps: after 5 steps reward_v1's policy writes 0.625 exact records among its samples, reward_v2's 0.969.</p></aside>
 </section>
 

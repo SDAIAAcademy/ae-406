@@ -290,8 +290,8 @@
 <section class="slide section" id="s3" data-auto="section" data-session="3"></section>
 
 <section class="slide" id="teacher-candidates" data-lo="LO2">
-  <div class="kicker">Synthetic data</div>
-  <h2>A teacher's answer is a candidate, not a label</h2>
+  <div class="kicker">Recap from AE-310</div>
+  <h2>A teacher's answer is a candidate, not a label: five filters before it trains</h2>
   <div class="flow">
     <div class="step c-navy"><b>Generate</b>teacher answers</div>
     <div class="arrow">→</div>
@@ -303,8 +303,8 @@
     <div class="arrow">→</div>
     <div class="step c-coral"><b>Leakage</b>against evaluation</div>
   </div>
-  <p class="small mt">The authority has 600 applications nobody labelled. A larger teacher can label them; each stage removes a different kind of fault.</p>
-  <aside class="notes"><p>The teacher in the labs is the course's 1.4-million-parameter teacher on a processor, or an Apache-2.0 open-weight model on a Colab GPU. The pipeline is the same at any size. AE-310 built a version of this for tool calls; here the new parts are the grader and the leakage report against a fixed evaluation set.</p></aside>
+  <p class="small mt">The rules check the answer alone. The grader checks it against the application. The last two filters remove repeats and copies of evaluation items.</p>
+  <aside class="notes"><p>AE-310 owns this pipeline: teacher generation, a verifier filter, deduplication and decontamination. Lab 1.3 runs it at the authority's scale on 200 pool requests, with the course's 1.4-million-parameter teacher on a processor or an Apache-2.0 open-weight model on a Colab GPU. This session's new question is what the filters do to coverage: which kinds of request survive, and in what share.</p></aside>
 </section>
 
 <section class="slide" id="teacher-terms" data-lo="LO2">
@@ -317,28 +317,6 @@
     <li>SDAIA's Generative AI Guidelines for Government ask users to understand the quality and sources of a system's training data.</li>
   </ul>
   <aside class="notes"><p>Do not quote licence clauses from memory; open the model card. For the course's hub tier the teacher is Qwen2.5-1.5B-Instruct under Apache-2.0, checked in November 2026. The guideline line is from the section on using generative AI responsibly in SDAIA's Generative AI Guidelines for Government. Sources: the model card on the Hugging Face Hub; SDAIA Generative AI Guidelines for Government, listed in the README.</p></aside>
-</section>
-
-<section class="slide" id="rules-and-grader" data-lo="LO2">
-  <div class="kicker">Two filters, two kinds of fault</div>
-  <h2>Rules check the answer; a grader checks it against the application</h2>
-  <div class="cols cols-2">
-    <pre class="code s" data-file="Lab 1.3"><code class="language-python">def passes_rules(answer):
-    rec = E.parse_record(answer)
-    return (E.schema_valid(rec) and
-            rec["fee"] == E.FEES[rec["type"]][rec["days"]])
-
-def grade(text, answer):
-    # longest type and duration phrase in the text,
-    # the zone by code or place, a missing document,
-    # then the decision the published rules give
-    ...</code></pre>
-    <div class="stack">
-      <div class="card c-teal flat"><h4>Rules catch</h4><p class="small mb0">A record that does not parse, a value outside the regulations, a fee that is not the table's.</p></div>
-      <div class="card c-coral flat"><h4>Only the grader catches</h4><p class="small mb0">A consistent record for the wrong duration: a month read as two weeks.</p></div>
-    </div>
-  </div>
-  <aside class="notes"><p>The grader here is code because the record is verifiable; for free text it would be a model grader calibrated as in AE-303. Point out the longest-match detail: "اسبوعين" contains "اسبوع", so a naive grader reads two weeks as one.</p></aside>
 </section>
 
 <section class="slide" id="teacher-funnel" data-lo="LO2">
@@ -356,7 +334,7 @@ def grade(text, answer):
 
 <section class="slide" id="teacher-dialect" data-lo="LO2">
   <div class="kicker">Where the teacher fails</div>
-  <h2>40 of 49 Gulf-dialect answers are wrong, and only 9 survive</h2>
+  <h2>The filters keep correctness and lose coverage: 9 of 49 Gulf-dialect answers survive</h2>
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>Language</th><th class="num">Requests</th><th class="num">Teacher wrong</th><th class="num">Kept by the filters</th></tr>
@@ -366,11 +344,58 @@ def grade(text, answer):
     </table>
     <div class="card c-coral"><h4>The filters protect correctness, not coverage</h4><p class="small mb0">The data that survives is 9 Gulf examples in 139. A student tuned on it learns almost no Gulf dialect from the teacher.</p></div>
   </div>
-  <aside class="notes"><p>From the same run, scored against the hidden truth. The Gulf faults are mostly durations (31 of 49: "ثلاث شهور" read as two weeks) and the type: "شغل بحري" (marine works) read as an event, 20 times. The course's teacher was trained without Gulf-dialect permits, which stands in for a real teacher that is weak in a dialect. Remedies: Gulf examples labelled by officers, or a teacher checked on the dialect before it is used. Lab 4.1 shows the student inheriting the gap.</p></aside>
+  <aside class="notes"><p>From the same run, scored against the hidden truth. The Gulf faults are mostly durations (31 of 49: "ثلاث شهور" read as two weeks) and the type: "شغل بحري" (marine works) read as an event, 20 times. The course's teacher was trained without Gulf-dialect permits, which stands in for a real teacher that is weak in a dialect. Remedies: Gulf examples labelled by officers, or a teacher checked on the dialect before it is used. Lab 4.1's students show the gap carried into distillation; this session's last slides plan the remedy.</p></aside>
+</section>
+
+<section class="slide" id="coverage-by-slice" data-lo="LO2">
+  <div class="kicker">Coverage</div>
+  <h2>Gulf dialect is a quarter of the requests and 6% of what survives</h2>
+  <div class="bars">
+    <div class="row"><span>Gulf share of the 200 requests</span><div class="bar c-navy" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Gulf share of the evaluation set</span><div class="bar c-cyan" style="--w:100%"></div><span class="val">25%</span></div>
+    <div class="row"><span>Gulf share after the rules and the grader</span><div class="bar c-coral" style="--w:25%"></div><span class="val">6%</span></div>
+  </div>
+  <p class="small mt-s">9 Gulf examples in 145. Each filter was right to remove what it removed; together they emptied a slice.</p>
+  <aside class="notes"><p>From Lab 1.3 (49 of 200 requests are Gulf dialect; 9 of the 145 answers the grader kept). The evaluation set mirrors live requests: 50 of its 200 items are Gulf dialect. A tuning set with 6% Gulf will train a model that is weakest exactly where a quarter of the requests are. Report coverage per slice next to the funnel; a funnel alone hides it.</p></aside>
+</section>
+
+<section class="slide" id="quotas" data-lo="LO2">
+  <div class="kicker">Plan the slice</div>
+  <h2>Set a quota per slice, then generate until each quota is met</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>The quota</h4><p class="small mb0">Each slice's share of live requests. For 400 examples, Gulf dialect needs about 100.</p></div>
+    <div class="card c-amber"><h4>The candidates</h4><p class="small mb0">Candidates needed = examples still missing ÷ the slice's pass rate. At 9 of 49, that is about 500.</p></div>
+  </div>
+  <aside class="notes"><p>(100 − 9) ÷ (9 ÷ 49) = 91 ÷ 0.18 ≈ 500 more Gulf candidates. At that pass rate the teacher is an expensive source for this slice, and the 4 in 5 it gets wrong are filtered work the reviewers pay for. Two better sources follow: officers' own labels, and generation that cannot change the label.</p></aside>
+</section>
+
+<section class="slide" id="targeted-generation" data-lo="LO2">
+  <div class="kicker">Generate for the weak slice</div>
+  <h2>Rewrite labelled Gulf records so the label stays true by construction</h2>
+  <ul class="bullets small">
+    <li>Start from records an officer labelled in Gulf dialect.</li>
+    <li>Change only what does not change the facts: greeting, word order, the applicant's phrasing.</li>
+    <li>Copy the label from the source record; never ask the teacher for it.</li>
+    <li>Use the dialect glossary for durations and places, so a month stays a month.</li>
+  </ul>
+  <aside class="notes"><p>This is label-preserving augmentation. The teacher (or templates) may write the new wording, because wording is what it is good at; the facts come from the officer's record. The 402 Gulf-dialect records in the labelled set are the starting point. The risk is a rewrite that changes a fact, for example "ثلاث شهور" becoming "شهر": that is why the next slide re-checks every example.</p></aside>
+</section>
+
+<section class="slide" id="reverify" data-lo="LO2">
+  <div class="kicker">Close the loop</div>
+  <h2>Every generated example passes the same filters, and coverage goes in the data card</h2>
+  <table class="t small">
+    <tr><th>Slice</th><th class="num">Requests</th><th class="num">Kept</th><th class="num">Quota</th><th class="num">Still to generate</th></tr>
+    <tr><td>English</td><td class="num">76</td><td class="num">67</td><td class="num">160</td><td class="num">93</td></tr>
+    <tr><td>Arabic (MSA)</td><td class="num">75</td><td class="num">69</td><td class="num">140</td><td class="num">71</td></tr>
+    <tr class="hl"><td>Gulf dialect</td><td class="num">49</td><td class="num">9</td><td class="num">100</td><td class="num">91</td></tr>
+  </table>
+  <p class="small mt-s">Quotas for 400 examples at the evaluation set's mix: 40%, 35% and 25%.</p>
+  <aside class="notes"><p>Kept counts are after the rules and the grader in Lab 1.3; duplicates and leaks remove a few more. The grader runs on the rewritten examples exactly as on the teacher's answers: a rewrite whose facts no longer match its copied label is dropped. The data card's coverage table is part of LO2's evidence, next to the leakage report.</p></aside>
 </section>
 
 <section class="slide" id="duplicates-and-leaks" data-lo="LO2">
-  <div class="kicker">The last two filters</div>
+  <div class="kicker">Recall: the last two filters</div>
   <h2>A duplicate doubles a weight; a leak inflates every later score</h2>
   <div class="cols cols-2">
     <div class="card c-purple flat"><h4>Near-duplicates</h4><p class="small mb0">The pool holds applications sent twice with a changed space or full stop. Character 5-gram Jaccard similarity of 0.9 or more finds them: <b>4 pairs</b> among the kept answers.</p></div>
@@ -379,24 +404,24 @@ def grade(text, answer):
   <aside class="notes"><p>The leakage report is part of LO2's evidence: the threshold, the method, the number of leaks and which evaluation items they matched. A leak count of zero is suspicious when the pool and the evaluation set come from the same office; say so in the report rather than celebrate it.</p></aside>
 </section>
 
-<section class="slide" id="check-teacher" data-lo="LO2">
+<section class="slide" id="check-coverage" data-lo="LO2">
   <div class="kicker">Checkpoint</div>
-  <h2>Which filter catches this answer?</h2>
+  <h2>How many more candidates?</h2>
   <div class="quiz" data-type="single" data-lo="LO2">
-    <p class="lead">An applicant asks for a kiosk for <span class="ar">شهر</span> (a month). The teacher answers <code>{"type":"kiosk","zone":"E3","days":14,"fee":550,"decision":"approve"}</code>. Which stage removes it?</p>
+    <p class="lead">After the filters, 9 of 49 Gulf-dialect answers survive. The Gulf quota is 100 examples. At the same pass rate, about how many more Gulf candidates must the teacher answer?</p>
     <div class="opts">
-      <div class="opt" data-why="Thinks the rule filter reads the application; it checks only the answer, and 550 is the table's fee for 14 days">The rule filter: the fee is wrong</div>
-      <div class="opt" data-why="Confuses a wrong answer with a repeated one">The near-duplicate check</div>
-      <div class="opt" data-ok>The grader: the days do not match the application</div>
-      <div class="opt" data-why="Thinks a wrong label is a leak; leakage is about overlap with the evaluation set">The leakage check</div>
+      <div class="opt" data-ok>About 500</div>
+      <div class="opt" data-why="Forgets that only about one candidate in five passes">About 90</div>
+      <div class="opt" data-why="Forgets the 9 examples already kept">About 545</div>
+      <div class="opt" data-why="Multiplies by the pass rate instead of dividing">About 18</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> The record is internally consistent, so the rules pass it. Only a check against the application sees that a month is 30 days.</div>
+    <div class="callout tip why"><b>Why.</b> 91 examples are missing; each candidate passes with probability 9 / 49 ≈ 0.18; 91 / 0.18 ≈ 500.</div>
   </div>
-  <aside class="notes"><p>Answer: C. Duration errors in Gulf dialect are the most common teacher fault in the lab's run: 31 of 49 Gulf answers.</p></aside>
+  <aside class="notes"><p>Answer: A. Then ask whether the teacher is the right source for those 500, given that it gets four in five wrong: officers' labels or label-preserving rewrites are cheaper per kept example.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
-  <aside class="notes"><p>AI-tutor lab. Generation takes about a minute on a processor. Typical problems: matching the shortest phrase instead of the longest; removing both copies of a near-duplicate pair; passing the evaluation set as the first argument of E.leaks. Expected funnel: 200, 188, 145, 141, 139; 4 near-duplicate pairs; 2 leaks (EV-0003 and EV-0117).</p></aside>
+  <aside class="notes"><p>AI-tutor lab. Generation takes about a minute on a processor. Typical problems: matching the shortest phrase instead of the longest; removing both copies of a near-duplicate pair; passing the evaluation set as the first argument of E.leaks. Expected funnel: 200, 188, 145, 141, 139; 4 near-duplicate pairs; 2 leaks (EV-0003 and EV-0117); Gulf dialect 25% of requests and about 6% of what is kept, about 500 more Gulf candidates for a quota of 100.</p></aside>
 </section>
 
 <!-- Session 4 -->
@@ -467,6 +492,17 @@ total = vocab*h + layers*per_layer + h</code></pre>
   <aside class="notes"><p>Adapter: rank 16 on all seven projections of every layer; its parameters pay the full 16 bytes, the frozen base pays 2 (16-bit, no gradient, no optimiser state). The 4-bit base is about half a byte per parameter; the quantisation constants add a little, which the lab leaves out. LoRA and QLoRA papers are in the sources.</p></aside>
 </section>
 
+<section class="slide" id="full-or-adapter" data-lo="LO3">
+  <div class="kicker">Recap from AE-310</div>
+  <h2>Start with an adapter; pay for full tuning only when the adapter falls short</h2>
+  <div class="cols cols-2">
+    <div class="card c-teal"><h4>Adapter first</h4><p class="small mb0">Several tasks share one base. The file to ship is small. Memory is lower, and the base forgets less.</p></div>
+    <div class="card c-coral"><h4>Full tuning when needed</h4><p class="small mb0">A large shift in language or behaviour, enough memory, one model to serve. It learns more on hard targets.</p></div>
+  </div>
+  <div class="callout note small mt"><b>Same budget, both measured.</b> Compare them at the same steps and data, then decide.</div>
+  <aside class="notes"><p>AE-310 measured this choice on one GPU; this course assumes it. Biderman et al. (2024) compared LoRA with full fine-tuning on code and mathematics: LoRA learned less of the target domain and kept more of the base's other abilities. That is the trade in one sentence. The memory side is this session's subject: the next slides show that sharding makes full tuning possible, which is not the same as worth it.</p></aside>
+</section>
+
 <section class="slide" id="sharding-stages" data-lo="LO3">
   <div class="kicker">What sharding divides</div>
   <h2>Full sharding splits weights, gradients and optimiser state over the GPUs</h2>
@@ -512,7 +548,7 @@ total = vocab*h + layers*per_layer + h</code></pre>
   <h2>The 3B candidate fits when sharded, and its licence rules it out</h2>
   <div class="cols cols-2">
     <div class="card c-teal"><h4>Chosen</h4><p class="small mb0">The 1.5B candidate, full tuning, full sharding over four GPUs: about 6.2 GB per GPU, room for long sequences, Apache-2.0.</p></div>
-    <div class="card c-coral"><h4>Fallback</h4><p class="small mb0">An adapter on the same model if Day 2 shows full tuning buys nothing the adapter does not.</p></div>
+    <div class="card c-coral"><h4>Fallback</h4><p class="small mb0">An adapter on the same model, if a run at the same budget shows full tuning buys nothing the adapter does not.</p></div>
   </div>
   <div class="callout tip mt"><b>Write the reasons next to the numbers.</b> A set-up chosen on memory alone can fail on its licence, its cost, or its result.</div>
   <aside class="notes"><p>This is the answer of Lab 1.4 step 5, not the only defensible one: the 0.5B full or the 1.5B adapter are fine with reasons. The 3B with a research licence is not, for a fee-charging service, unless the authority's lawyers say otherwise.</p></aside>
@@ -545,7 +581,7 @@ total = vocab*h + layers*per_layer + h</code></pre>
 
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
-  <h2>Day 2: Supervised tuning</h2>
-  <p class="lead">Full tuning against adapters, the settings that matter, what tuning breaks, and a sharded run. Finish any Day 1 lab at home; Day 2 starts from supplied files.</p>
-  <aside class="notes"><p>On Colab, Day 2's first lab is faster on a GPU runtime; on a laptop, quick mode keeps it to a few minutes. No reading required.</p></aside>
+  <h2>Day 2: Supervised tuning at scale</h2>
+  <p class="lead">Reading the domain before tuning, how much labelled data a target needs, keeping refusals after tuning, and a sharded run. Finish any Day 1 lab at home; Day 2 starts from supplied files.</p>
+  <aside class="notes"><p>On Colab, Day 2's first lab is faster on a GPU runtime; on a laptop, quick mode keeps it to a few minutes. Optional reading: Gururangan et al. (2020), sections 1 to 3.</p></aside>
 </section>

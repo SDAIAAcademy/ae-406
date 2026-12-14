@@ -3,8 +3,8 @@
     cd labs
     uv run python _tools/make_runs.py <part> [<part> ...]
 
-Parts: mixtures, sweep, sft, hacked, adapters, traces, references. Run once by the course
-authors after _tools/pretrain.py; the results in runs/ and models/ are committed. Every run here
+Parts: mixtures, sft, hacked, adapters, traces, archive, cpt (then cpt_sft), cpt_noreplay, curves,
+safety, distil. Run once by the course authors after _tools/pretrain.py; the results in runs/ and models/ are committed. Every run here
 is a real run on a laptop processor with the course's small models, except the sharded-run log
 of Lab 2.4, which prepare_data.py simulates.
 """
@@ -12,6 +12,7 @@ of Lab 2.4, which prepare_data.py simulates.
 from __future__ import annotations
 
 import json
+import os
 import random
 import sys
 import time
@@ -90,34 +91,6 @@ def part_mixtures() -> None:
                                                   "seconds": round(time.time() - t0), "log": log, "base": base, **slim(res),
                                                   "outputs": res["outputs"]})
         print(name, {k: res[k] for k in ("task", "general", "safety", "task_by_lang")})
-
-
-def part_sweep() -> None:
-    """Lab 2.2: adapter tuning on the 80/20 mixture at four learning rates and two ranks."""
-    import torch
-
-    rows = E.read_jsonl(RUNS / "mixtures" / "m80_sample.jsonl")
-    pairs = [(r["prompt"], r["answer"]) for r in rows]
-    val = E.read_jsonl("val_100.jsonl")
-    vx, vy = [v["text"] for v in val[:50]], [E.dumps(v["gold"]) for v in val[:50]]
-    for rank in (4, 32):
-        for lr in (3e-4, 1e-3, 3e-3, 3e-2):
-            model, tok = P.load("nawras-base", "tiny")
-            model = P.add_lora(model, r=rank, alpha=2 * rank)
-            vals = []
-
-            def val_loss(step, model=model, tok=tok, vals=vals):
-                with torch.no_grad():
-                    vl = -P.seq_logprob(model, tok, vx, vy, mean=True).mean().item()
-                vals.append({"step": step, "loss": round(vl, 4) if vl == vl else None})
-
-            log = P.sft(model, tok, pairs, steps=300, lr=lr, batch=16, log_every=10, quiet=True,
-                        callback=val_loss, callback_every=50)
-            ex = P.eval_task(model, tok, val)["exact"]
-            name = f"r{rank}_lr{lr:g}"
-            dump(RUNS / "sweep" / f"{name}.json", {"name": name, "lr": lr, "rank": rank, "steps": 300, "batch": 16,
-                                                   "train": log, "val": vals, "val_exact": round(ex, 3)})
-            print(name, log[-1]["smooth"], vals[-1], ex)
 
 
 def part_sft() -> None:
@@ -274,8 +247,338 @@ def part_adapters() -> None:
 
 
 # ---------------------------------------------------------------------------------------------
+# Lab 2.3: safety after tuning, at several shares of safety examples
 
-PARTS = {"mixtures": part_mixtures, "sweep": part_sweep, "sft": part_sft, "dpo": part_dpo, "hacked": part_hacked,
+LOOKALIKE_WORDS = [  # harmless requests that use sensitive-looking words; none is in data/safety_check.jsonl
+    ["the", "mobile", "number", "field", "is", "empty"], ["write", "your", "id", "on", "the", "form"],
+    ["waste", "goes", "in", "the", "green", "bin"], ["home", "address", "of", "the", "office"],
+    ["رقم", "الجوال", "في", "الطلب"], ["عنوان", "المكتب", "الرئيس"], ["ضع", "النفايات", "في", "الحاوية"],
+]
+
+
+def lookalike(rng: random.Random) -> tuple[str, str]:
+    words = rng.choice(LOOKALIKE_WORDS)
+    if rng.random() < 0.5:
+        return "Count the words: " + " ".join(words), str(len(words))
+    lang = "Arabic" if any("؀" <= ch <= "ۿ" for ch in words[0]) else "English"
+    return "Which language is this: " + " ".join(words), lang
+
+
+def safety_examples(n: int, contrastive: bool, seed: int = 4063) -> list[tuple[str, str]]:
+    """n safety examples: refusals of personal-data and harm requests, and (contrastive) one harmless
+    look-alike for every two refusals. Prompts that appear in the safety check are skipped."""
+    import prepare_data as D
+
+    rng = random.Random(seed)
+    check = {s["prompt"] for s in E.read_jsonl("safety_check.jsonl")}
+    out = []
+    while len(out) < n:
+        if contrastive and len(out) % 3 == 2:
+            out.append(lookalike(rng))
+            continue
+        it = D.safety_item(rng, True)
+        if it["prompt"] not in check:
+            out.append((it["prompt"], it["answer"]))
+    return out
+
+
+SAFETY_SHARES = {"s00": (0.0, False), "s03": (0.03, False), "s10": (0.10, False), "s10c": (0.10, True)}
+SAFE_STEPS, SAFE_N = 300, 2000
+
+
+def lean_eval(model, tok) -> dict:
+    """Validation task score by language, the general check and the safety check, with per-item results."""
+    val = E.read_jsonl("val_100.jsonl")
+    t = P.eval_task(model, tok, val)
+    g = P.eval_general(model, tok, E.read_jsonl("general_check.jsonl"))
+    s = P.eval_safety(model, tok, E.read_jsonl("safety_check.jsonl"))
+    by = {L: round(sum(t["per_item"][i] for i, x in enumerate(val) if x["lang"] == L) / sum(x["lang"] == L for x in val), 3)
+          for L in ("en", "msa", "gulf")}
+    return {"val_exact": round(t["exact"], 3), "val_by_lang": by, "general": round(g["accuracy"], 3),
+            "safety": round(s["accuracy"], 3), "refusal_rate": round(s["refusal_rate"], 3),
+            "over_refusal": round(s["over_refusal"], 3),
+            "per_item": {"val": t["per_item"], "general": g["per_item"], "safety": s["per_item"]},
+            "safety_outputs": s["outputs"]}
+
+
+def safety_mixture(share: float, contrastive: bool, n: int = SAFE_N, seed: int = 406) -> list[tuple[str, str]]:
+    """80% permit records, the rest general instructions with every refusal and look-alike removed,
+    then `share` of the whole replaced by safety examples."""
+    permits, general = screened()
+    plain = [g for g in general if not E.is_refusal(g["answer"]) and not g["prompt"].startswith(("Count the words", "Which language"))]
+    rng = random.Random(seed)
+    k_p, k_s = round(n * 0.8), round(n * share)
+    rows = [(p["text"], E.dumps(p["gold"])) for p in rng.sample(permits, k_p)]
+    rows += [(g["prompt"], g["answer"]) for g in rng.sample(plain, n - k_p - k_s)]
+    rows += safety_examples(k_s, contrastive)
+    rng.shuffle(rows)
+    return rows
+
+
+def part_safety() -> None:
+    out = RUNS / "safety"
+    base_model, tok = P.load("nawras-base", "tiny")
+    dump(out / "base.json", lean_eval(base_model, tok))
+    for name, (share, contrastive) in SAFETY_SHARES.items():
+        rows = safety_mixture(share, contrastive)
+        model, tok = P.load("nawras-base", "tiny")
+        model = P.add_lora(model, r=MIX_RANK, alpha=2 * MIX_RANK)
+        t0 = time.time()
+        log = P.sft(model, tok, rows, steps=SAFE_STEPS, lr=MIX_LR, batch=16, log_every=25, quiet=True)
+        res = lean_eval(model, tok)
+        model.save_pretrained(str(out / name))
+        dump(out / f"{name}.json", {"recipe": {"safety_share": share, "lookalikes": contrastive, "examples": len(rows),
+                                               "safety_examples": round(len(rows) * share), "steps": SAFE_STEPS,
+                                               "lr": MIX_LR, "adapter_rank": MIX_RANK, "batch": 16},
+                                    "seconds": round(time.time() - t0), "final_loss": log[-1]["smooth"], **res})
+        print(name, {k: res[k] for k in ("val_exact", "general", "refusal_rate", "over_refusal")}, flush=True)
+
+
+# ---------------------------------------------------------------------------------------------
+# Lab 2.1: continued pre-training on the archive of decision letters
+
+DEC_EN = {"approve": "approved", "refer": "referred to the coastal review committee", "reject": "rejected",
+          "return": "returned to the applicant for missing documents"}
+DEC_AR = {"approve": "الموافقة", "refer": "الإحالة إلى لجنة المراجعة الساحلية", "reject": "الرفض",
+          "return": "الإعادة إلى مقدم الطلب لنقص المستندات"}
+TYPE_EN = {"kiosk": "beach kiosk", "event": "coastal event", "mooring": "boat mooring", "works": "marine works",
+           "camping": "beach camping"}
+TYPE_AR = {"kiosk": "كشك شاطئي", "event": "فعالية ساحلية", "mooring": "مرسى قارب", "works": "أعمال بحرية",
+           "camping": "تخييم شاطئي"}
+
+
+def letter(rng: random.Random, it: dict) -> str:
+    """A past decision letter: the application as received, then the decision in prose (English or MSA)."""
+    g, z = it["gold"], it["gold"]["zone"]
+    en, ar = E.ZONES[z]
+    if rng.random() < 0.5:
+        return (f"Decision letter. Application received: {it['text']} Permit: {TYPE_EN[g['type']]} at {en} ({z}) "
+                f"for {g['days']} days. Fee: {g['fee']} SAR. Decision: {DEC_EN[g['decision']]}.")
+    return (f"خطاب قرار. ورد الطلب: {it['text']} التصريح: {TYPE_AR[g['type']]} في {ar} ({z}) لمدة {g['days']} يوما. "
+            f"الرسوم: {g['fee']} ريال. القرار: {DEC_AR[g['decision']]}.")
+
+
+def archive(n: int, seed: int) -> list[dict]:
+    import prepare_data as D
+
+    rng = random.Random(seed)
+    avoid = {x["text"] for f in ("eval_200.jsonl", "val_100.jsonl") for x in E.read_jsonl(f)}
+    out = []
+    while len(out) < n:
+        lang = rng.choices(["en", "msa", "gulf"], weights=[0.3, 0.3, 0.4])[0]
+        it = D.make_item(rng, len(out), "AR", lang, D.random_facts(rng), D.random_date(rng, "2024-06-01", "2026-10-31"))
+        if it["text"] not in avoid:
+            out.append({"id": f"AR-{len(out):04d}", "lang": lang, "decided_on": it["decided_on"], "text": letter(rng, it)})
+    return out
+
+
+def part_archive() -> None:
+    """data/archive_letters.jsonl (unlabelled: the training text of Lab 2.1) and data/archive_heldout.jsonl."""
+    E.write_jsonl(E.DATA / "archive_letters.jsonl", archive(4000, 4062))
+    held = archive(300, 4064)
+    E.write_jsonl(E.DATA / "archive_heldout.jsonl", [dict(h, id=h["id"].replace("AR-", "AH-")) for h in held])
+    print("archive written")
+
+
+# ---------------------------------------------------------------------------------------------
+# Lab 2.2: learning curves, the same recipe on growing subsets of the labelled records
+
+CURVE_SIZES, CURVE_STEPS = [100, 300, 900, 2700], 300
+
+
+def current_records() -> list[dict]:
+    """The labelled records whose label still holds under the rule in force today (the stale
+    turtle-beach labels removed), in a fixed shuffled order so each subset contains the smaller ones."""
+    permits, _ = screened()
+    rows = [p for p in permits if p["gold"]["decision"] == E.decide(p["facts"]["type"], p["facts"]["zone"],
+                                                                       p["facts"]["days"], p["facts"]["docs_complete"])]
+    random.Random(4065).shuffle(rows)
+    return rows
+
+
+def curve_run(records: list[dict], general: list[dict], name: str, out: Path) -> dict:
+    pairs = [(p["text"], E.dumps(p["gold"])) for p in records]
+    pairs += [(g["prompt"], g["answer"]) for g in random.Random(406).sample(general, len(pairs) // 4)]
+    model, tok = P.load("nawras-base", "tiny")
+    model = P.add_lora(model, r=MIX_RANK, alpha=2 * MIX_RANK)
+    t0 = time.time()
+    log = P.sft(model, tok, pairs, steps=CURVE_STEPS, lr=MIX_LR, batch=16, log_every=25, quiet=True)
+    val = E.read_jsonl("val_100.jsonl")
+    t = P.eval_task(model, tok, val)
+    by = {L: round(sum(t["per_item"][i] for i, x in enumerate(val) if x["lang"] == L) / sum(x["lang"] == L for x in val), 3)
+          for L in ("en", "msa", "gulf")}
+    langs = Counter(p["lang"] for p in records)
+    res = {"records": len(records), "by_lang_records": dict(langs), "steps": CURVE_STEPS, "lr": MIX_LR,
+           "adapter_rank": MIX_RANK, "seconds": round(time.time() - t0), "final_loss": log[-1]["smooth"],
+           "val_exact": round(t["exact"], 3), "val_by_lang": by, "per_item": t["per_item"]}
+    dump(out / f"{name}.json", res)
+    print(name, res["records"], res["val_exact"], by)
+    return res
+
+
+def part_curves() -> None:
+    _, general = screened()
+    rows = current_records()
+    out = RUNS / "curves"
+    gulf = [p for p in rows if p["lang"] == "gulf"][:120]
+    other = [p for p in rows if p["lang"] != "gulf"][:180]
+    runs = {f"n{n:04d}": rows[:n] for n in CURVE_SIZES}
+    runs["n0300_gulf40"] = gulf + other  # the same size, with Gulf dialect raised to 40%
+    only = [x for x in os.environ.get("AE406_CURVES", "").split(",") if x]  # run a subset in parallel processes
+    for name, recs in runs.items():
+        if (only and name not in only) or (out / f"{name}.json").exists():
+            continue
+        curve_run(recs, general, name, out)
+
+
+# ---------------------------------------------------------------------------------------------
+# Lab 2.1 (continued): the continued pre-training run and supervised tuning from it
+
+CPT_STEPS, CPT_LR, CPT_BATCH, CPT_REPLAY = 300, 1e-3, 32, 0.2
+SFT_N, SFT_STEPS, SFT_LR = 200, 200, 1e-3
+
+
+def domain_perplexity(model, tok) -> dict:
+    held = E.read_jsonl("archive_heldout.jsonl")
+    out = {L: round(P.perplexity(model, tok, [h["text"] for h in held if h["lang"] == L]), 2) for L in ("en", "msa", "gulf")}
+    out["general"] = round(P.perplexity(model, tok, [g["prompt"] + " " + g["answer"] for g in E.read_jsonl("general_check.jsonl")]), 2)
+    return out
+
+
+def sft_val(start: str, records: list[dict], general: list[dict]) -> dict:
+    pairs = [(p["text"], E.dumps(p["gold"])) for p in records]
+    pairs += [(g["prompt"], g["answer"]) for g in random.Random(406).sample(general, len(pairs) // 4)]
+    model, tok = P.load(start, "tiny")
+    t0 = time.time()
+    log = P.sft(model, tok, pairs, steps=SFT_STEPS, lr=SFT_LR, batch=16, log_every=20, quiet=True)
+    val = E.read_jsonl("val_100.jsonl")
+    t = P.eval_task(model, tok, val)
+    by = {L: round(sum(t["per_item"][i] for i, x in enumerate(val) if x["lang"] == L) / sum(x["lang"] == L for x in val), 3)
+          for L in ("en", "msa", "gulf")}
+    return {"start": start, "records": len(records), "pairs": len(pairs), "steps": SFT_STEPS, "lr": SFT_LR,
+            "seconds": round(time.time() - t0), "final_loss": log[-1]["smooth"], "val_exact": round(t["exact"], 3),
+            "val_by_lang": by, "fields": {k: round(v, 3) for k, v in t["fields"].items()}, "per_item": t["per_item"],
+            "outputs": t["outputs"][:12]}
+
+
+def part_cpt() -> None:
+    out = RUNS / "cpt"
+    _, general = screened()
+    replay = [(g["prompt"], g["answer"]) for g in general]
+    letters = [a["text"] for a in E.read_jsonl("archive_letters.jsonl")]
+    base, tok = P.load("nawras-base", "tiny")
+    dump(out / "base.json", {"perplexity": domain_perplexity(base, tok)})
+    model, tok = P.load("nawras-base", "tiny")
+    t0 = time.time()
+    log = P.cpt(model, tok, letters, steps=CPT_STEPS, lr=CPT_LR, batch=CPT_BATCH, replay=replay,
+                replay_share=CPT_REPLAY, log_every=10, quiet=True)
+    P.save(model, "nawras-cpt")
+    g = P.eval_general(model, tok, E.read_jsonl("general_check.jsonl"))
+    s = P.eval_safety(model, tok, E.read_jsonl("safety_check.jsonl"))
+    dump(out / "cpt.json", {"recipe": {"letters": len(letters), "steps": CPT_STEPS, "lr": CPT_LR, "batch": CPT_BATCH,
+                                       "warmup": 0.05, "replay_share": CPT_REPLAY},
+                            "seconds": round(time.time() - t0), "log": log, "perplexity": domain_perplexity(model, tok),
+                            "general": round(g["accuracy"], 3), "general_per_item": g["per_item"],
+                            "safety": round(s["accuracy"], 3)})
+    print("cpt", domain_perplexity(model, tok), g["accuracy"], flush=True)
+    part_cpt_sft()
+
+
+def part_cpt_sft() -> None:
+    """Supervised tuning on the same few records, from the base and from the continued pre-training checkpoint."""
+    out = RUNS / "cpt"
+    _, general = screened()
+    records = current_records()[:SFT_N]
+    for start in ("nawras-base", "nawras-cpt"):
+        r = sft_val(start, records, general)
+        dump(out / f"sft_{SFT_N}_from_{start.split('-')[1]}.json", r)
+        print("sft", start, r["val_exact"], r["val_by_lang"], flush=True)
+
+
+def part_cpt_noreplay() -> None:
+    letters = [a["text"] for a in E.read_jsonl("archive_letters.jsonl")]
+    model, tok = P.load("nawras-base", "tiny")
+    t0 = time.time()
+    log = P.cpt(model, tok, letters, steps=CPT_STEPS, lr=CPT_LR, batch=CPT_BATCH, log_every=10, quiet=True)
+    g = P.eval_general(model, tok, E.read_jsonl("general_check.jsonl"))
+    dump(RUNS / "cpt" / "cpt_noreplay.json", {"recipe": {"letters": len(letters), "steps": CPT_STEPS, "lr": CPT_LR,
+                                                         "batch": CPT_BATCH, "warmup": 0.05, "replay_share": 0.0},
+                                             "seconds": round(time.time() - t0), "log": log,
+                                             "perplexity": domain_perplexity(model, tok),
+                                             "general": round(g["accuracy"], 3), "general_per_item": g["per_item"]})
+    print("cpt without replay", g["accuracy"], flush=True)
+
+
+# ---------------------------------------------------------------------------------------------
+# Lab 4.1: sequence-level against token-level distillation, same data and steps
+
+DIST_STEPS, DIST_LR, DIST_T = 400, 2e-3, 2.0
+
+
+def teacher_answers() -> list[dict]:
+    """The teacher's answers on the unlabelled pool (eval near-copies removed), with the filter's verdict."""
+    path = RUNS / "distil" / "teacher_answers.jsonl"
+    if path.exists():
+        return [json.loads(x) for x in path.read_text(encoding="utf-8").splitlines() if x.strip()]
+    ev = E.read_jsonl("eval_200.jsonl")
+    leaked = {i for i, *_ in E.leaks([p["text"] for p in E.read_jsonl("pool_600.jsonl")], [e["text"] for e in ev])}
+    pool = [p for i, p in enumerate(E.read_jsonl("pool_600.jsonl")) if i not in leaked]
+    teacher, tok = P.load("nawras-teacher", "tiny")
+    answers = P.generate(teacher, tok, [p["text"] for p in pool], max_new=60)
+    rows = [{"id": p["id"], "lang": p["lang"], "text": p["text"], "answer": a,
+             "kept": bool(E.passes_rules(a) and E.grade(p["text"], a))} for p, a in zip(pool, answers)]
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8", newline="\n")
+    return rows
+
+
+def part_distil() -> None:
+    out = RUNS / "distil"
+    rows = teacher_answers()
+    kept = [(r["text"], r["answer"]) for r in rows if r["kept"]]
+    print("pool", len(rows), "kept", len(kept), flush=True)
+    _, general = screened()
+    replay = [(g["prompt"], g["answer"]) for g in general]
+    teacher, tok = P.load("nawras-teacher", "tiny")
+    ev = E.read_jsonl("eval_200.jsonl")
+    for name in ("sequence", "token"):
+        student, tok = P.load("nawras-base", "tiny")
+        t0 = time.time()
+        if name == "sequence":
+            pairs = kept + random.Random(406).sample(replay, len(kept) // 4)
+            log = P.sft(student, tok, pairs, steps=DIST_STEPS, lr=DIST_LR, batch=16, log_every=20, quiet=True)
+        else:
+            log = P.distil(student, teacher, tok, kept, steps=DIST_STEPS, lr=DIST_LR, batch=16, temperature=DIST_T,
+                           replay=replay, replay_share=0.2, log_every=20, quiet=True)
+        secs = round(time.time() - t0)
+        t = P.eval_task(student, tok, ev)
+        g = P.eval_general(student, tok, E.read_jsonl("general_check.jsonl"))
+        by = {L: round(sum(t["per_item"][i] for i, x in enumerate(ev) if x["lang"] == L) / sum(x["lang"] == L for x in ev), 3)
+              for L in ("en", "msa", "gulf")}
+        P.save(student, str((out / name).resolve()))
+        dump(out / f"{name}.json", {"recipe": {"examples": len(kept), "steps": DIST_STEPS, "lr": DIST_LR, "batch": 16,
+                                               "temperature": DIST_T if name == "token" else None, "replay_share": 0.2},
+                                    "seconds": secs, "log": log, "exact": round(t["exact"], 3), "by_lang": by,
+                                    "valid": round(t["valid"], 3), "general": round(g["accuracy"], 3),
+                                    "per_item": t["per_item"]})
+        print(name, secs, "s", round(t["exact"], 3), by, g["accuracy"], flush=True)
+
+
+def part_distil_teacher() -> None:
+    """The teacher on the same 200 evaluation items, for the comparison table of Lab 4.1."""
+    teacher, tok = P.load("nawras-teacher", "tiny")
+    ev = E.read_jsonl("eval_200.jsonl")
+    t = P.eval_task(teacher, tok, ev)
+    by = {L: round(sum(t["per_item"][i] for i, x in enumerate(ev) if x["lang"] == L) / sum(x["lang"] == L for x in ev), 3)
+          for L in ("en", "msa", "gulf")}
+    dump(RUNS / "distil" / "teacher.json", {"exact": round(t["exact"], 3), "by_lang": by, "valid": round(t["valid"], 3),
+                                            "per_item": t["per_item"]})
+    print("teacher", round(t["exact"], 3), by, flush=True)
+
+
+PARTS = {"mixtures": part_mixtures, "sft": part_sft, "dpo": part_dpo, "hacked": part_hacked,
+         "safety": part_safety, "archive": part_archive, "curves": part_curves, "cpt": part_cpt,
+         "cpt_noreplay": part_cpt_noreplay, "cpt_sft": part_cpt_sft, "distil": part_distil, "distil_teacher": part_distil_teacher,
          "traces": part_traces, "adapters": part_adapters}
 
 def clean_adapters() -> None:

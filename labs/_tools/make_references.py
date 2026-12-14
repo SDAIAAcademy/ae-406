@@ -32,8 +32,9 @@ PICK = {
                                     "report": g["report"]},
     "D1_4_memory": lambda g: {"sizes": g["sizes"], "table": {r["model"]: r for r in g["rows"]},
                               "grid": {f"{r['model']}|{r['method']}|{r['shard']}": r["GB per GPU"] for r in g["grid"]}},
-    "D2_2_settings": lambda g: {"verdicts": g["verdicts"]},
-    "D2_3_regressions": lambda g: {k: g[k] for k in ("g_base", "g_tuned", "g_delta", "s_base", "s_tuned", "s_delta")},
+    "D2_1_continued_pretraining": lambda g: {k: g[k] for k in ("before", "d_all", "d_gulf", "pays")},
+    "D2_2_learning_curves": lambda g: {"rows": g["rows"], "fit": [g["a"], g["b"]], "plan": g["plan"]},
+    "D2_3_safety_shares": lambda g: {"rows": g["rows"], "chosen": g["chosen"]},
     "D2_4_sharded_run": lambda g: {"times": {str(k): v for k, v in g["times"].items()}, "shares": g["shares"],
                                    "cost_now": g["cost_now"]},
     "D3_1_preference_pairs": lambda g: {"usable": [e["id"] for e in g["kept"]]},
@@ -45,7 +46,8 @@ PICK = {
     "D4_4_slices": lambda g: {"slices": {k: g["R"][k] for k in ("candidate", "base")}},
 }
 NAMES = {"D1_1_baselines": "d1_1", "D1_2_mixtures": "d1_2", "D1_3_teacher_data": "d1_3", "D1_4_memory": "d1_4",
-         "D2_2_settings": "d2_2", "D2_3_regressions": "d2_3", "D2_4_sharded_run": "d2_4", "D3_1_preference_pairs": "d3_1", "D3_2_dpo": "d3_2",
+         "D2_1_continued_pretraining": "d2_1", "D2_2_learning_curves": "d2_2", "D2_3_safety_shares": "d2_3",
+         "D2_4_sharded_run": "d2_4", "D3_1_preference_pairs": "d3_1", "D3_2_dpo": "d3_2",
          "D3_3_verifiable_reward": "d3_3", "D3_4_reward_hacking": "d3_4", "D4_2_trace_tuning": "d4_2",
          "D4_3_merging": "d4_3", "D4_4_slices": "d4_4"}
 

@@ -48,22 +48,22 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 
 | | Session | Lab | File |
 |---|---|---|---|
-| 1.1 | Day 1 · Session 1 | Baselines and the gap | [`D1_1_baselines.ipynb`](labs/D1_1_baselines.ipynb) |
-| 1.2 | Day 1 · Session 2 | Three mixtures | [`D1_2_mixtures.ipynb`](labs/D1_2_mixtures.ipynb) |
-| 1.3 | Day 1 · Session 3 | Teacher examples | [`D1_3_teacher_data.ipynb`](labs/D1_3_teacher_data.ipynb) |
-| 1.4 | Day 1 · Session 4 | Memory budget | [`D1_4_memory.ipynb`](labs/D1_4_memory.ipynb) |
-| 2.1 | Day 2 · Session 1 | Full or adapter | [`D2_1_full_vs_adapter.ipynb`](labs/D2_1_full_vs_adapter.ipynb) |
-| 2.2 | Day 2 · Session 2 | Settings from logs | [`D2_2_settings.ipynb`](labs/D2_2_settings.ipynb) |
-| 2.3 | Day 2 · Session 3 | What got worse | [`D2_3_regressions.ipynb`](labs/D2_3_regressions.ipynb) |
-| 2.4 | Day 2 · Session 4 | Read a sharded run | [`D2_4_sharded_run.ipynb`](labs/D2_4_sharded_run.ipynb) |
-| 3.1 | Day 3 · Session 1 | Pairs from edits | [`D3_1_preference_pairs.ipynb`](labs/D3_1_preference_pairs.ipynb) |
-| 3.2 | Day 3 · Session 2 | Short DPO | [`D3_2_dpo.ipynb`](labs/D3_2_dpo.ipynb) |
-| 3.3 | Day 3 · Session 3 | Reward and loop | [`D3_3_verifiable_reward.ipynb`](labs/D3_3_verifiable_reward.ipynb) |
-| 3.4 | Day 3 · Session 4 | Repair a reward | [`D3_4_reward_hacking.ipynb`](labs/D3_4_reward_hacking.ipynb) |
-| 4.1 | Day 4 · Session 1 | Distil | [`D4_1_distil.ipynb`](labs/D4_1_distil.ipynb) |
-| 4.2 | Day 4 · Session 2 | Trace tuning | [`D4_2_trace_tuning.ipynb`](labs/D4_2_trace_tuning.ipynb) |
-| 4.3 | Day 4 · Session 3 | Merge | [`D4_3_merging.ipynb`](labs/D4_3_merging.ipynb) |
-| 4.4 | Day 4 · Session 4 | Four slices | [`D4_4_slices.ipynb`](labs/D4_4_slices.ipynb) |
+| 1.1 | Day 1 · Session 1 | Baselines and the gap | [`D1_1_baselines.ipynb`](labs/D1_1_baselines.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_1_baselines.ipynb) |
+| 1.2 | Day 1 · Session 2 | Three mixtures | [`D1_2_mixtures.ipynb`](labs/D1_2_mixtures.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_2_mixtures.ipynb) |
+| 1.3 | Day 1 · Session 3 | Teacher examples | [`D1_3_teacher_data.ipynb`](labs/D1_3_teacher_data.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_3_teacher_data.ipynb) |
+| 1.4 | Day 1 · Session 4 | Memory budget | [`D1_4_memory.ipynb`](labs/D1_4_memory.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D1_4_memory.ipynb) |
+| 2.1 | Day 2 · Session 1 | Full or adapter | [`D2_1_full_vs_adapter.ipynb`](labs/D2_1_full_vs_adapter.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_1_full_vs_adapter.ipynb) |
+| 2.2 | Day 2 · Session 2 | Settings from logs | [`D2_2_settings.ipynb`](labs/D2_2_settings.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_2_settings.ipynb) |
+| 2.3 | Day 2 · Session 3 | What got worse | [`D2_3_regressions.ipynb`](labs/D2_3_regressions.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_3_regressions.ipynb) |
+| 2.4 | Day 2 · Session 4 | Read a sharded run | [`D2_4_sharded_run.ipynb`](labs/D2_4_sharded_run.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_4_sharded_run.ipynb) |
+| 3.1 | Day 3 · Session 1 | Pairs from edits | [`D3_1_preference_pairs.ipynb`](labs/D3_1_preference_pairs.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_1_preference_pairs.ipynb) |
+| 3.2 | Day 3 · Session 2 | Short DPO | [`D3_2_dpo.ipynb`](labs/D3_2_dpo.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_2_dpo.ipynb) |
+| 3.3 | Day 3 · Session 3 | Reward and loop | [`D3_3_verifiable_reward.ipynb`](labs/D3_3_verifiable_reward.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_3_verifiable_reward.ipynb) |
+| 3.4 | Day 3 · Session 4 | Repair a reward | [`D3_4_reward_hacking.ipynb`](labs/D3_4_reward_hacking.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_4_reward_hacking.ipynb) |
+| 4.1 | Day 4 · Session 1 | Distil | [`D4_1_distil.ipynb`](labs/D4_1_distil.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_1_distil.ipynb) |
+| 4.2 | Day 4 · Session 2 | Trace tuning | [`D4_2_trace_tuning.ipynb`](labs/D4_2_trace_tuning.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_2_trace_tuning.ipynb) |
+| 4.3 | Day 4 · Session 3 | Merge | [`D4_3_merging.ipynb`](labs/D4_3_merging.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_3_merging.ipynb) |
+| 4.4 | Day 4 · Session 4 | Four slices | [`D4_4_slices.ipynb`](labs/D4_4_slices.ipynb) · [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D4_4_slices.ipynb) |
 <!-- /academy:labs -->
 
 ## Capstone

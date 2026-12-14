@@ -64,23 +64,24 @@ print("one tokeniser for both:", student.config.vocab_size == teacher.config.voc
 # %% [markdown]
 # ## 2 · One position, two targets (5')
 #
-# Take one kept answer and find the answer position where the teacher is least sure. Sequence-level distillation
-# trains the student on the one token the teacher wrote there. Token-level distillation trains it on the whole
-# distribution, softened by a temperature T: `softmax(logits / T)`.
+# Take pool request PL-0001: three months («ثلاث شهور») of marine works, in Gulf dialect. The teacher's answer says
+# 14 days and failed the grader. Look at the position where the teacher writes the first digit of the duration.
+# Sequence-level distillation trains the student on the one token the teacher wrote there. Token-level distillation
+# trains it on the whole distribution, softened by a temperature T: `softmax(logits / T)`.
 #
 # ✏️ **Exercise** · Write `soften(logits, T)` and print the teacher's five most likely tokens at that position, at
 # T = 1 and T = 2.
 
 # %%
-ids, labels, mask = P.collate(P.encode_pairs(tok, KEPT[:1]), tok.pad_id)
+ROW = next(r for r in ROWS if r["id"] == "PL-0001")
+ids, labels, mask = P.collate(P.encode_pairs(tok, [(ROW["text"], ROW["answer"])]), tok.pad_id)
 with torch.no_grad():
     t_logits = teacher(input_ids=ids, attention_mask=mask).logits[0, :-1]
-answer_pos = (labels[0, 1:] != -100).nonzero().flatten()
-top1 = F.softmax(t_logits[answer_pos], -1).max(-1).values
-pos = answer_pos[top1.argmin()].item()
-print("answer:", KEPT[0][1])
-print("least sure at answer token", (answer_pos == pos).nonzero().item(), "| teacher wrote:",
-      repr(tok.tok.id_to_token(labels[0, pos + 1].item())))
+ans = tok.answer_ids(ROW["answer"])
+k = next(j for j in range(len(ans)) if tok.decode(ans[:j]).endswith('"days":'))
+pos = len(tok.prompt_ids(ROW["text"])) + k - 1          # this position predicts the first digit of "days"
+print("teacher's answer:", ROW["answer"], "| kept:", ROW["kept"])
+print("teacher wrote:", repr(tok.tok.id_to_token(labels[0, pos + 1].item())))
 
 
 def soften(logits, T):

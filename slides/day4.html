@@ -49,7 +49,7 @@
     <tr class="hl"><td>Teacher, T = 2</td><td class="num">0.457</td><td class="num">0.227</td><td class="num">0.069</td><td class="num">0.030</td><td class="num">0.217</td></tr>
   </table>
   <p class="small mt-s">A Gulf-dialect request for three months of marine works. The teacher wrote 14 days, which is wrong, yet it gave the right first digit, "9", almost one chance in five. Copying the written answer throws that away.</p>
-  <aside class="notes"><p>Measured with the course's teacher on pool request PL-0001 (runs/distil/teacher_answers.jsonl), at the first digit of the "days" field, teacher-forced on its own answer. The tokeniser writes numbers digit by digit, so "1" starts 14 and "9" starts 90. This answer failed the grader and is not in the kept set; the point is what one answer hides. Hinton, Vinyals and Dean (2015) trained students on these softened probabilities: they tell the student which wrong answers are nearly right.</p></aside>
+  <aside class="notes"><p>Measured with the course's teacher on pool request PL-0001 (runs/distil/teacher_answers.jsonl), at the first digit of the "days" field, teacher-forced on its own answer. The tokeniser writes numbers digit by digit, so "1" starts 14 and "9" starts 90. This answer failed the grader and is not in the kept set; the point is what one answer hides. Lab 4.1 step 2 prints the same position. Hinton, Vinyals and Dean (2015) trained students on these softened probabilities: they tell the student which wrong answers are nearly right.</p></aside>
 </section>
 
 <section class="slide" id="temperature" data-lo="LO5">

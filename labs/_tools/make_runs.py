@@ -384,7 +384,7 @@ def part_archive() -> None:
 # ---------------------------------------------------------------------------------------------
 # Lab 2.2: learning curves, the same recipe on growing subsets of the labelled records
 
-CURVE_SIZES = [100, 300, 900, 2700]
+CURVE_SIZES = [100, 300, 900]
 CURVE_START, CURVE_LR, CURVE_EPOCHS, CURVE_MIN_STEPS = "nawras-cpt", 1e-3, 3, 200
 
 

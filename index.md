@@ -216,4 +216,4 @@ A post-trained small model for one permits task or a public dataset, trained on 
 
 SDAIA Academy · AI Engineering Track · Post-Training Open Models on Domain Data
 
-Course version 2027.1.0 · engine 1.0.2 · built 2026-12-14 · commit b310887
+Course version 2027.1.0 · engine 1.0.4 · built 2026-12-14 · commit b310887

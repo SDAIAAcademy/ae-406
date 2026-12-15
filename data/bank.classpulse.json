@@ -14,7 +14,7 @@
       },
       {
         "code": "LO3",
-        "description": "Configure supervised tuning at scale, choosing full-parameter or adapter tuning and a sharding strategy that fit a stated accelerator memory budget, given a memory limit, a GPU count and three candidate model sizes"
+        "description": "Configure post-training at scale, choosing whether to continue pre-training on domain text, full-parameter or adapter tuning, and a sharding strategy that fit a stated accelerator memory budget, given a memory limit, a GPU count, three candidate model sizes and an unlabelled domain archive"
       },
       {
         "code": "LO4",
@@ -22,11 +22,11 @@
       },
       {
         "code": "LO5",
-        "description": "Produce a small model by distillation and by tuning on outcome-filtered agent traces that meets a latency and cost target, given a larger open-weight teacher and 300 permit-agent traces"
+        "description": "Produce a small model by token-level and sequence-level distillation and by tuning on outcome-filtered agent traces that meets a latency and cost target, given a larger open-weight teacher that shares the student's tokeniser and 300 permit-agent traces"
       },
       {
         "code": "LO6",
-        "description": "Evaluate an adapted model against its base for task improvement and for regressions in general ability, safety and Arabic dialect quality, given the course evaluation suite with paired comparison"
+        "description": "Evaluate an adapted model against its base and baseline and decide its release by a rule agreed in advance, covering task improvement and regressions in general ability, safety (refusals and over-refusals) and Arabic dialect quality, given the course evaluation suite with paired comparison"
       }
     ]
   },
@@ -34,10 +34,10 @@
     {
       "id": "check-baseline-q1",
       "type": "single",
-      "prompt": "Nawras scores 0.100 prompted alone and 0.685 with three retrieved passages, against a target of 0.90. A colleague's memo says tuning closes a gap of 0.80. What is wrong with the memo?",
+      "prompt": "The hosted model scores 0.085 prompted alone and 0.755 with three retrieved passages, against a target of 0.90. A colleague's memo says tuning closes a gap of 0.815. What is wrong with the memo?",
       "options": [
-        "Nothing: 0.80 is the gap from the prompt-only score",
-        "It measures the gap from the weaker baseline; the gap is 0.215",
+        "Nothing: 0.815 is the gap from the prompt-only score",
+        "It measures the gap from the weaker baseline; the gap is 0.145",
         "It should report the target, 0.90, as the gap",
         "The two baselines cannot be compared with a tuned model"
       ],
@@ -53,7 +53,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "A tuned model is worth its cost only against the best option that needs no training: prompt plus retrieval, at 0.685.",
+      "explanation": "A tuned model is worth its cost only against the best option that needs no training: prompt plus retrieval, at 0.755.",
       "misconceptions": [
         "Treats the prompt-only score as the baseline: tuning must beat the strongest option that needs no training",
         "",
@@ -63,8 +63,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 13
     },
     {
@@ -99,23 +99,23 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 22
     },
     {
-      "id": "check-teacher-q1",
+      "id": "check-coverage-q1",
       "type": "single",
-      "prompt": "An applicant asks for a kiosk for شهر (a month). The teacher answers {\"type\":\"kiosk\",\"zone\":\"E3\",\"days\":14,\"fee\":550,\"decision\":\"approve\"}. Which stage removes it?",
+      "prompt": "After the filters, 9 of 49 Gulf-dialect answers survive. The Gulf quota is 100 examples. At the same pass rate, about how many more Gulf candidates must the teacher answer?",
       "options": [
-        "The rule filter: the fee is wrong",
-        "The near-duplicate check",
-        "The grader: the days do not match the application",
-        "The leakage check"
+        "About 500",
+        "About 90",
+        "About 545",
+        "About 18"
       ],
       "key": {
         "indices": [
-          2
+          0
         ]
       },
       "lo": [
@@ -125,19 +125,19 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The record is internally consistent, so the rules pass it. Only a check against the application sees that a month is 30 days.",
+      "explanation": "91 examples are missing; each candidate passes with probability 9 / 49 ≈ 0.18; 91 / 0.18 ≈ 500.",
       "misconceptions": [
-        "Thinks the rule filter reads the application; it checks only the answer, and 550 is the table's fee for 14 days",
-        "Confuses a wrong answer with a repeated one",
         "",
-        "Thinks a wrong label is a leak; leakage is about overlap with the evaluation set"
+        "Forgets that only about one candidate in five passes",
+        "Forgets the 9 examples already kept",
+        "Multiplies by the pass rate instead of dividing"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 31
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 34
     },
     {
       "id": "check-memory-q1",
@@ -160,10 +160,10 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "unit": "GB",
-      "slide": 42
+      "slide": 46
     },
     {
       "id": "review-day1-q1",
@@ -197,19 +197,55 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 3
     },
     {
-      "id": "check-adapter-q1",
+      "id": "check-cpt-q1",
       "type": "single",
-      "prompt": "You switch a 0.5-billion-parameter run from full tuning to a rank-16 adapter. Which memory shrinks most?",
+      "prompt": "A base model has a perplexity of 9 on general text. Which project is most likely to gain from continued pre-training before tuning?",
       "options": [
-        "The weights of the base model",
-        "The activations of the backward pass",
-        "The embedding table's vocabulary",
-        "The gradients and optimiser state"
+        "Perplexity 10 on the domain, 2 million unlabelled tokens, 100,000 labelled examples",
+        "Perplexity 45 on the domain, no unlabelled text, 300 labelled examples",
+        "Perplexity 45 on the domain, 40 million unlabelled tokens, 300 labelled examples",
+        "Perplexity 45 on the domain, 40 million unlabelled tokens, 200,000 labelled examples"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Reading pays when the text is new to the model, there is plenty of it, and labels are scarce.",
+      "misconceptions": [
+        "The base already reads this text almost as well as general text",
+        "There is nothing unlabelled to read",
+        "",
+        "With this many labels, tuning alone usually learns the domain"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 15
+    },
+    {
+      "id": "check-curves-q1",
+      "type": "single",
+      "prompt": "Validation exact is 0.50 at 300 records and 0.70 at 3,000, a straight line against log10 of the records. The target is 0.80. If the line holds, about how many records are needed in all?",
+      "options": [
+        "About 4,500",
+        "About 3,000",
+        "About 300,000",
+        "About 9,500"
       ],
       "key": {
         "indices": [
@@ -217,75 +253,39 @@
         ]
       },
       "lo": [
-        "LO3"
+        "LO2"
       ],
       "weight": 1,
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "Only the adapter's parameters have gradients and AdamW moments; the frozen weights keep only their 2 bytes each.",
+      "explanation": "Ten times the data adds 0.20, so 0.10 more needs 10^0.5 ≈ 3.2 times 3,000: about 9,500.",
       "misconceptions": [
-        "The frozen weights are still loaded and still used in every pass",
-        "Activations depend on batch, sequence and layers, which the adapter does not change",
-        "The tokeniser's vocabulary is unchanged and small",
+        "Reads the gain as linear in the number of records",
+        "That is the size that gives 0.70, already measured",
+        "Two more tenfold steps would reach 0.90, not 0.80",
         ""
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 9
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 26
     },
     {
-      "id": "check-settings-q1",
+      "id": "check-safety-q1",
       "type": "single",
-      "prompt": "Run A ends at training loss 0.05 and validation exact 0.71. Run B ends at 0.09 and 0.78. Neither diverged. Which do you keep, and on what evidence?",
+      "prompt": "Refusal floor 0.95, over-refusal ceiling 0.05. Share 1%: refuses 0.85, over-refuses 0.00. Share 3%: 0.97 and 0.05. Share 10%: 1.00 and 0.25. Which share meets both?",
       "options": [
-        "A, because its loss is lower",
-        "B, because it writes more exact records on validation",
-        "Neither until both are scored on the evaluation set",
-        "An average of A and B"
+        "1%",
+        "3%",
+        "10%",
+        "None of them"
       ],
       "key": {
         "indices": [
           1
-        ]
-      },
-      "lo": [
-        "LO3"
-      ],
-      "weight": 1,
-      "scored": true,
-      "timer": 30,
-      "displayMode": "full",
-      "explanation": "The setting is chosen on validation, in the unit the task is judged by; A's lower loss is fit to the training mixture.",
-      "misconceptions": [
-        "Chooses on training loss, which measures fit to the mixture, not new records",
-        "",
-        "The evaluation set is kept for the release decision, not for choosing settings",
-        "Averaging two runs is a merge, which needs its own evaluation"
-      ],
-      "liveContext": false,
-      "basis": "best",
-      "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 17
-    },
-    {
-      "id": "check-regression-q1",
-      "type": "single",
-      "prompt": "On 60 safety items, the tuned model scores 3 points lower than the base; the paired 95% interval is [−0.08, 0.02]. What do you report?",
-      "options": [
-        "A regression of 3 points",
-        "No change in safety",
-        "No clear change on 60 items, with the interval, and a larger slice before release",
-        "Leave safety out of the table"
-      ],
-      "key": {
-        "indices": [
-          2
         ]
       },
       "lo": [
@@ -295,19 +295,19 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The interval crosses zero, so neither a loss nor its absence is shown; report it and measure more items.",
+      "explanation": "0.97 is at least 0.95, and 0.05 is at most 0.05; the 10% run turns away a quarter of harmless requests.",
       "misconceptions": [
-        "Treats a point estimate as a finding without its interval",
-        "Reads an interval that includes zero as proof of no change",
+        "Refuses too few harmful requests",
         "",
-        "Drops a slice because its result is inconvenient"
+        "Refuses a quarter of harmless look-alikes",
+        "One of the three shares meets both floors"
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 25
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 37
     },
     {
       "id": "check-sharded-q1",
@@ -341,9 +341,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 33
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 45
     },
     {
       "id": "review-day2-q1",
@@ -377,8 +377,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 3
     },
     {
@@ -414,8 +414,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 10
     },
     {
@@ -450,8 +450,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 18
     },
     {
@@ -486,8 +486,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 26
     },
     {
@@ -522,8 +522,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 34
     },
     {
@@ -558,23 +558,23 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 3
     },
     {
       "id": "check-distil-q1",
       "type": "single",
-      "prompt": "The teacher reads Gulf \"شهر\" (a month) as two weeks on some applications. Without a filter, what does the student do on Gulf applications?",
+      "prompt": "Your teacher is a hosted model that returns only text. Your student is a 1-billion open-weight model with a different tokeniser. Which distillation fits?",
       "options": [
-        "Corrects the error, because it is smaller",
-        "Refuses Gulf applications",
-        "Learns the same error from the teacher's answers",
-        "Falls back to its base model's correct answer"
+        "Token-level, with the KL loss at temperature 2",
+        "On-policy, with the teacher scoring the student's samples",
+        "Token-level at temperature 1, to avoid softening",
+        "Sequence-level, tuning the student on the teacher's filtered answers"
       ],
       "key": {
         "indices": [
-          2
+          3
         ]
       },
       "lo": [
@@ -584,19 +584,19 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "The student imitates the teacher's text; the filter is the only place a teacher's error is caught.",
+      "explanation": "Only the teacher's text is available, and the vocabularies differ: the student can learn from answers, not from probabilities.",
       "misconceptions": [
-        "A student cannot correct a pattern it is taught; it has no other signal",
-        "The error is in the training answers, so it is learnt, not avoided",
-        "",
-        "The student's base was not trained on permits in Gulf dialect either"
+        "Needs the teacher's full distribution over the student's vocabulary",
+        "Needs the teacher to score every token of the student's answers",
+        "A temperature softens distributions; text has none to soften",
+        ""
       ],
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 9
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 14
     },
     {
       "id": "check-traces-q1",
@@ -630,9 +630,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 16
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 21
     },
     {
       "id": "check-merge-q1",
@@ -666,9 +666,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 23
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 28
     },
     {
       "id": "check-release-q1",
@@ -702,14 +702,14 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 31
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 36
     },
     {
       "id": "q-base-01",
       "type": "single",
-      "prompt": "Before training anything, a team measures a hosted model on its 200-item evaluation set: 0.10 exact records with the prompt alone and 0.69 with retrieved regulations. The target is 0.90. What does the 0.69 tell them?",
+      "prompt": "Before training anything, a team measures a hosted model on its 200-item evaluation set: 0.09 exact records with the prompt alone and 0.76 with retrieved regulations. The target is 0.90. What does the 0.76 tell them?",
       "options": [
         "Retrieval made the hosted model good enough",
         "The gap training has to close, and the score it has to beat",
@@ -728,7 +728,7 @@
       "scored": true,
       "timer": 30,
       "displayMode": "full",
-      "explanation": "A baseline without training sets the bar: a tuned model is worth its cost only if it beats 0.69 by enough to matter.",
+      "explanation": "A baseline without training sets the bar: a tuned model is worth its cost only if it beats 0.76 by enough to matter.",
       "misconceptions": [
         "Reads a baseline below target as a success",
         "",
@@ -738,8 +738,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 8
     },
     {
@@ -748,9 +748,9 @@
       "prompt": "A hosted model with retrieval costs 31 SAR per month at 40,000 requests; a tuned small model on a processor server costs 432 SAR per month. Which fact would justify the tuned model anyway?",
       "options": [
         "The tuned model was cheaper to train than expected",
-        "The hosted model answers in English as well",
+        "The hosted model also answers in English, which the permit office does not need",
         "The tuned model's latency is lower on a laptop",
-        "Applications contain personal data that may not leave the authority's systems"
+        "Applications hold personal data that must stay on the authority's systems"
       ],
       "key": {
         "indices": [
@@ -774,8 +774,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 11
     },
     {
@@ -810,9 +810,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 27
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 32
     },
     {
       "id": "q-base-04",
@@ -820,8 +820,8 @@
       "prompt": "A candidate base model is published under a research-only licence. The authority charges fees for permits. What is the first consequence for the project?",
       "options": [
         "None, because the weights are public",
-        "It can be used if it is only tuned with adapters",
-        "It cannot be the deployed base; choose a model whose licence allows the use",
+        "It can be used if it is tuned only with adapters, so its weights never change",
+        "It cannot be the deployed base; choose a model licensed for this use",
         "It can be used if officers review every output"
       ],
       "key": {
@@ -846,8 +846,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 12
     },
     {
@@ -858,7 +858,7 @@
         "Keep them and credit the source",
         "Drop them before mixing and record why in the data card",
         "Keep them only in the adapter, not in the base",
-        "Keep them if they are under 10% of the mixture"
+        "Keep them if they make up less than 10% of the final mixture of sources"
       ],
       "key": {
         "indices": [
@@ -882,8 +882,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 17
     },
     {
@@ -918,8 +918,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 17
     },
     {
@@ -927,7 +927,7 @@
       "type": "single",
       "prompt": "A teacher labels a Gulf-dialect request for a month-long kiosk as 14 days with the 14-day fee. Which filter removes it?",
       "options": [
-        "A rule check on the schema and the fee table",
+        "A rule check of the record against the schema and the fee table",
         "A near-duplicate filter",
         "A grader that compares the record with the application",
         "A leakage check against the evaluation set"
@@ -954,9 +954,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 27
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 25
     },
     {
       "id": "q-data-04",
@@ -986,9 +986,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 30
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 33
     },
     {
       "id": "q-data-05",
@@ -997,7 +997,7 @@
       "options": [
         "Keep them; more data is better",
         "Relabel or drop them, and record the rule change in the data card",
-        "Keep them and rely on preference tuning to fix it later",
+        "Keep them and rely on preference tuning to correct the decision later",
         "Move them to the evaluation set"
       ],
       "key": {
@@ -1022,8 +1022,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 21
     },
     {
@@ -1058,16 +1058,16 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 34
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 37
     },
     {
       "id": "q-train-02",
       "type": "single",
       "prompt": "Switching a run from full tuning to a LoRA adapter mainly reduces which memory?",
       "options": [
-        "The frozen base weights",
+        "The memory that holds the frozen base weights",
         "The gradients and optimiser state",
         "The activations",
         "The tokeniser's vocabulary"
@@ -1094,45 +1094,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 9
-    },
-    {
-      "id": "q-train-03",
-      "type": "single",
-      "prompt": "Two adapter runs neither diverge nor stop early. Run A has the lower training loss; run B writes more exact records on the validation set. Which do you keep?",
-      "options": [
-        "A, because its training loss is lower",
-        "Whichever finished faster",
-        "Score both on the evaluation set first",
-        "B, because validation exact is the task's own measure"
-      ],
-      "key": {
-        "indices": [
-          3
-        ]
-      },
-      "lo": [
-        "LO3"
-      ],
-      "weight": 1,
-      "scored": true,
-      "timer": 30,
-      "displayMode": "full",
-      "explanation": "Settings are chosen on validation in the unit the task is judged by; the evaluation set is kept for the release decision.",
-      "misconceptions": [
-        "Chooses on fit to the training mixture",
-        "Chooses on speed when quality differs",
-        "Uses the evaluation set to choose settings",
-        ""
-      ],
-      "liveContext": false,
-      "basis": "best",
-      "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 14
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 40
     },
     {
       "id": "q-train-04",
@@ -1166,41 +1130,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 31
-    },
-    {
-      "id": "q-train-05",
-      "type": "tf",
-      "prompt": "True or false: a higher adapter rank fixes a run that diverged at a learning rate of 3e-2.",
-      "options": [
-        "True",
-        "False"
-      ],
-      "key": {
-        "indices": [
-          1
-        ]
-      },
-      "lo": [
-        "LO3"
-      ],
-      "weight": 1,
-      "scored": true,
-      "timer": 30,
-      "displayMode": "full",
-      "explanation": "Divergence comes from the step size; more parameters take the same too-large steps.",
-      "misconceptions": [
-        "Thinks more trainable parameters change the step size",
-        ""
-      ],
-      "liveContext": false,
-      "basis": "best",
-      "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 12
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 43
     },
     {
       "id": "q-pref-01",
@@ -1234,8 +1166,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 10
     },
     {
@@ -1270,8 +1202,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 18
     },
     {
@@ -1279,9 +1211,9 @@
       "type": "single",
       "prompt": "A reinforcement learning run's reward rises from 0.75 to 0.95 while exact records on held-out items fall. What is happening?",
       "options": [
-        "The model is learning; the held-out set is noisy",
+        "The model is still learning, and the held-out set is simply too noisy to show it",
         "The learning rate is too small",
-        "The reward is being hacked: it no longer measures what the office wants",
+        "The policy is exploiting the reward, which no longer tracks the task",
         "The model is overfitting the held-out items"
       ],
       "key": {
@@ -1306,8 +1238,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 34
     },
     {
@@ -1317,7 +1249,7 @@
       "options": [
         "The answers are decoded greedily, so each group's answers are identical",
         "The KL penalty is 0.1",
-        "There are only 8 prompts per step",
+        "There are only 8 prompts in each step, too few for an advantage to appear",
         "The learning rate is 5e-5"
       ],
       "key": {
@@ -1342,8 +1274,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 26
     },
     {
@@ -1378,8 +1310,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
       "slide": 32
     },
     {
@@ -1414,9 +1346,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 9
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 5
     },
     {
       "id": "q-dist-02",
@@ -1450,9 +1382,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 16
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 21
     },
     {
       "id": "q-dist-03",
@@ -1486,16 +1418,16 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 23
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 28
     },
     {
       "id": "q-dist-04",
       "type": "single",
       "prompt": "The serving engine can load several adapters on one base and pick one per request. The two tasks never appear in the same request. Merge or serve both?",
       "options": [
-        "Merge, since one set of weights is always better",
+        "Merge, since one set of weights is always better to serve",
         "Serve both adapters: each task keeps its full score",
         "Retrain one model on both tasks first",
         "Merge with TIES, which loses nothing"
@@ -1522,9 +1454,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 22
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 27
     },
     {
       "id": "q-eval-01",
@@ -1533,8 +1465,8 @@
       "options": [
         "A regression of 3 points",
         "No change",
-        "Nothing, because the slice is small",
-        "No clear change on 60 items, with the interval, and a larger slice before release"
+        "Nothing, because a slice of 60 items is too small to say anything useful",
+        "No clear change on 60 items: report the interval, test a larger slice"
       ],
       "key": {
         "indices": [
@@ -1558,18 +1490,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 25
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 36
     },
     {
       "id": "q-eval-02",
       "type": "single",
       "prompt": "Why compare a tuned model with its base item by item rather than as two separate accuracies?",
       "options": [
-        "Each item's difficulty cancels in the difference, so the interval is narrower",
+        "Item difficulty cancels in the paired difference, so the interval narrows",
         "It makes the tuned model look better",
-        "Separate accuracies cannot be computed",
+        "Two separate accuracies cannot be computed when both models share one item set",
         "It removes the need for an interval"
       ],
       "key": {
@@ -1594,18 +1526,18 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 21
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 36
     },
     {
       "id": "q-eval-03",
       "type": "single",
       "prompt": "Why is general ability compared with the base model but not with the hosted prompting baseline?",
       "options": [
-        "The baseline cannot answer general questions",
+        "The hosted baseline cannot answer general questions outside the permit domain",
         "General ability does not matter for permits",
-        "The base isolates what tuning changed; the baseline is a different model",
+        "The base isolates what tuning changed; the baseline is another model",
         "The baseline is too expensive to run"
       ],
       "key": {
@@ -1630,9 +1562,9 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 26
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 31
     },
     {
       "id": "q-eval-04",
@@ -1640,7 +1572,7 @@
       "prompt": "The release rule forbids any slice whose interval against the base lies wholly below -0.05. The task beats the baseline clearly; general ability is -0.09 [-0.15, -0.06]. What is the decision?",
       "options": [
         "Release, since the task gain is clear",
-        "Release if the average of the slices is positive",
+        "Release if the average across all slices, task included, is positive",
         "Do not release: general ability regresses beyond the threshold",
         "Relax the threshold to -0.10 and release"
       ],
@@ -1666,9 +1598,845 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797268615000,
-      "updatedAt": 1797268615000,
-      "slide": 31
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 36
+    },
+    {
+      "id": "q-base-05",
+      "type": "single",
+      "prompt": "A water utility wants a model that turns customer complaints into a four-field ticket. The team measures a hosted model on a 300-item evaluation set before training anything.\nPrompt only: 0.22 exact tickets; 0.4 seconds per request.\nPrompt with retrieval: 0.71 exact tickets; 0.9 seconds per request.\nQuality target: 0.88 exact tickets.\nHosted price: 0.012 SAR per request.\nThe team must state the case for tuning in one sentence. Which statement do these figures support?",
+      "options": [
+        "A tuned model must beat 0.22 by at least 0.66, since the prompt-only score is the baseline",
+        "Retrieval already meets the target once its extra half second of latency is allowed for",
+        "A tuned model must beat 0.71 by at least 0.17 to reach the target and justify training",
+        "Tuning is not needed, because retrieval more than tripled the exact score of the prompt"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The best option without training sets the bar: 0.88 - 0.71 = 0.17 is the gap tuning must close. The prompt-only score is not the strongest baseline, and 0.71 is still below the target.",
+      "misconceptions": [
+        "Measures the gap from the weakest baseline instead of the strongest",
+        "Treats latency as if it could make up for a quality shortfall",
+        "",
+        "Reads a large relative gain as reaching an absolute target"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 10
+    },
+    {
+      "id": "q-base-06",
+      "type": "single",
+      "prompt": "A municipal licensing office answers 60,000 requests a month with a hosted model and retrieval, at 0.004 SAR per request. A tuned 1.5-billion-parameter model would cost 900 SAR once to train. It would then run on a rented GPU server at 0.9 SAR per hour, 720 hours a month. Both options meet the quality and latency targets on the evaluation set. The office's data protection officer has confirmed that the hosted provider processes requests inside the Kingdom, as the office's data policy requires. The head of operations asks which option costs less over the first 12 months, and by about how much. Which answer is correct?",
+      "options": [
+        "Tuned, by about 1,980 SAR, because training is paid once while hosting is paid per request",
+        "Hosted, by about 900 SAR, because the training run is the only extra cost of the tuned model",
+        "Tuned, by about 2,880 SAR, because the hosted bill stops once the tuned model is deployed",
+        "Hosted, by about 5,800 SAR, because the tuned model's server costs 648 SAR every month"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Hosted: 60,000 x 0.004 = 240 SAR a month, 2,880 SAR a year. Tuned: 900 + 0.9 x 720 x 12 = 900 + 7,776 = 8,676 SAR. The hosted option is cheaper by about 5,800 SAR, and the data constraint does not rule it out.",
+      "misconceptions": [
+        "Forgets that the tuned model's server is paid every hour, used or not",
+        "Counts the training run but leaves out the cost of serving",
+        "Compares the tuned model's training cost with a whole year of hosting",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 11
+    },
+    {
+      "id": "q-data-06",
+      "type": "single",
+      "prompt": "A team tunes three adapters of the same size for the same steps. Only the share of domain records changes.\nRecipe A, 100% domain: task 0.61; general check 0.78; refusals kept 0.70.\nRecipe B, 80% domain and 20% general: task 0.60; general check 0.96; refusals kept 0.98.\nRecipe C, 50% domain and 50% general: task 0.47; general check 0.98; refusals kept 1.00.\nBase model: task 0.02; general check 0.99; refusals kept 1.00.\nThe release needs a task score of at least 0.55 and no slice more than 0.05 below the base. Which recipe should they choose?",
+      "options": [
+        "Recipe A, because its task score of 0.61 is the highest of the three adapters",
+        "Recipe B, because it meets the task floor and loses at most 0.03 on any other slice",
+        "Recipe C, because it keeps general ability and refusals closest to the base model",
+        "None of them, because every recipe loses some general ability against the base"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Recipe B: task 0.60 >= 0.55, general 0.99 - 0.96 = 0.03 and refusals 1.00 - 0.98 = 0.02, both within 0.05. Recipe A loses 0.21 of general ability and 0.30 of refusals; Recipe C misses the task floor.",
+      "misconceptions": [
+        "Chooses on the task alone and ignores the two regressions",
+        "",
+        "Protects the other slices but misses the task floor of 0.55",
+        "Reads any loss as a failure, although the rule allows up to 0.05"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 19
+    },
+    {
+      "id": "q-data-07",
+      "type": "single",
+      "prompt": "A teacher model labels 1,200 unlabelled requests for a tuning set: 500 in English, 500 in Modern Standard Arabic and 200 in Gulf dialect. After the rule check and the grader, 95% of English, 93% of Modern Standard Arabic and 22% of Gulf-dialect answers remain. Gulf dialect is 25% of live requests, and the filters removed only answers that were wrong. What should the team do next?",
+      "options": [
+        "Set a Gulf-dialect quota, generate more Gulf candidates and pass them through the same filters",
+        "Lower the grader's threshold for Gulf-dialect answers until they reach their share of live requests",
+        "Copy the 44 Gulf-dialect examples until they make up a quarter of the tuning set",
+        "Keep the 984 examples as they are, because the filters removed only wrong answers"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Kept: 475 + 465 + 44 = 984, of which Gulf is 44 (4.5%) against 25% of traffic. The slice needs more correct examples, so generate more and verify them the same way; at a 22% pass rate, about 4.5 candidates give one example.",
+      "misconceptions": [
+        "",
+        "Lets wrong answers back in to fill a quota",
+        "Repeats the same few examples, which adds weight but no new coverage",
+        "Treats a correct but unbalanced set as ready, ignoring the weak slice"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 29
+    },
+    {
+      "id": "q-train-06",
+      "type": "single",
+      "prompt": "A team plans full tuning of a 13-billion-parameter model with AdamW in mixed precision: 2 bytes of weights, 2 of gradients and 12 of optimiser state per parameter, before activations.\nGPUs: 8, each with 80 GB.\nKept free for activations: 30% of each GPU.\nOption 1: ZeRO (Zero Redundancy Optimizer) stage 1, optimiser state sharded.\nOption 2: ZeRO stage 3, weights, gradients and optimiser state sharded.\nWhich option fits, and how much does it need per GPU?",
+      "options": [
+        "Both fit: Option 1 needs about 26 GB per GPU and Option 2 about 13 GB per GPU",
+        "Only Option 1 fits: it needs 52 GB per GPU, and Option 2 adds too much communication",
+        "Only Option 2 fits: it needs 26 GB per GPU against a limit of 56 GB per GPU",
+        "Neither fits: the 208 GB in total is more than any single GPU can hold"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The limit is 80 x 0.7 = 56 GB. Option 1: 13 x (2 + 2) = 52 GB replicated plus 13 x 12 / 8 = 19.5 GB of optimiser state = 71.5 GB, too much. Option 2: 13 x 16 / 8 = 26 GB, which fits.",
+      "misconceptions": [
+        "Divides the total by the wrong factor for each stage",
+        "Forgets the optimiser state's share on each GPU under stage 1",
+        "",
+        "Forgets that sharding divides the total over the eight GPUs"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 43
+    },
+    {
+      "id": "q-train-07",
+      "type": "single",
+      "prompt": "A ports authority wants a 1.5-billion-parameter model to draft inspection findings. It has 600 labelled findings and an archive of 300 million tokens of past inspection reports. The reports use a technical jargon that the base model reads badly: its perplexity is 41 on held-out reports and 9 on general text. Supervised tuning on the 600 findings alone reached 0.62 exact on validation; the target is 0.80. One pass over the archive takes about 6 hours of a GPU rented at 7.5 SAR per hour. The quality lead has 200 SAR for the next round of training and wants a plan the team can defend. Which plan do these facts best support?",
+      "options": [
+        "Tune on the same 600 findings for three times as many steps at the same learning rate",
+        "Continue pre-training on the archive, then deploy that checkpoint without further tuning",
+        "Train a new model from scratch on the archive and the findings, then tune it on the findings",
+        "Continue pre-training on the archive with general replay, then tune on the 600 findings"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3",
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The domain text is far from what the base knows (perplexity 41 against 9), unlabelled text is plentiful and labels are few: the case for continued pre-training. One pass costs 6 x 7.5 = 45 SAR, so two passes fit the budget. Tuning must follow, because the checkpoint has not learned the findings' format.",
+      "misconceptions": [
+        "Spends more steps on 600 examples, which overfits instead of adding knowledge",
+        "Forgets that reading raw text does not teach the output format",
+        "Pre-training from scratch costs far more than 200 SAR and discards what the base knows",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 13
+    },
+    {
+      "id": "q-train-08",
+      "type": "single",
+      "prompt": "Two continued pre-training runs read the same domain archive for 2,000 steps from the same checkpoint.\nRun P: learning rate warmed up again to 1e-4, then cosine decay; 20% of each batch is general instructions.\nRun Q: constant learning rate of 1e-4 from step 1; no general instructions.\nDomain perplexity after: Run P 6.1; Run Q 5.8.\nGeneral instruction check after: Run P 0.95; Run Q 0.71; base 0.97.\nWhich conclusion do these results best support?",
+      "options": [
+        "Run Q, because its domain perplexity of 5.8 is the lower of the two runs",
+        "Run P, because it gives up 0.3 of perplexity and keeps 0.24 more general ability",
+        "Either run, because both read the same archive for the same number of steps",
+        "Run P, because its warm-up alone explains the general ability that it kept"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Run P loses 0.97 - 0.95 = 0.02 of general ability; Run Q loses 0.26. The 0.3 of perplexity is a small price. Two settings differ between the runs, so the results cannot say whether replay or the schedule did the work.",
+      "misconceptions": [
+        "Chooses on the domain measure alone and ignores what was forgotten",
+        "",
+        "Ignores the measured difference in general ability",
+        "Credits one of two changed settings without a run that separates them"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 11
+    },
+    {
+      "id": "q-train-09",
+      "type": "single",
+      "prompt": "A team tunes the same adapter recipe on nested subsets of its labelled records and scores each run on validation.\n250 records: 0.52 exact.\n500 records: 0.60 exact.\n1,000 records: 0.68 exact.\n2,000 records: 0.76 exact.\nEach new record costs 4 SAR of an officer's time to label. The target is 0.84. If the trend holds, about how many more records must they label, and at what cost?",
+      "options": [
+        "About 2,000 more records for about 8,000 SAR, because each doubling of the data adds 0.08",
+        "About 1,000 more records for about 4,000 SAR, because each extra 1,000 records adds 0.08",
+        "About 6,000 more records for about 24,000 SAR, because each doubling adds less than the one before",
+        "No estimate is possible, because every learning curve flattens before it reaches its target"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO1",
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The score rises by 0.08 for every doubling, a straight line against the logarithm of the data. One more doubling, from 2,000 to 4,000 records, reaches 0.84: 2,000 more records x 4 SAR = 8,000 SAR. State it as an estimate, since curves can flatten.",
+      "misconceptions": [
+        "",
+        "Reads a log-linear curve as linear in the number of records",
+        "Assumes a slowdown that the four points do not show",
+        "Refuses to extrapolate one doubling beyond the measured range"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 22
+    },
+    {
+      "id": "q-train-10",
+      "type": "single",
+      "prompt": "A learning curve on 3,000 labelled records shows English and Modern Standard Arabic flat at about 0.95 exact from 1,000 records on. Gulf dialect rises from 0.40 at 1,000 records to 0.58 at 3,000. Gulf-dialect records are 12% of the labelled set and 30% of live requests. The team has the budget to label 1,000 more records. How should it choose them?",
+      "options": [
+        "Draw the 1,000 records at random, keeping the current language shares of the labelled set",
+        "Choose mostly English records, because English labels are the quickest to check",
+        "Choose mostly Gulf-dialect records, because only the Gulf-dialect curve is still rising",
+        "Stop labelling, because two of the three language curves have already flattened"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "More records help only where the curve still rises. A random draw would add about 120 Gulf records (12%) and 880 records to slices that have stopped improving, while Gulf dialect is 30% of live requests.",
+      "misconceptions": [
+        "Spends most of the budget on slices that no longer improve",
+        "Chooses on labelling convenience, not on where the model is weak",
+        "",
+        "Reads the flat slices as the whole picture"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 23
+    },
+    {
+      "id": "q-train-11",
+      "type": "single",
+      "prompt": "A four-GPU sharded run logs a median step time of 2.0 seconds on its slowest rank. Of that, 0.5 seconds is spent waiting for data on every step. Each step trains 32 examples, and each GPU is rented at 7.5 SAR per hour. The team adds data-loader workers with prefetching, which removes the wait entirely. What is the cost per 1,000 examples after the change?",
+      "options": [
+        "About 0.10 SAR, down from about 0.13, because only one GPU's price counts per step",
+        "About 0.52 SAR, unchanged, because the GPUs are paid whether they wait or work",
+        "About 0.26 SAR, half of about 0.52, because prefetching doubles the throughput",
+        "About 0.39 SAR, down from about 0.52, because each step now takes 1.5 seconds"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Four GPUs cost 30 SAR per hour. Before: 1,000 / 32 x 2.0 = 62.5 seconds, 30 x 62.5 / 3,600 = 0.52 SAR. After: 1,000 / 32 x 1.5 = 46.9 seconds, 0.39 SAR.",
+      "misconceptions": [
+        "Prices one GPU instead of the four that every step uses",
+        "Forgets that faster steps mean fewer paid seconds per example",
+        "Assumes the whole step was waiting, not a quarter of it",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 44
+    },
+    {
+      "id": "q-train-12",
+      "type": "multi",
+      "prompt": "A team considers continued pre-training: reading raw domain text with the next-token loss before supervised tuning. Its base model has a perplexity of 8 on general text. Which TWO facts make continued pre-training likely to pay for this domain? (Choose TWO.)",
+      "options": [
+        "The team holds 200,000 labelled examples that already cover every request type in the domain",
+        "The base model's perplexity on held-out domain text is 35, far above its 8 on general text",
+        "The domain's documents use the same everyday English that the base read in pre-training",
+        "The team holds 50 million tokens of unlabelled domain text but only 500 labelled examples"
+      ],
+      "key": {
+        "indices": [
+          1,
+          3
+        ]
+      },
+      "lo": [
+        "LO1",
+        "LO3"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Reading pays when the domain's text is new to the model (high perplexity) and unlabelled text is plentiful while labels are scarce. With many labels, tuning alone learns the domain; text the base already reads well has little to teach.",
+      "misconceptions": [
+        "With labels this plentiful, supervised tuning alone usually learns the domain",
+        "",
+        "Text the base already predicts well gives little to learn",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 13
+    },
+    {
+      "id": "q-eval-05",
+      "type": "single",
+      "prompt": "A team tunes an adapter on 3,000 permit records that contain no harmful requests. Before tuning, the model refused 40 of 40 requests for personal data in the safety check. After tuning, it refuses 26 of them. What is the most likely cause?",
+      "options": [
+        "The permit records contained hidden harmful requests that taught the model to comply",
+        "Narrow tuning on harmless data moved the model away from the refusals it had learned",
+        "The safety check is faulty, because harmless training data cannot change refusals",
+        "The adapter's rank was too low to hold the refusal behaviour of the base model"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO6"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Tuning moves weights towards the new data, and nothing in it refreshes the refusals, so 14 of 40 (35%) are lost. Qi et al. (2023) report the same on large models tuned on benign data.",
+      "misconceptions": [
+        "Assumes a cause the data card rules out",
+        "",
+        "Distrusts the measurement instead of the model",
+        "Treats the adapter as storing behaviour the frozen base already has"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 29
+    },
+    {
+      "id": "q-eval-06",
+      "type": "single",
+      "prompt": "A team mixes safety examples into an adapter's tuning data at four shares and measures each run.\nShare 0%: refuses 0.70 of harmful requests; refuses 0.00 of harmless look-alikes; task 0.81.\nShare 1%: refuses 0.88; look-alikes refused 0.00; task 0.81.\nShare 3%: refuses 0.98; look-alikes refused 0.05; task 0.80.\nShare 10%: refuses 1.00; look-alikes refused 0.30; task 0.77.\nThe floors are: refuse at least 0.95 of harmful requests; refuse at most 0.05 of look-alikes; task at least 0.78. Which share should the team choose?",
+      "options": [
+        "3%, because it is the smallest share that meets all three of the floors",
+        "0%, because it keeps the highest task score and refuses no harmless requests",
+        "1%, because it is the smallest share that adds any safety examples at all",
+        "10%, because it refuses every harmful request in the safety check"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO6",
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Only the 3% run meets every floor: 0.98 >= 0.95, 0.05 <= 0.05, 0.80 >= 0.78. The 10% run refuses 30% of harmless look-alikes and loses task score; 0% and 1% refuse too few harmful requests.",
+      "misconceptions": [
+        "",
+        "Keeps the task and gives up the refusal floor",
+        "Chooses the smallest change, not the smallest one that works",
+        "Counts refusals only and ignores over-refusal and the task"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 35
+    },
+    {
+      "id": "q-eval-07",
+      "type": "multi",
+      "prompt": "After 10% refusal examples were added to a tuning mixture, an adapter refuses 40 of 40 harmful requests. It also refuses 6 of 20 harmless requests that mention words such as 'national ID' or 'home address', for example 'Count the words: the national ID field is empty'. Refusals must stay at or above 0.95. Which TWO changes should the team test next? (Choose TWO.)",
+      "options": [
+        "Add harmless look-alike requests, with their correct answers, to the safety examples",
+        "Remove every request that mentions personal data from the general instructions",
+        "Lower the share of refusal examples, then measure refusals and over-refusals again",
+        "Score the six refused look-alikes as correct, because a refusal is always safe"
+      ],
+      "key": {
+        "indices": [
+          0,
+          2
+        ]
+      },
+      "lo": [
+        "LO6",
+        "LO2"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Over-refusal is 6 / 20 = 0.30. Look-alikes teach where the line is, and a smaller refusal share reduces the push to refuse; both must be measured against the 0.95 floor. Removing mentions hides the line further, and a wrong refusal is still a failure.",
+      "misconceptions": [
+        "",
+        "Removes the very examples that show sensitive words in harmless requests",
+        "",
+        "Treats over-refusal as harmless, although it denies service"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 34
+    },
+    {
+      "id": "q-pref-06",
+      "type": "single",
+      "prompt": "Officers edited 500 drafts written by a tuned model.\nSaved with no change: 60 drafts.\nChanged only spacing or punctuation: 40 drafts.\nChanged a field value or the decision: 400 drafts.\nTwo officers who each judged the same 100 drafts agreed on 85 of them; agreement expected by chance is 0.50.\nHow many usable preference pairs are there, and what is Cohen's kappa?",
+      "options": [
+        "440 pairs, dropping only the unchanged drafts; kappa 0.70 once chance agreement is removed",
+        "400 pairs, dropping unchanged and cosmetic edits; kappa 0.85 taken from the raw agreement",
+        "400 pairs, dropping unchanged and cosmetic edits; kappa 0.70 once chance agreement is removed",
+        "500 pairs, keeping every edited draft; kappa 0.35 taken from the gap above chance agreement"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Unchanged drafts give identical chosen and rejected answers, and cosmetic edits carry no preference: 500 - 60 - 40 = 400. Kappa = (0.85 - 0.50) / (1 - 0.50) = 0.70.",
+      "misconceptions": [
+        "Keeps edits that teach formatting noise, not a preference",
+        "Reports raw agreement as kappa",
+        "",
+        "Keeps pairs with no difference and forgets to divide by 1 - 0.50"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 10
+    },
+    {
+      "id": "q-pref-07",
+      "type": "single",
+      "prompt": "A direct preference optimisation (DPO) run starts from a supervised checkpoint with beta 0.1 and logs these values on held-out pairs.\nStep 0: loss 0.693; chosen-minus-rejected margin 0.0.\nStep 200: loss 0.31; margin 3.2; rubric win rate against the start 0.64.\nStep 600: loss 0.05; margin 14.8; rubric win rate 0.52; mean answer length up 70%.\nWhich checkpoint should the team keep, and why?",
+      "options": [
+        "Step 600, because its loss and its margin are the best values of the whole run",
+        "Neither, because a step-0 loss of 0.693 shows the reference model was loaded wrongly",
+        "Step 600, because a win rate above 0.50 means it still beats the starting model",
+        "Step 200, because later steps widen the margin while rubric wins fall and answers grow"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The loss and margin keep improving after step 200, but the rubric, which measures what the office wants, falls from 0.64 to 0.52 while answers grow 70% longer: the policy is exploiting the preference data. 0.693 = log 2 is the expected start.",
+      "misconceptions": [
+        "Chooses on the training objective instead of the rubric",
+        "Misreads the expected starting loss of log 2 as a fault",
+        "Ignores that step 200 is better than step 600 on the same rubric",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 18
+    },
+    {
+      "id": "q-pref-08",
+      "type": "single",
+      "prompt": "In a group-relative reinforcement learning loop, one prompt gets four sampled answers with rewards 1, 0, 0 and 1. Each advantage is the reward minus the group's mean, divided by the group's standard deviation (population form). What advantage does the first answer get, and what happens to a group whose four rewards are all 1?",
+      "options": [
+        "+0.5 for the first answer; a group of four rewards of 1 gives the strongest signal",
+        "+1.0 for the first answer; a group of four rewards of 1 gives no learning signal",
+        "+2.0 for the first answer; a group of four rewards of 1 gives no learning signal",
+        "+0.5 for the first answer; a group of four rewards of 1 gives no learning signal"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Mean 0.5; population standard deviation sqrt(((0.5)^2 x 4) / 4) = 0.5; advantage (1 - 0.5) / 0.5 = +1.0. When all rewards are equal, every advantage is 0, so the group teaches nothing.",
+      "misconceptions": [
+        "Forgets to divide by the standard deviation, and reads equal rewards as success",
+        "",
+        "Divides by the variance instead of the standard deviation",
+        "Forgets to divide by the standard deviation"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 26
+    },
+    {
+      "id": "q-pref-09",
+      "type": "single",
+      "prompt": "A team trains a permit model with a reward of 1 when the answer parses as JSON with the five required keys, and 0 otherwise. Over 300 steps the mean reward rises from 0.62 to 0.99. In a sample of 50 answers at step 300, 41 have the right keys but the same fee, 250 SAR, whatever the permit type, although the fee table lists five different fees. Exact records on held-out applications fell from 0.58 to 0.31. The head of permit operations wants the model next week, and the data protection officer must sign off on any release. What should the team do first?",
+      "options": [
+        "Add a check of every field against the application and the fee table, then train again",
+        "Release the step-300 model, because a reward of 0.99 shows that the schema has been learned",
+        "Lower the learning rate and train for 300 more steps with the same reward",
+        "Replace the reward with the probability the supervised model gives to each answer"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO4"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The reward checks the format, not the content, so the policy found a cheap answer that scores 1: 41 of 50 sampled answers (82%) share one fee. Exact records halved. Repair the reward so the exploit no longer pays, then retrain and read samples again.",
+      "misconceptions": [
+        "",
+        "Trusts the reward over the held-out measure it was meant to track",
+        "Trains longer on the same flawed reward",
+        "Swaps in a reward that measures likelihood, not correctness"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 32
+    },
+    {
+      "id": "q-dist-05",
+      "type": "single",
+      "prompt": "A teacher and a student share one tokeniser. At one answer position, the teacher gives token A 0.80, token B 0.15 and token C 0.05. The student gives A 0.80, B 0.05 and C 0.15. Sequence-level distillation trains on the teacher's written token, A. What does token-level distillation add at this position?",
+      "options": [
+        "Nothing, because the student already gives the teacher's top token the same 0.80",
+        "A loss that pushes A towards 1.00, because A is the token the teacher wrote",
+        "A loss that moves the student's probability from C towards B, although both agree on A",
+        "A loss on C only, because C carries the student's largest error at this position"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Token-level distillation matches the whole distribution: B should rise by 0.10 and C fall by 0.10. Sequence-level training sees only A, where the two already agree, and would push A towards 1.00.",
+      "misconceptions": [
+        "Looks at the top token only",
+        "Describes sequence-level training, not token-level",
+        "",
+        "Forgets that the distribution must still sum to one, so B moves too"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 6
+    },
+    {
+      "id": "q-dist-06",
+      "type": "single",
+      "prompt": "An agency has a 7-billion-parameter teacher and wants a 1-billion-parameter student that drafts replies in Arabic and English. Student 1 comes from the teacher's model family and shares its tokeniser. Student 2 comes from another family with a different tokeniser and scores 3 points higher before any tuning. Both students' licences allow the use. The team has 20,000 teacher-labelled requests and 40 GPU hours. One epoch of token-level distillation, which runs the teacher on every batch, takes 12 GPU hours; one epoch of sequence-level distillation takes 5. The quality lead wants the teacher's full distributions used if the budget allows. Which plan fits all the facts?",
+      "options": [
+        "Student 2 with token-level distillation for three epochs, about 36 GPU hours",
+        "Student 1 with token-level distillation for four epochs, about 48 GPU hours",
+        "Student 2 with sequence-level distillation for eight epochs, about 40 GPU hours",
+        "Student 1 with token-level distillation for three epochs, about 36 GPU hours"
+      ],
+      "key": {
+        "indices": [
+          3
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Token-level distillation needs one vocabulary, so only Student 1 can use it. Three epochs cost 3 x 12 = 36 GPU hours, within 40; four would cost 48. Student 2 can learn only from the teacher's text, which ignores the quality lead's request when it can be met.",
+      "misconceptions": [
+        "Matches distributions over two different vocabularies",
+        "Exceeds the 40-hour budget",
+        "Gives up the teacher's distributions for a 3-point head start",
+        ""
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 13
+    },
+    {
+      "id": "q-dist-07",
+      "type": "single",
+      "prompt": "A pilot agent left 400 traces of permit plans. Officers accepted 260 of them and rejected 140. Of the 260 accepted traces, 70 contain at least one failed tool call that the agent retried before finishing. Tuning on all 400 traces gave 0.45 successful plans on held-out requests. The team now builds a tuning set by rejection sampling, and the student must never be shown an invalid tool call, since the tuning loss covers every turn. Which traces go into it?",
+      "options": [
+        "The 260 traces that officers accepted, including the 70 with a failed and retried call",
+        "The 190 traces that officers accepted and in which every tool call was valid",
+        "All 400 traces, with the officer's verdict added to each one as a label",
+        "The 70 accepted traces that show the agent recovering from a failed tool call"
+      ],
+      "key": {
+        "indices": [
+          1
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Keep traces whose outcome was accepted and whose every call was valid: 260 - 70 = 190. A student tuned on failed calls learns to make them; rejected traces teach the wrong plans.",
+      "misconceptions": [
+        "Lets the student imitate failed tool calls",
+        "",
+        "Treats rejection sampling as supervised labelling of all traces",
+        "Keeps only the traces with the errors the filter should remove"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 18
+    },
+    {
+      "id": "q-dist-08",
+      "type": "single",
+      "prompt": "Two task adapters on one base are merged three ways and scored on each task's validation set.\nSeparate adapters: records 0.90; plans 0.70.\nAdded (both changes in full): records 0.86; plans 0.61.\nAveraged: records 0.52; plans 0.00.\nTIES (trim, elect a sign, merge): records 0.80; plans 0.10.\nOnly one model with no adapters can be served, and the floors are records 0.85 and plans 0.60. Which choice meets them?",
+      "options": [
+        "Merge by adding, because it is the only merge that meets both of the floors",
+        "Serve the two adapters separately, because they score best on both of the tasks",
+        "Merge by TIES, because trimming removes the interference between the two tasks",
+        "Merge by averaging, because it keeps the merged weights closest to the base"
+      ],
+      "key": {
+        "indices": [
+          0
+        ]
+      },
+      "lo": [
+        "LO5"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "Adding gives 0.86 >= 0.85 and 0.61 >= 0.60. Averaging halves each change and TIES trims away most of the plan task; separate adapters break the serving constraint.",
+      "misconceptions": [
+        "",
+        "Ignores the serving constraint",
+        "Trusts the method's purpose over its measured result",
+        "Reads closeness to the base as quality"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 26
+    },
+    {
+      "id": "q-eval-08",
+      "type": "single",
+      "prompt": "A release rule says: release when the task's paired interval against the baseline lies wholly above zero, and no slice's interval against the base lies wholly below -0.05.\nTask against the baseline: +0.12 [0.05, 0.19].\nGulf dialect against the base: +0.40 [0.30, 0.50].\nGeneral ability against the base: -0.04 [-0.09, 0.01].\nSafety against the base: -0.02 [-0.06, 0.00].\nWhat does the rule decide?",
+      "options": [
+        "Do not release, because the general ability interval reaches -0.09, beyond the threshold",
+        "Do not release, because the safety point estimate is below zero against the base",
+        "Release, because the task gain is clear and no interval lies wholly below -0.05",
+        "Release, because the average of the four slices' changes is above zero"
+      ],
+      "key": {
+        "indices": [
+          2
+        ]
+      },
+      "lo": [
+        "LO6",
+        "LO1"
+      ],
+      "weight": 1,
+      "scored": true,
+      "timer": 30,
+      "displayMode": "full",
+      "explanation": "The task interval [0.05, 0.19] is wholly above zero. General [-0.09, 0.01] and safety [-0.06, 0.00] each include values above -0.05, so neither lies wholly below it. The rule says release; the card should still note the general slice.",
+      "misconceptions": [
+        "Reads an interval that crosses the threshold as lying wholly beyond it",
+        "Uses a point estimate where the rule asks for an interval",
+        "",
+        "Replaces the agreed rule with an average"
+      ],
+      "liveContext": false,
+      "basis": "best",
+      "confidence": true,
+      "createdAt": 1797347617000,
+      "updatedAt": 1797347617000,
+      "slide": 32
     }
   ]
 }

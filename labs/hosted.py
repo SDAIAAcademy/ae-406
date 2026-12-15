@@ -11,11 +11,11 @@ from __future__ import annotations
 
 import os
 
-import ecpa as E
+import permits as E
 
 API_BASE = os.environ.get("AE406_API_BASE", "https://openrouter.ai/api/v1")
 MODEL = os.environ.get("AE406_MODEL", "google/gemma-4-31b-it:free")
-INSTRUCTION = ("You are Nawras, the permit-decision assistant of the Eastern Coast Permits Authority. Read the "
+INSTRUCTION = ("You are the permit-decision assistant of a coastal permits authority. Read the "
                "application and reply with one JSON object and nothing else, with the keys type (kiosk, event, "
                "mooring, works, camping), zone (E1 to E8), days (7, 14, 30 or 90), fee (SAR, an integer) and decision "
                "(approve, refer, reject or return).")

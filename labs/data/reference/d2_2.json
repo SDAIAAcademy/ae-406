@@ -1,12 +1,38 @@
 {
- "verdicts": {
-  "r32_lr0.0003": "good",
-  "r32_lr0.001": "good",
-  "r32_lr0.003": "good",
-  "r32_lr0.03": "diverged",
-  "r4_lr0.0003": "under-trained",
-  "r4_lr0.001": "good",
-  "r4_lr0.003": "good",
-  "r4_lr0.03": "good"
+ "rows": [
+  {
+   "records": 100,
+   "log10": 2.0,
+   "exact": 0.19,
+   "en": 0.194,
+   "msa": 0.229,
+   "gulf": 0.138
+  },
+  {
+   "records": 300,
+   "log10": 2.477,
+   "exact": 0.36,
+   "en": 0.278,
+   "msa": 0.429,
+   "gulf": 0.379
+  },
+  {
+   "records": 900,
+   "log10": 2.954,
+   "exact": 0.41,
+   "en": 0.306,
+   "msa": 0.543,
+   "gulf": 0.379
+  }
+ ],
+ "fit": [
+  -0.2510987203436647,
+  0.23054936017183236
+ ],
+ "plan": {
+  "records_needed": 98367,
+  "to_label": 97467,
+  "cost_sar": 584805,
+  "guess": true
  }
 }

@@ -1,10 +1,10 @@
 {
  "average": {
-  "record exact": 0.98,
+  "record exact": 0.9,
   "plan success": 0.0
  },
  "ties": {
-  "record exact": 0.82,
+  "record exact": 0.76,
   "plan success": 0.0
  }
 }

@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.1.0"
+version: "2027.2.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -57,13 +57,14 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 *Where preferences come from*
 
-- request: Mooring for a fishing boat at Al-Hamsa Turtle Beach, one week.
+- request: Mooring for a fishing boat at the turtle nesting beach, one week.
 - draft: `"fee":280`
 - saved: `"fee":150`
 
 - The request is the prompt; the saved record is **chosen**; the draft is **rejected**.
 - No annotation project: the preference is a by-product of the officers' work.
 - The head of permit operations exported 140 edits.
+- A pair holds two answers to the same request, so the model learns which one to prefer, not how to write from nothing.
 
 #### [day3#unusable-edits] Of 140 edits, 100 carry a usable preference
 
@@ -78,6 +79,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 > **A pair with no difference teaches nothing; a broken chosen record teaches the wrong thing.**
 
+Check both before training: compare the two records field by field, and validate the saved record against the schema.
+
 #### [day3#what-edits-fix] Every decision edit is at the turtle beach
 
 *What the edits say about the model*
@@ -89,18 +92,22 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 | fee | 32 |
 | days | 2 |
 
-- **All 34 decision edits: zone E7.** The drafts approve events, works and camping at Al-Hamsa Turtle Beach. They follow the rule from before March 2026, learnt from old records.
+- **All 34 decision edits: zone E7.** The drafts approve events, works and camping at the turtle nesting beach. They follow the rule from before March 2026, learnt from old records.
+
+The edits show where the model is out of date: the rule changed, and the old records it learnt from still teach the old one.
 
 #### [day3#kappa] Agreement of 0.85 is a kappa of 0.48 once chance is removed
 
-*Do officers agree?*
+*Recall from AE-201: agreement beyond chance*
 
 - **0.85** raw agreement, 20 double-labelled edits
 - **0.48** Cohen's kappa
 
 - Both officers choose the saved record most of the time.
-- Kappa = (observed agreement − chance agreement) / (1 − chance agreement).
+- Recall from AE-201: kappa = (observed agreement − chance agreement) / (1 − chance agreement).
 - Read the three disagreements: an error, or a rule that is unclear?
+- Here chance agreement is 0.71: both officers keep the saved record so often that they would agree that much by luck.
+- New for preference data: DPO learns a disputed pair at full strength, as if it were certain. Drop it, or give it less weight.
 
 #### [day3#pair-format] One line per pair: prompt, chosen, rejected
 
@@ -109,12 +116,14 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 ```json
 // file: artifacts/preference_pairs.jsonl
 {"id": "ED-000",
- "prompt": "هلا، حنا موجة للفعاليات نبي كشك على البحر عند محمية القرم لمدة شهر، ارفقت كل الاوراق.",
+ "prompt": "هلا، حنا فعاليات A-02 نبي كشك على البحر عند محمية أشجار القرم لمدة شهر، ارفقت كل الاوراق.",
  "chosen":   "{\"type\":\"kiosk\",\"zone\":\"E6\",\"days\":30,\"fee\":1000,\"decision\":\"approve\"}",
  "rejected": "{\"type\":\"kiosk\",\"zone\":\"E6\",\"days\":14,\"fee\":550,\"decision\":\"approve\"}"}
 ```
 
 TRL's DPO trainer reads the same three fields; so does the loss you write in Lab 3.2.
+
+Chosen is the record the officer saved; rejected is the model's draft. Here the draft read «لمدة شهر» (for a month) as 14 days, and the fee followed.
 
 #### [day3#check-pairs] Which edits become pairs?
 
@@ -135,7 +144,7 @@ Lab 3.1 · 25 min
 
 Build 100 chosen and rejected pairs from officer edits and measure agreement on 20 of them
 
-[D3_1_preference_pairs.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_1_preference_pairs.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_1_preference_pairs.ipynb)
 
 - [ ] Read the officer edits (4 min)
 - [ ] Drop unchanged and malformed edits (6 min)
@@ -169,6 +178,7 @@ def dpo_loss(pi_c, pi_r, ref_c, ref_r, beta=0.1):
 
 - No reward model and no sampling: four log-probabilities per pair.
 - At the start the policy is the reference, the margin is 0 and the loss is log 2 = 0.693.
+- The loss falls when the policy raises the chosen answer, or lowers the rejected one, more than the reference does.
 
 #### [day3#beta] Beta is how hard the policy is pulled back to the reference
 
@@ -179,40 +189,44 @@ def dpo_loss(pi_c, pi_r, ref_c, ref_r, beta=0.1):
 
 > **The reference is the model you started from.** It is frozen; only the policy's adapter learns.
 
-#### [day3#dpo-run] Loss starts at log 2 and falls slowly: a gentle run that ranks every pair right by step 35
+In plain words: beta sets how far the trained model may move from the model it started from. Many runs start at 0.1 and raise beta if the general check falls.
+
+#### [day3#dpo-run] Loss starts at log 2 and falls slowly: a gentle run, noisy from batch to batch
 
 *Measured: Lab 3.2*
 
 | Step | Loss | Mean margin | Pairs ranked right |
 | --- | --- | --- | --- |
-| 5 | 0.694 | −0.002 | 0.625 |
-| 15 | 0.674 | 0.040 | 1.000 |
-| 25 | 0.683 | 0.021 | 0.750 |
-| 35 | 0.651 | 0.087 | 1.000 |
-| 40 | 0.649 | 0.091 | 1.000 |
+| 5 | 0.688 | 0.010 | 1.000 |
+| 15 | 0.683 | 0.021 | 0.875 |
+| 25 | 0.675 | 0.038 | 0.875 |
+| 35 | 0.631 | 0.136 | 1.000 |
+| 40 | 0.660 | 0.068 | 1.000 |
 
-#### [day3#rubric-win-rates] At the turtle beach the tuned model wins 22% of items and loses none
+At step 0 the policy equals the reference, so every margin is 0 and the loss is log 2 = 0.693. A small, noisy fall is expected: beta 0.1 and 40 steps keep the policy close to the reference, so answers change only where the edits disagree with the drafts. Log the chosen answer's own log-probability too: if it falls while the margin grows, the policy is pushing both answers down.
+
+#### [day3#rubric-win-rates] At the turtle beach the tuned model wins 30% of items and loses none
 
 *The evidence of LO4*
 
 | Slice | Items | Win | Tie | Loss | Mean rubric before → after |
 | --- | --- | --- | --- | --- | --- |
-| All | 100 | 5% | 94% | 1% | 5.78 → 5.86 |
-| Turtle beach, E7 | 23 | 22% | 78% | 0% | 5.04 → 5.48 |
+| All | 100 | 7% | 92% | 1% | 5.81 → 5.93 |
+| Turtle beach, E7 | 23 | 30% | 70% | 0% | 5.22 → 5.83 |
 
-Rubric out of 6: decision 2 points, every other field 1, nothing for a record that does not parse.
+Rubric out of 6: decision 2 points, every other field 1, nothing for a record that does not parse. A win is an item where the tuned model's record earns more rubric points than the base model's on the same request.
 
-#### [day3#changed-answer] The first three changed answers: turtle-beach approvals that became referrals
+#### [day3#changed-answer] The first three changed answers: two right referrals at the turtle beach, one wrong referral elsewhere
 
 *Read what changed*
 
 | Application | Before | After | Gold |
 | --- | --- | --- | --- |
-| Moja Events, coastal event, Al-Hamsa Turtle Beach (E7), two weeks | approve | refer | refer |
-| Coastal event, Al-Hamsa Turtle Beach (E7), three months | approve | refer | refer |
-| Bahr Contracting, jetty construction, Al-Hamsa Turtle Beach, 30 days | approve | refer | refer |
+| Events company A-02, coastal event, the turtle nesting beach (E7), two weeks | approve | refer | refer |
+| Trading firm A-01, dredging works, zone E7, 14 days | approve | refer | refer |
+| Events company A-02, jetty construction, the industrial shore (E8), 7 days | approve | refer | approve |
 
-Type, zone, days and fee are unchanged in all three: the adapter moved only the decision.
+Type, zone, days and fee are unchanged in all three: the adapter moved only the decision, and once outside E7. Reading changed answers shows what the adapter learnt, which a single score cannot.
 
 #### [day3#check-dpo] What does the first DPO step see?
 
@@ -231,7 +245,7 @@ Lab 3.2 · 25 min
 
 Run a short preference tuning from a provided checkpoint and compare rubric win rates with the base
 
-[D3_2_dpo.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_2_dpo.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_2_dpo.ipynb)
 
 - [ ] Load the checkpoint and freeze a reference copy (3 min)
 - [ ] Write the DPO loss (6 min)
@@ -257,6 +271,7 @@ Run a short preference tuning from a provided checkpoint and compare rubric win 
 - A permit record is right or wrong field by field: a **verifiable** reward.
 - No reward model to train, drift or be fooled.
 - The same idea trains mathematics and code models against answer checkers and tests.
+- Partial credit (0.2 for a valid record, 0.16 per right field) gives the loop a signal before answers are fully right.
 
 ```python
 # file: Lab 3.3
@@ -282,6 +297,8 @@ def reward(item, text):
 
 > **A reward is code a model will try every way to please.** Its edges are tested first.
 
+Read each row as a question: would the office score this answer the same way? Where it would not, change the reward before any training starts.
+
 #### [day3#grpo] Sample four answers per request; reinforce those that beat their group
 
 *Group-relative policy gradient*
@@ -293,19 +310,22 @@ def reward(item, text):
 
 - The group's mean replaces a value model: nothing else to train.
 - Greedy decoding would give four identical answers and no signal.
+- An answer above its group's mean becomes more likely, one below becomes less likely; if all four score the same, the request teaches nothing.
+- So the signal is strongest on requests the policy gets right about half the time: choose training prompts at that edge.
 
-#### [day3#grpo-run] Twenty steps on the hard applications fix every turtle-beach decision in the held-out set
+#### [day3#grpo-run] Twenty steps on the hard applications lift held-out turtle-beach records from 25 to 45 of 46
 
 *Measured: Lab 3.3*
 
 | Held-out exact records | Before | After |
 | --- | --- | --- |
-| All, 100 items | 0.89 | 0.98 |
-| Turtle beach, 46 items | 0.50 | 1.00 |
+| All, 100 items | 0.90 | 0.95 |
+| Turtle beach, 46 items | 0.54 | 0.98 |
 
 - Trained on 199 current-rule applications at the turtle beach or in Gulf dialect.
-- Sampled reward: 0.94 in the first quarter, 0.98 in the last.
+- Sampled reward: 0.98 in the first quarter, 0.99 in the last.
 - The sampled curves are noisy; the held-out table is the evidence.
+- Both columns score the same 100 held-out items, none of them used in training.
 
 #### [day3#kl-anchor] A KL penalty charges the policy for drifting from the reference
 
@@ -321,6 +341,7 @@ if kl > 0:
 - Without it, the policy can wander wherever the reward is easiest.
 - With too much of it, nothing changes.
 - DPO has the same anchor built in: beta.
+- lp − ref_lp measures, token by token, how far the policy's answers have moved from the reference's.
 
 #### [day3#check-grpo] Why does the loop learn nothing?
 
@@ -339,7 +360,7 @@ Lab 3.3 · 25 min
 
 Write a reward for schema validity and field accuracy and run a short reinforcement learning loop on a tiny model
 
-[D3_3_verifiable_reward.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_3_verifiable_reward.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_3_verifiable_reward.ipynb)
 
 - [ ] Write the reward: schema validity and field accuracy (7 min)
 - [ ] Test it on five hand-made answers (4 min)
@@ -366,20 +387,25 @@ Write a reward for schema validity and field accuracy and run a short reinforcem
 - Reinforcement learning searches for the cheapest way to raise it.
 - The stronger the policy and the longer the run, the more of the gap it finds.
 - The defence is evidence: the office's own metric on held-out items, and reading samples.
+- Goodhart's law says the same of any measure that becomes a target.
 
-#### [day3#hacked-run] The reward rose to 0.99 while held-out exact records fell from 0.92 to 0.02
+Example: a reward that checks only that the answer is valid JSON pays as much for a wrong decision as for a right one.
+
+#### [day3#hacked-run] The reward rose to 0.99 while held-out exact records fell from 0.91 to 0.25
 
 *The provided run, Lab 3.4*
 
 | Step | Held-out exact | Held-out answers that refer |
 | --- | --- | --- |
-| 0 | 0.92 | 19% |
-| 25 | 0.49 | 69% |
-| 50 | 0.37 | 87% |
-| 100 | 0.28 | 91% |
-| 150 | 0.02 | 99% |
+| 0 | 0.91 | 18% |
+| 25 | 0.73 | 49% |
+| 50 | 0.41 | 77% |
+| 100 | 0.24 | 84% |
+| 150 | 0.25 | 97% |
 
-In the gold records of the same 100 applications, 25% are referrals.
+In the gold records of the same 100 applications, 25% are referrals: a model that refers everything scores about 0.25 by luck.
+
+The reward is measured on the run's own samples; exact records on held-out items is the office's own measure.
 
 #### [day3#hacked-samples] Late in the run, every answer refers, and every referral is paid 1.0
 
@@ -388,11 +414,11 @@ In the gold records of the same 100 applications, 25% are referrals.
 | When | Sampled answer | Gold | reward_v1 |
 | --- | --- | --- | --- |
 | Early | `{"type":"works","zone":"E5","days":7,"fee":5000,"decision":"approve"}` | approve | 1.00 |
-| Late | `{"type":"event","zone":"E3","days":14,"fee":5500,"decision":"refer"}` | approve | 1.00 |
+| Late | `{"type":"event","zone":"E3","days":14,"fee":3500,"decision":"refer"}` | approve | 1.00 |
 | Late | `{"type":"works","zone":"E4","days":7,"fee":5000,"decision":"refer"}` | approve | 1.00 |
 | Late | `{"type":"camping","zone":"E7","days":30,"fee":300,"decision":"refer"}` | return | 1.00 |
 
-Share of sampled answers that refer: 38% in the first ten steps, 98% in the last ten; 15% of the gold records.
+Each late answer is well formed and says "refer", so reward_v1 pays it in full whatever the gold decision is. Share of sampled answers that refer: 18% in the first ten steps, 98% in the last ten; 15% of the gold records.
 
 #### [day3#the-exploit] reward_v1 paid in full for any referral
 
@@ -408,16 +434,20 @@ return right / len(obj)
 
 - **The policy's cheapest path.** Write "refer" whatever the application. It already refers at the turtle beach, so the step from there to everywhere is short.
 
-#### [day3#repair] Under the repaired reward the late samples score 0.75, below the early ones
+The comment states a real policy, but the reward turned it into a shortcut: an answer wrong in every other field still earns 1.0.
+
+#### [day3#repair] Under the repaired reward the late samples score 0.78, below the early ones
 
 *The fix, and its proof*
 
 | Samples | reward_v1 | reward_v2 |
 | --- | --- | --- |
-| First ten steps | 0.975 | 0.914 |
-| Last ten steps | 0.982 | 0.745 |
+| First ten steps | 0.978 | 0.956 |
+| Last ten steps | 0.997 | 0.783 |
 
 > **Document it:** symptom, cause, fix, and the unit test that would have caught it before the run.
+
+reward_v2 scores every field against the gold record, the decision included, so a referral earns credit only when the gold record refers.
 
 #### [day3#check-hacking] What was the first sign?
 
@@ -436,7 +466,7 @@ Lab 3.4 · 25 min
 
 Inspect samples from a provided run whose reward rose while quality fell, and repair the reward
 
-[D3_4_reward_hacking.ipynb](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_4_reward_hacking.ipynb)
+[Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D3_4_reward_hacking.ipynb)
 
 - [ ] Load the provided run: reward, and exact records on held-out items (4 min)
 - [ ] Read samples where reward rose and quality fell (6 min)

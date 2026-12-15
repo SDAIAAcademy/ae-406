@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.1.0"
+version: "2027.2.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -130,7 +130,7 @@ Clone your public repository into a new folder and run one evaluation slice from
 
 - **Follow-up task.** Within four weeks, apply one post-training method to a task at work and report its four slices against base and baseline.
 - **Keep the repository.** It is the evidence the AE Expert badge looks at.
-- **Further:** AE-401 for inference cost, AE-405 for evaluation programmes and release decisions.
+- **Further:** AE-401 for inference cost, DS-403 (Evaluating AI Systems: Statistics, Release Criteria and Evaluation Programmes) for evaluation programmes and release decisions.
 
 #### [capstone#thanks] Thank you
 

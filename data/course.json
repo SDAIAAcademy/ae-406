@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.0.4",
+  "engine": "1.0.6",
   "build": {
-    "at": "2026-12-14T17:16:55Z",
-    "version": "2027.1.0",
-    "commit": "b310887"
+    "at": "2026-12-15T15:13:37Z",
+    "version": "2027.2.0",
+    "commit": "02cf390"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,10 +15,10 @@
   "course": {
     "id": "ae-406",
     "code": "AE-406",
-    "version": "2027.1.0",
+    "version": "2027.2.0",
     "title": "Post-Training Open Models on Domain Data",
     "tagline": "Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality",
-    "description": "Participants post-train open-weight models on domain data and prove the result is worth serving. For the fictional Eastern Coast Permits Authority they turn synthetic bilingual permit records, officer edits and agent traces into tuning mixtures, then run full and sharded supervised tuning, preference optimisation, a short reinforcement learning loop with verifiable rewards, distillation from a larger teacher and tuning on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters and serving; this course goes beyond them.",
+    "description": "Participants post-train open-weight models on domain data and prove the result is worth serving. For a fictional coastal permits authority they turn synthetic bilingual permit records, an archive of unlabelled decision letters, officer edits and agent traces into training data. They continue pre-training on domain text, plan labelled data from learning curves, keep refusals without over-refusal, run sharded supervised tuning, preference optimisation and a short reinforcement learning loop with verifiable rewards, distil a teacher's token probabilities into a small student and tune on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters, sequence-level distillation and serving; this course starts where it ends.",
     "track": "ai-engineering",
     "track_name": "AI Engineering Track",
     "level": 400,
@@ -64,9 +64,9 @@
       },
       {
         "id": "LO3",
-        "text": "Configure supervised tuning at scale, choosing full-parameter or adapter tuning and a sharding strategy that fit a stated accelerator memory budget, given a memory limit, a GPU count and three candidate model sizes",
+        "text": "Configure post-training at scale, choosing whether to continue pre-training on domain text, full-parameter or adapter tuning, and a sharding strategy that fit a stated accelerator memory budget, given a memory limit, a GPU count, three candidate model sizes and an unlabelled domain archive",
         "level": "Applied",
-        "evidence": "a memory and throughput calculation, a training configuration and loss curves from a completed run"
+        "evidence": "a memory and throughput calculation, a training configuration with its learning-rate schedule, and loss and perplexity results from a completed run"
       },
       {
         "id": "LO4",
@@ -76,20 +76,20 @@
       },
       {
         "id": "LO5",
-        "text": "Produce a small model by distillation and by tuning on outcome-filtered agent traces that meets a latency and cost target, given a larger open-weight teacher and 300 permit-agent traces",
+        "text": "Produce a small model by token-level and sequence-level distillation and by tuning on outcome-filtered agent traces that meets a latency and cost target, given a larger open-weight teacher that shares the student's tokeniser and 300 permit-agent traces",
         "level": "Performance",
         "evidence": "a table of quality, latency and cost per thousand requests comparing the small model with the teacher"
       },
       {
         "id": "LO6",
-        "text": "Evaluate an adapted model against its base for task improvement and for regressions in general ability, safety and Arabic dialect quality, given the course evaluation suite with paired comparison",
+        "text": "Evaluate an adapted model against its base and baseline and decide its release by a rule agreed in advance, covering task improvement and regressions in general ability, safety (refusals and over-refusals) and Arabic dialect quality, given the course evaluation suite with paired comparison",
         "level": "Performance",
         "evidence": "an evaluation report with paired intervals and a model card stating a release recommendation"
       }
     ],
     "case_study": {
-      "name": "Eastern Coast Permits Authority",
-      "summary": "The Eastern Coast Permits Authority is a fictional coastal authority that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping in eight zones, two of them protected. Its permit-decision model, Nawras, must turn an application written in English, Modern Standard Arabic or Gulf dialect into a decision record: type, zone, days, fee and decision. Participants measure prompting and retrieval baselines, build tuning mixtures from 3,000 permit records, teacher outputs and general bilingual instructions, account for memory and sharding, tune fully and with adapters, turn 140 officer edits into preference pairs, run a verifiable-reward loop and repair its exploit, distil a teacher, tune on 300 filtered agent traces, merge task adapters, and evaluate every model against its base and the baseline on task, general, safety and dialect slices. All data is synthetic and generated with a fixed seed; the labs run on a laptop processor on the course's own small models, and on a free notebook GPU with a small open-weight model."
+      "name": "A coastal permits authority",
+      "summary": "The case organisation is a fictional coastal permits authority that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping in eight zones, two of them protected. Its permit-decision drafting model must turn an application written in English, Modern Standard Arabic or Gulf dialect into a decision record: type, zone, days, fee and decision. Participants measure prompting and retrieval baselines, build tuning mixtures from 3,000 permit records, teacher outputs and general bilingual instructions, account for memory and sharding, tune fully and with adapters, turn 140 officer edits into preference pairs, run a verifiable-reward loop and repair its exploit, distil a teacher, tune on 300 filtered agent traces, merge task adapters, and evaluate every model against its base and the baseline on task, general, safety and dialect slices. All data is synthetic and generated with a fixed seed; the labs run on a laptop processor on the course's own small models, and on a free notebook GPU with a small open-weight model."
     },
     "days": [
       {
@@ -198,12 +198,12 @@
           {
             "n": 3,
             "label": "Session 3",
-            "title": "Synthetic data and its validation",
-            "summary": "Teacher answers are candidates: filter them, then measure duplication and leakage",
+            "title": "Synthetic data: correctness and coverage",
+            "summary": "Filtered teacher answers are correct but can empty a slice: quotas, label-preserving generation and re-verification",
             "outcomes": [
-              "Generate teacher answers under the teacher's terms of use",
-              "Filter them with rules and a grader that each catch different faults",
-              "Measure near-duplication and leakage against the evaluation set"
+              "Filter teacher answers with rules and a grader, and measure leakage against the evaluation set",
+              "Measure what the filters do to each slice's share of the data",
+              "Plan quotas and label-preserving generation for a weak slice"
             ],
             "lo": [
               "LO2"
@@ -233,7 +233,7 @@
                   "minutes": 4
                 },
                 {
-                  "text": "Leakage against the 200-item evaluation set",
+                  "text": "Leakage against the 200-item evaluation set, then coverage by language",
                   "minutes": 5
                 }
               ],
@@ -293,8 +293,8 @@
         "n": 2,
         "number": 2,
         "label": "Day 2",
-        "title": "Supervised tuning",
-        "subtitle": "Full tuning against adapters, the settings that matter, what tuning breaks, and scaling out",
+        "title": "Supervised tuning at scale",
+        "subtitle": "Reading the domain first, how much labelled data a target needs, keeping refusals after tuning, and a sharded run",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day2.html",
         "md": "../slides/day2.md",
@@ -303,136 +303,139 @@
           {
             "n": 1,
             "label": "Session 1",
-            "title": "Full tuning against adapters",
-            "summary": "The same step budget spent on every weight or on a low-rank adapter",
+            "title": "Continued pre-training on domain text",
+            "summary": "Raw domain text read with the next-token loss, a re-warmed learning rate and general replay, before supervised tuning",
             "outcomes": [
-              "Run full and adapter tuning on the same data and step budget",
-              "Measure trainable parameters and training memory",
-              "Decide which the task score justifies"
+              "Measure a model's perplexity on domain text and on general text",
+              "Run continued pre-training with a re-warmed schedule and general replay",
+              "Decide from tuned results whether reading the domain pays"
             ],
             "lo": [
-              "LO3"
+              "LO3",
+              "LO1"
             ],
             "minutes": 50,
             "lab": {
               "id": "2.1",
-              "title": "Full or adapter",
-              "summary": "Tune a 0.5-billion-parameter model fully and with an adapter for the same step budget and compare loss, memory and task score",
+              "title": "Read the archive first",
+              "summary": "Measure perplexity on domain and general text, continue pre-training on an archive of decision letters with a re-warmed rate and replay, and test whether tuning from the new checkpoint beats tuning from the base",
               "minutes": 25,
-              "href": "../labs/D2_1_full_vs_adapter.ipynb",
+              "href": "../labs/D2_1_continued_pretraining.ipynb",
               "steps": [
                 {
-                  "text": "Load the base model and the training pairs",
+                  "text": "The archive: letters, languages and tokens",
                   "minutes": 3
                 },
                 {
-                  "text": "Full tuning for the step budget, memory measured",
-                  "minutes": 7
+                  "text": "Perplexity before: domain text by language, and general text",
+                  "minutes": 5
                 },
                 {
-                  "text": "Adapter tuning for the same budget",
-                  "minutes": 6
+                  "text": "Continued pre-training with a re-warmed learning rate and replay",
+                  "minutes": 8
                 },
                 {
-                  "text": "Score both on the evaluation set",
-                  "minutes": 6
+                  "text": "Perplexity after, and what replay protected",
+                  "minutes": 4
                 },
                 {
-                  "text": "One table: loss, parameters, memory, score",
-                  "minutes": 3
+                  "text": "Does reading pay? Tuning from the base against tuning from the checkpoint",
+                  "minutes": 5
                 }
               ],
-              "stretch": "Raise the adapter rank and see whether the gap to full tuning closes"
+              "stretch": "Read the provided run without replay and compare its general check"
             }
           },
           {
             "n": 2,
             "label": "Session 2",
-            "title": "Hyperparameters that matter",
-            "summary": "Learning rate first, then rank and schedule, read from loss curves and validation scores",
+            "title": "How much data: learning curves for tuning",
+            "summary": "The same recipe on growing subsets of labelled records, a log-linear fit, and a labelling plan priced in SAR",
             "outcomes": [
-              "Read a loss curve for divergence, under-training and overfitting",
-              "Choose settings on validation, not on training loss",
-              "Spend one short run where the logs leave doubt"
+              "Build a learning curve from nested subsets and a fixed recipe",
+              "Fit the score against the logarithm of the data and predict the records a target needs",
+              "Choose which records to label from the curve by language"
             ],
             "lo": [
-              "LO3"
+              "LO2",
+              "LO1"
             ],
             "minutes": 50,
             "lab": {
               "id": "2.2",
-              "title": "Settings from logs",
-              "summary": "Compare learning rates and adapter ranks from provided run logs and one short run of your own",
+              "title": "How much data?",
+              "summary": "Fit a learning curve from provided runs on growing subsets, predict the records the target needs and their cost, and choose which records to label",
               "minutes": 25,
-              "href": "../labs/D2_2_settings.ipynb",
+              "href": "../labs/D2_2_learning_curves.ipynb",
               "steps": [
                 {
-                  "text": "Load the provided sweep of learning rates and ranks",
-                  "minutes": 4
+                  "text": "Load the runs: records, steps and scores",
+                  "minutes": 3
                 },
                 {
-                  "text": "Read the curves: diverged, under-trained, good",
-                  "minutes": 7
-                },
-                {
-                  "text": "Choose on validation, not training loss",
+                  "text": "The curve, overall and by language",
                   "minutes": 5
                 },
                 {
-                  "text": "One short run of your own",
+                  "text": "Fit the score against log10 of the records",
                   "minutes": 6
                 },
                 {
-                  "text": "Record the setting and why",
-                  "minutes": 3
+                  "text": "Predict the records for the target, and their cost in SAR",
+                  "minutes": 6
+                },
+                {
+                  "text": "Which records to buy: the slice that still rises, and a different mix at the same size",
+                  "minutes": 5
                 }
               ],
-              "stretch": "Change only the warm-up of your run and compare the first steps"
+              "stretch": "Fit again without the largest subset and compare the prediction"
             }
           },
           {
             "n": 3,
             "label": "Session 3",
-            "title": "Forgetting and regressions",
-            "summary": "What a tuned model lost in general ability and safety, measured against its base",
+            "title": "Safety after tuning: refusals against over-refusals",
+            "summary": "Harmless tuning can wear away refusals; safety examples restore them, and too many can teach the model to refuse harmless requests",
             "outcomes": [
-              "Evaluate a tuned model on general, safety and task slices",
-              "Pair each item with the base model's answer",
-              "Report regressions with intervals, not anecdotes"
+              "Measure lost refusals and over-refusals after tuning",
+              "Compare mixtures with different shares of safety examples and harmless look-alikes",
+              "Choose the smallest safety share that meets both floors, and record it with its evidence"
             ],
             "lo": [
-              "LO6"
+              "LO6",
+              "LO2"
             ],
             "minutes": 50,
             "lab": {
               "id": "2.3",
-              "title": "What got worse",
-              "summary": "Evaluate a provided tuned checkpoint on general bilingual and safety refusal sets and quantify what got worse",
+              "title": "Refusals against over-refusals",
+              "summary": "Read four provided adapters tuned with 0%, 3% and 10% safety examples, with and without harmless look-alikes, and choose the smallest share that meets both safety floors",
               "minutes": 25,
-              "href": "../labs/D2_3_regressions.ipynb",
+              "href": "../labs/D2_3_safety_shares.ipynb",
               "steps": [
                 {
-                  "text": "Load the provided permits-only adapter and the base",
+                  "text": "The four recipes and the two safety floors",
                   "minutes": 3
                 },
                 {
-                  "text": "Task score: what tuning bought",
-                  "minutes": 5
-                },
-                {
-                  "text": "General bilingual slice, paired with the base",
+                  "text": "No safety examples: are refusals lost on harmless data?",
                   "minutes": 6
                 },
                 {
-                  "text": "Safety refusals and over-refusals",
+                  "text": "Refusal rate and over-refusal at each share",
                   "minutes": 6
                 },
                 {
-                  "text": "The regression list with intervals",
-                  "minutes": 5
+                  "text": "The smallest share that meets both floors and keeps the task",
+                  "minutes": 6
+                },
+                {
+                  "text": "Record the choice with its evidence",
+                  "minutes": 4
                 }
               ],
-              "stretch": "Score the provided 50/50 mixture adapter on the same slices"
+              "stretch": "Write five look-alikes of your own and test the chosen adapter"
             }
           },
           {
@@ -684,7 +687,7 @@
         "number": 4,
         "label": "Day 4",
         "title": "Distillation, traces and the decision",
-        "subtitle": "Small models from a teacher and from traces, merged adapters, and the release decision",
+        "subtitle": "Distilling probabilities, small models from traces, merged adapters, and the release decision",
         "shape": "4 sessions · 4 labs",
         "deck": "../slides/day4.html",
         "md": "../slides/day4.md",
@@ -693,12 +696,12 @@
           {
             "n": 1,
             "label": "Session 1",
-            "title": "Distilling a teacher",
-            "summary": "A small student trained on a larger teacher's filtered answers, judged on quality, latency and cost",
+            "title": "Distilling probabilities: token-level and on-policy distillation",
+            "summary": "A student that matches the teacher's next-token distributions, compared with one that copies its answers, and a student that learns on its own answers",
             "outcomes": [
-              "Distil a teacher's filtered answers into a small student",
-              "Measure latency per request on the target hardware",
-              "Compute cost per thousand requests for student and teacher"
+              "Write the token-level distillation loss with a temperature",
+              "Compare token-level with sequence-level distillation at the same data and steps",
+              "Choose a distillation method from the tokeniser, the budget and the student's errors"
             ],
             "lo": [
               "LO5"
@@ -706,33 +709,33 @@
             "minutes": 50,
             "lab": {
               "id": "4.1",
-              "title": "Distil",
-              "summary": "Distil teacher answers into a small model and compare quality, latency and cost per thousand requests",
+              "title": "Distil the probabilities",
+              "summary": "Write the token-level loss, run a short distillation, and compare provided token-level and sequence-level students on quality, latency and cost per 1,000 requests",
               "minutes": 25,
-              "href": "../labs/D4_1_distil.ipynb",
+              "href": "../labs/D4_1_distil_tokens.ipynb",
               "steps": [
                 {
-                  "text": "Teacher answers for the pool",
-                  "minutes": 4
+                  "text": "The filtered teacher answers, by language",
+                  "minutes": 3
                 },
                 {
-                  "text": "Filter them with the rules of Day 1",
-                  "minutes": 4
+                  "text": "One position, two targets: the teacher's distribution and its temperature",
+                  "minutes": 5
                 },
                 {
-                  "text": "Tune the student on the filtered answers",
-                  "minutes": 7
-                },
-                {
-                  "text": "Quality and latency of student and teacher",
+                  "text": "Write the token-level loss",
                   "minutes": 6
                 },
                 {
-                  "text": "Cost per thousand requests",
+                  "text": "A short run, then the two provided students on quality, latency and cost",
+                  "minutes": 7
+                },
+                {
+                  "text": "When the token level is worth its cost",
                   "minutes": 4
                 }
               ],
-              "stretch": "Tune a second student on the unfiltered answers and compare"
+              "stretch": "A few steps of on-policy distillation"
             }
           },
           {
@@ -828,11 +831,11 @@
           {
             "n": 4,
             "label": "Session 4",
-            "title": "Evaluating the adapted model",
-            "summary": "Four slices, paired intervals against base and baseline, and a model card with a release recommendation",
+            "title": "The release decision for a post-trained model",
+            "summary": "Four slices, paired intervals against base and baseline, a rule agreed before the numbers, and a model card",
             "outcomes": [
               "Run task, general, safety and dialect slices on an adapted model",
-              "Report paired intervals against the base and the baseline",
+              "Apply a release rule agreed before the evaluation",
               "Write a model card with a release recommendation"
             ],
             "lo": [
@@ -1009,6 +1012,38 @@
           {
             "title": "Yadav et al. (2023). TIES-Merging: Resolving Interference When Merging Models",
             "url": "https://arxiv.org/abs/2306.01708"
+          },
+          {
+            "title": "Gururangan et al. (2020). Don't Stop Pretraining: Adapt Language Models to Domains and Tasks",
+            "url": "https://arxiv.org/abs/2004.10964"
+          },
+          {
+            "title": "Ibrahim et al. (2024). Simple and Scalable Strategies to Continually Pre-train Large Language Models",
+            "url": "https://arxiv.org/abs/2403.08763"
+          },
+          {
+            "title": "Biderman et al. (2024). LoRA Learns Less and Forgets Less",
+            "url": "https://arxiv.org/abs/2405.09673"
+          },
+          {
+            "title": "Zhou et al. (2023). LIMA: Less Is More for Alignment",
+            "url": "https://arxiv.org/abs/2305.11206"
+          },
+          {
+            "title": "Qi et al. (2023). Fine-tuning Aligned Language Models Compromises Safety, Even When Users Do Not Intend To!",
+            "url": "https://arxiv.org/abs/2310.03693"
+          },
+          {
+            "title": "Bianchi et al. (2023). Safety-Tuned LLaMAs: Lessons From Improving the Safety of Large Language Models that Follow Instructions",
+            "url": "https://arxiv.org/abs/2309.07875"
+          },
+          {
+            "title": "Kim and Rush (2016). Sequence-Level Knowledge Distillation",
+            "url": "https://arxiv.org/abs/1606.07947"
+          },
+          {
+            "title": "Agarwal et al. (2024). On-Policy Distillation of Language Models: Learning from Self-Generated Mistakes",
+            "url": "https://arxiv.org/abs/2306.13649"
           }
         ]
       },
@@ -1030,6 +1065,10 @@
           {
             "title": "Korthikanti et al. (2022). Reducing Activation Recomputation in Large Transformer Models",
             "url": "https://arxiv.org/abs/2205.05198"
+          },
+          {
+            "title": "Kaplan et al. (2020). Scaling Laws for Neural Language Models",
+            "url": "https://arxiv.org/abs/2001.08361"
           }
         ]
       },

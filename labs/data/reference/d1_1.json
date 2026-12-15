@@ -1,15 +1,15 @@
 {
  "prompt_by_language": {
-  "en": 0.138,
-  "msa": 0.114,
-  "gulf": 0.02
+  "en": 0.125,
+  "msa": 0.071,
+  "gulf": 0.04
  },
- "hit_rate": 0.175,
+ "hit_rate": 0.18,
  "retrieval_by_language": {
-  "en": 0.7,
-  "msa": 0.757,
-  "gulf": 0.56
+  "en": 0.65,
+  "msa": 0.871,
+  "gulf": 0.76
  },
- "cost_prompt": 21.0657,
- "cost_retrieval": 31.255200000000002
+ "cost_prompt": 20.516999999999996,
+ "cost_retrieval": 30.942899999999998
 }

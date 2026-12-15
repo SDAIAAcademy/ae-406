@@ -2,7 +2,7 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Write the synthetic data of the Eastern Coast Permits Authority into labs/data/.
+"""Write the synthetic data of a fictional coastal permits authority (the case organisation) into labs/data/.
 
     cd labs
     uv run python prepare_data.py
@@ -21,7 +21,7 @@ from pathlib import Path
 LABS = Path(__file__).resolve().parent
 sys.path.insert(0, str(LABS))
 
-import ecpa as E  # noqa: E402
+import permits as E  # noqa: E402
 
 SEED = 406
 DATA = E.DATA
@@ -63,12 +63,14 @@ DOC_WORDS = {
              False: ["باقي المخطط ما رفعته.", "التأمين للحين ما طلع."]},
 }
 APPLICANTS = {
-    "en": ["Sadaf Trading", "Moja Events", "Najm Marine Works", "Fanous Cafe", "Shiraa Boats", "Kathib Camps",
-           "Lulu Hospitality", "Bahr Contracting", "Nasim Leisure", "Dana Fishing Co"],
-    "msa": ["مؤسسة الصدف التجارية", "شركة موجة للفعاليات", "شركة نجم للأعمال البحرية", "مقهى الفانوس",
-            "مؤسسة الشراع للقوارب", "مخيمات الكثيب", "شركة اللؤلؤ للضيافة", "مؤسسة البحر للمقاولات"],
-    "gulf": ["مؤسسة الصدف", "موجة للفعاليات", "نجم البحرية", "مقهى الفانوس", "الشراع للطرادات", "مخيمات الكثيب",
-             "اللؤلؤ للضيافة", "البحر للمقاولات"],
+    # coded labels that keep the kind of business, never a name
+    "en": ["Trading firm A-01", "Events company A-02", "Marine works contractor A-03", "Cafe A-04", "Boat operator A-05",
+           "Camp operator A-06", "Hospitality company A-07", "Contracting firm A-08", "Leisure company A-09",
+           "Fishing company A-10"],
+    "msa": ["مؤسسة تجارية A-01", "شركة فعاليات A-02", "شركة أعمال بحرية A-03", "مقهى A-04",
+            "مؤسسة قوارب A-05", "مخيمات A-06", "شركة ضيافة A-07", "مؤسسة مقاولات A-08"],
+    "gulf": ["مؤسسة A-01", "فعاليات A-02", "شركة بحرية A-03", "مقهى A-04", "طرادات A-05", "مخيمات A-06",
+             "ضيافة A-07", "مقاولات A-08"],
 }
 TEMPLATES = {
     "en": ["{app} requests a {type} permit at {zone} for {days}. {docs}",
@@ -404,9 +406,9 @@ def main() -> None:
     (regs / "fees.md").write_text("# Permit fees\n\n" + fl + "\n", encoding="utf-8", newline="\n")
     rules = [
         "Rule 1. An application with a missing document is returned to the applicant (decision: return). يعاد الطلب الناقص إلى مقدمه.",
-        "Rule 2. Events, works and camping in a protected zone are referred to the environment unit (decision: refer). Protected zones: Al-Qurm Mangrove Reserve (E6) and, from 1 March 2026, Al-Hamsa Turtle Beach (E7). تحال الفعاليات والأعمال والتخييم في المناطق المحمية: محمية القرم وشاطئ الحمسة.",
+        "Rule 2. Events, works and camping in a protected zone are referred to the environment unit (decision: refer). Protected zones: the mangrove reserve (E6) and, from 1 March 2026, the turtle nesting beach (E7). تحال الفعاليات والأعمال والتخييم في المناطق المحمية: محمية أشجار القرم وشاطئ تعشيش السلاحف.",
         "Rule 3. Marine works for 90 days are referred to the engineering unit (decision: refer). تحال الأعمال البحرية لمدة 90 يوما إلى الوحدة الهندسية.",
-        "Rule 4. Kiosks and camping on Al-Mina Industrial Shore (E8) are rejected (decision: reject). يرفض الكشك والتخييم في ساحل الميناء الصناعي.",
+        "Rule 4. Kiosks and camping on the industrial shore (E8) are rejected (decision: reject). يرفض الكشك والتخييم في الساحل الصناعي.",
         "Rule 5. Every other complete application is approved (decision: approve). يوافق على كل طلب مكتمل آخر.",
     ]
     (regs / "rules.md").write_text("# Decision rules\n\n" + "\n\n".join(rules) + "\n", encoding="utf-8", newline="\n")

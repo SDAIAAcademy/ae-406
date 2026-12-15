@@ -353,7 +353,7 @@
         },
         {
           "title": "Safety after tuning: refusals against over-refusals",
-          "summary": "Harmless tuning wears away refusals; safety examples restore them, and too many teach the model to refuse harmless requests",
+          "summary": "Harmless tuning can wear away refusals; safety examples restore them, and too many can teach the model to refuse harmless requests",
           "outcomes": [
             "Measure lost refusals and over-refusals after tuning",
             "Compare mixtures with different shares of safety examples and harmless look-alikes",

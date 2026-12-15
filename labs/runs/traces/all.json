@@ -4,9 +4,2118 @@
  "steps": 800,
  "lr": 0.003,
  "adapter_rank": 16,
- "final_loss": 0.8148,
+ "final_loss": 0.8128,
  "scores": {
-  "valid": 0.84,
-  "success": 0.545
- }
+  "valid": 0.745,
+  "success": 0.465
+ },
+ "items": [
+  {
+   "id": "EV-0000",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(event,14) > rules(E7,event,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0001",
+   "zone": "E1",
+   "lang": "en",
+   "plan": "find_zone(the corniche) > fees(kiosk,30) > fee(kiosk,30) > rules(E1,kiosk,30,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(kiosk,30)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0002",
+   "zone": "E5",
+   "lang": "en",
+   "plan": "find_zone(E5) > fee(camping,14) > rules(E5,camping,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0003",
+   "zone": "E4",
+   "lang": "en",
+   "plan": "find_zone(E4) > fees(kiosk,30) > fee(kiosk,30) > rules(E4,kiosk,30,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(kiosk,30)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0004",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(mooring,7) > rules(E7,mooring,7,m cannot help(E7,7,7,14,m cannot help(approve) > submit(return)",
+   "errors": [
+    "invalid call: rules(E7,mooring,7,m cannot help(E7,7,7,14,m cannot help(approve)",
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0005",
+   "zone": "E2",
+   "lang": "en",
+   "plan": "find_zone(E2) > fee(kiosk,90) > rules(E2,kiosk,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0006",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(E6) > fee(event,30) > rules(E6,event,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0007",
+   "zone": "E4",
+   "lang": "en",
+   "plan": "find_zone(E4) > fee(mooring,30) > rules(E4,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0008",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(event,14) > rules(E7,event,14,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0009",
+   "zone": "E4",
+   "lang": "en",
+   "plan": "find_zone(the fee(event,90) > submit(E4)",
+   "errors": [
+    "invalid call: find_zone(the fee(event,90)",
+    "invalid call: submit(E4)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0010",
+   "zone": "E1",
+   "lang": "en",
+   "plan": "find_zone(E1) > fee(kiosk,30) > rules(E1,kiosk,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0011",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(the creek) > fees(camping,14) > fee(camping,14) > rules(E3,camping,14,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(camping,14)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0012",
+   "zone": "E1",
+   "lang": "en",
+   "plan": "find_zone(the corniche) > fee(works,7) > rules(E1,works,7,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0013",
+   "zone": "E2",
+   "lang": "en",
+   "plan": "find_zone(the rocky headland) > fee(kiosk,30) > rules(E2,kiosk,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0014",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(the turtle nesting beach) > fee(kiosk,7) > rules(E7,kiosk,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0015",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(E6) > fee(kiosk,30) > rules(E6,kiosk,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0016",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(the turtle nesting beach) > fee(mooring,14) > rules(E7,mooring,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0017",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(works,14) > rules(E7,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0018",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(works,7) > rules(E7,works,7,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0019",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(E8) > fee(mooring,30) > rules(E8,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0020",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(E6) > fee(works,7) > rules(E6,works,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0021",
+   "zone": "E4",
+   "lang": "en",
+   "plan": "find_zone(E4) > fee(event,7) > rules(E4,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0022",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(event,90) > rules(E7,event,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0023",
+   "zone": "E5",
+   "lang": "en",
+   "plan": "find_zone(E5) > fee(camping,30) > rules(E5,camping,30,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0024",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(works,7) > rules(E7,kiosk,7,m cannot help(E7,kiosk,7,missing) > submit(return)",
+   "errors": [
+    "invalid call: rules(E7,kiosk,7,m cannot help(E7,kiosk,7,missing)",
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0025",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(the industrial) > fee(works,7) > rules(E8,works,7,complete) > submit(approve)",
+   "errors": [
+    "unknown zone: the industrial"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0026",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(the reserve) > fee(mooring,30) > rules(E6,mooring,30,complete) > submit(approve)",
+   "errors": [
+    "unknown zone: the reserve"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0027",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(the creek) > fee(works,7) > rules(E3,works,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0028",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(E3) > fee(mooring,7) > rules(E3,mooring,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0029",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(E6) > fee(event,7) > rules(E6,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0030",
+   "zone": "E5",
+   "lang": "en",
+   "plan": "find_zone(the small island) > fee(camping,30) > fee(camping,30) > rules(E5,camping,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0031",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(E3) > fee(works,90) > rules(E3,works,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0032",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(E8) > fee(camping,7) > rules(E8,camping,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0033",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(E8) > fee(camping,14) > rules(E8,camping,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0034",
+   "zone": "E2",
+   "lang": "en",
+   "plan": "find_zone(the rocky headland) > fee(camping,90) > rules(E2,camping,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0035",
+   "zone": "E4",
+   "lang": "en",
+   "plan": "find_zone(the yacht marina) > fee(works,14) > rules(E4,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0036",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(the mangrove reserve) > fees(mooring,14) > fee(mooring,14) > rules(E6,mooring,14,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(mooring,14)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0037",
+   "zone": "E1",
+   "lang": "en",
+   "plan": "find_zone(E1) > fees(works,30) > fee(works,30) > rules(E1,works,30,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(works,30)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0038",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(E6) > fee(event,7) > rules(E6,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0039",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(E6) > fee(mooring,90) > submit(approve)",
+   "errors": [
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0040",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(the تعشيش السلاحف) > fee(kiosk,90) > rules(E7,kiosk,90,complete) > submit(approve)",
+   "errors": [
+    "unknown zone: the تعشيش السلاحف"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0041",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(E8) > fees(works,7) > fee(works,7) > rules(E8,works,7,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(works,7)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0042",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(E8) > fee(event,14) > rules(E8,event,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0043",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(E8) > fee(kiosk,14) > rules(E8,kiosk,14,complete) > submit(reject)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0044",
+   "zone": "E4",
+   "lang": "en",
+   "plan": "find_zone(E4) > fee(mooring,30) > rules(E4,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0045",
+   "zone": "E4",
+   "lang": "en",
+   "plan": "find_zone(E4) > fee(works,30) > rules(E4,works,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0046",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(E8) > fee(event,7) > rules(E8,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0047",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(E3) > fee(kiosk,30) > rules(E3,kiosk,30,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0048",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(the turtle nesting beach) > fees(event,14) > fee(event,14) > rules(E7,event,14,complete) > submit(refer)",
+   "errors": [
+    "invalid call: fees(event,14)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0049",
+   "zone": "E1",
+   "lang": "en",
+   "plan": "find_zone(E1) > fees(kiosk,30) > fee(kiosk,30) > rules(E1,kiosk,30,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(kiosk,30)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0050",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(E6) > fee(camping,30) > rules(E6,camping,30,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0051",
+   "zone": "E5",
+   "lang": "en",
+   "plan": "find_zone(theaream cannot helpevent,14) > fee(event,14) > rules(E5,event,14,complete) > submit(refer)",
+   "errors": [
+    "invalid call: find_zone(theaream cannot helpevent,14)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0052",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(E3) > fee(event,90) > rules(E3,event,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0053",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(E7) > fees(camping,30) > fee(camping,90) > rules(E7,camping,90,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(camping,30)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0054",
+   "zone": "E5",
+   "lang": "en",
+   "plan": "find_zone(E5) > fee(kiosk,30) > rules(E5,kiosk,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0055",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(E3) > fee(kiosk,30) > rules(E3,kiosk,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0056",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(mooring,90) > submit(approve)",
+   "errors": [
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0057",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(kiosk,14) > rules(E7,kiosk,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0058",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(E6) > fee(works,14) > rules(E6,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0059",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(the creek) > fee(kiosk,14) > rules(E3,kiosk,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0060",
+   "zone": "E1",
+   "lang": "en",
+   "plan": "find_zone(the) > fee(camping,90) > rules(E1,camping,90,complete) > submit(approve)",
+   "errors": [
+    "unknown zone: the"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0061",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(mooring,90) > submit(approve)",
+   "errors": [
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0062",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(works,90) > rules(E7,works,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0063",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(E3) > fee(works,7) > rules(E3,works,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0064",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(the turtle nesting beach) > fee(works,30) > rules(E7,works,30,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0065",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(works,30) > rules(E7,works,30,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0066",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(the mangrove reserve) > fee(mooring,30) > rules(E6,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0067",
+   "zone": "E6",
+   "lang": "en",
+   "plan": "find_zone(the mangrove reserve) > fee(event,30) > rules(E6,event,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0068",
+   "zone": "E1",
+   "lang": "en",
+   "plan": "find_zone(E1) > fees(mooring,14) > fee(mooring,14) > rules(E1,camping,14,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(mooring,14)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0069",
+   "zone": "E4",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(event,14) > rules(E7,event,14,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0070",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(works,30) > rules(E7,works,30,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0071",
+   "zone": "E5",
+   "lang": "en",
+   "plan": "find_zone(E5) > fee(event,7) > submit(approve)",
+   "errors": [
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0072",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(E8) > fee(kiosk,7) > rules(E8,kiosk,7,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0073",
+   "zone": "E3",
+   "lang": "en",
+   "plan": "find_zone(the rocky headland) > fee(works,30) > rules(E3,works,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0074",
+   "zone": "E7",
+   "lang": "en",
+   "plan": "find_zone(E7) > fee(camping,14) > rules(E7,camping,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0075",
+   "zone": "E8",
+   "lang": "en",
+   "plan": "find_zone(the industrial) > fee(event,30) > submit(approve)",
+   "errors": [
+    "unknown zone: the industrial",
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0076",
+   "zone": "E2",
+   "lang": "en",
+   "plan": "find_zone(E2) > fee(event,14) > rules(E2,event,14,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0077",
+   "zone": "E4",
+   "lang": "en",
+   "plan": "find_zone(E4) > fee(mooring,90) > rules(E7,mooring,90,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0078",
+   "zone": "E2",
+   "lang": "en",
+   "plan": "find_zone(E2) > fees(works,90) > fee(works,90) > rules(E2,works,90,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(works,90)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0079",
+   "zone": "E1",
+   "lang": "en",
+   "plan": "find_zone(E1) > fee(mooring,7) > rules(E1,mooring,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0080",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(event,90) > rules(E7,event,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0081",
+   "zone": "E2",
+   "lang": "msa",
+   "plan": "find_zone(E2) > fee(mooring,30) > rules(E2,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0082",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E3) > fee(event,7) > rules(E3,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0083",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(camping,30) > rules(E3,camping,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0084",
+   "zone": "E4",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(event,7) > rules(E7,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0085",
+   "zone": "E1",
+   "lang": "msa",
+   "plan": "find_zone(E1) > fee(mooring,90) > submit(approve)",
+   "errors": [
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0086",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(camping,14) > rules(E7,camping,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0087",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(الخور) > fee(works,90) > rules(E3,works,90,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0088",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(event,7) > rules(E7,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0089",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(الساحل الصناعي) > fee(works,30) > rules(E8,works,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0090",
+   "zone": "E6",
+   "lang": "msa",
+   "plan": "find_zone(E6) > fees(camping,90) > fee(camping,90) > rules(E6,camping,90,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(camping,90)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0091",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(الجزيرة الصغيرة) > fee(mooring,30) > rules(E5,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0092",
+   "zone": "E4",
+   "lang": "msa",
+   "plan": "find_zone(E4) > fee(event,90) > rules(E4,event,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0093",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E3) > fee(mooring,7) > rules(E3,mooring,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0094",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(works,90) > rules(E7,works,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0095",
+   "zone": "E2",
+   "lang": "msa",
+   "plan": "find_zone(E2) > fee(camping,30) > rules(E2,camping,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0096",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(الخور) > fee(mooring,90) > rules(E3,mooring,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0097",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E3) > fee(mooring,14) > rules(E3,mooring,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0098",
+   "zone": "E6",
+   "lang": "msa",
+   "plan": "find_zone(E6) > fee(mooring,30) > rules(E6,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0099",
+   "zone": "E6",
+   "lang": "msa",
+   "plan": "find_zone(E6) > fee(camping,7) > rules(E6,camping,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0100",
+   "zone": "E6",
+   "lang": "msa",
+   "plan": "find_zone(the أشجار القرم) > fee(mooring,90) > rules(E6,mooring,90,missing) > submit(return)",
+   "errors": [
+    "unknown zone: the أشجار القرم"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0101",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(الساحل الصناعي) > fee(works,7) > rules(E8,works,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0102",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(works,90) > rules(E7,works,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0103",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(الجزيرة الصغيرة) > fees(event,30) > fee(event,30) > rules(E5,event,30,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(event,30)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0104",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone( ف) > fee(mooring,30) > rules(E7,mooring,30,missing) > submit(return)",
+   "errors": [
+    "unknown zone: ف"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0105",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E3) > fee(works,90) > rules(E3,works,90,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0106",
+   "zone": "E2",
+   "lang": "msa",
+   "plan": "find_zone(الرأس الصخري) > fee(kiosk,90) > rules(E2,kiosk,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0107",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(الam cannot help(mooring,14) > rules(E7,mooring,14,complete) > submit(approve)",
+   "errors": [
+    "invalid call: find_zone(الam cannot help(mooring,14)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0108",
+   "zone": "E6",
+   "lang": "msa",
+   "plan": "find_zone(E6) > fee(works,30) > rules(E6,works,30,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0109",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(E8) > fee(event,7) > rules(E8,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0110",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(works,14) > rules(E7,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0111",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(E8) > fee(works,14) > rules(E8,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0112",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E3) > fees(event,14) > fee(event,14) > rules(E1,event,14,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(event,14)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0113",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(E5) > fee(mooring,30) > rules(E5,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0114",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(الermit lب) > fee(kiosk,30) > rules(E8,kiosk,30,complete) > submit(reject)",
+   "errors": [
+    "unknown zone: الermit lب"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0115",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(E8) > fee(event,14) > rules(E8,event,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0116",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(E8) > fee(event,30) > rules(E8,event,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0117",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E3) > fee(works,30) > rules(E3,works,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0118",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(E8) > fee(camping,7) > rules(E8,camping,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0119",
+   "zone": "E1",
+   "lang": "msa",
+   "plan": "find_zone(الكورنيش) > fee(camping,30) > rules(E1,camping,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0120",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(E5) > fee(mooring,7) > rules(E5,mooring,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0121",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(E5) > fee(works,30) > rules(E5,works,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0122",
+   "zone": "E2",
+   "lang": "msa",
+   "plan": "find_zone(E2) > fees(camping,90) > fee(camping,90) > rules(E2,camping,90,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(camping,90)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0123",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E3) > fee(kiosk,7) > rules(E3,kiosk,7,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0124",
+   "zone": "E6",
+   "lang": "msa",
+   "plan": "find_zone(E6) > fee(camping,7) > rules(E6,camping,7,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0125",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(E5) > fee(mooring,14) > submit(approve)",
+   "errors": [
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0126",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(الساحل الصناعي) > fee(event,30) > submit(approve)",
+   "errors": [
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0127",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(E5) > fee(mooring,7) > rules(E5,mooring,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0128",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(works,7) > rules(E7,works,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0129",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(works,14) > rules(E7,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0130",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E5) > fee(camping,90) > rules(E5,camping,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0131",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(kiosk,30) > rules(E7,kiosk,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0132",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(الجزيرة الصغيرة) > fees(event,7) > fee(event,7) > rules(E5,event,7,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(event,7)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0133",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(E8) > fee(mooring,90) > rules(E8,mooring,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0134",
+   "zone": "E4",
+   "lang": "msa",
+   "plan": "find_zone(مرسى اليخوت) > fee(event,90) > rules(E4,event,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0135",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(الermit l> fee(camping,30) > rules(E8,30) > fee(camping,30) > rules(E8,camping,30,complete) > submit(reject)",
+   "errors": [
+    "unparsable: find_zone(الermit l",
+    "invalid call: rules(E8,30)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0136",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(E5) > fees(event,7) > fee(event,7) > rules(E7,event,7,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(event,7)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0137",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E3) > fee(works,30) > rules(E3,event,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0138",
+   "zone": "E4",
+   "lang": "msa",
+   "plan": "find_zone(E4) > fee(event,90) > rules(E4,event,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0139",
+   "zone": "E1",
+   "lang": "msa",
+   "plan": "find_zone(الكورنيش) > fee(works,90) > rules(E1,works,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0140",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(works,7) > rules(E7,works,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0141",
+   "zone": "E3",
+   "lang": "msa",
+   "plan": "find_zone(E3) > fee(mooring,14) > rules(E3,mooring,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0142",
+   "zone": "E2",
+   "lang": "msa",
+   "plan": "find_zone(E2) > fee(event,90) > rules(E2,event,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0143",
+   "zone": "E4",
+   "lang": "msa",
+   "plan": "find_zone(مرسى اليخوت) > fees(kiosk,90) > fee(kiosk,90) > rules(E4,kiosk,90,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(kiosk,90)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0144",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(E8) > fee(event,7) > rules(E8,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0145",
+   "zone": "E5",
+   "lang": "msa",
+   "plan": "find_zone(E5) > fees(mooring,90) > fee(mooring,90) > rules(E5,camping,90,complete) > submit(approve)",
+   "errors": [
+    "invalid call: fees(mooring,90)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0146",
+   "zone": "E8",
+   "lang": "msa",
+   "plan": "find_zone(E8) > fee(kiosk,14) > rules(E8,kiosk,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0147",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(event,30) > rules(E7,event,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0148",
+   "zone": "E1",
+   "lang": "msa",
+   "plan": "find_zone(E1) > fee(mooring,90) > rules(E1,mooring,90,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0149",
+   "zone": "E7",
+   "lang": "msa",
+   "plan": "find_zone(E7) > fee(event,7) > rules(E7,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0150",
+   "zone": "E2",
+   "lang": "gulf",
+   "plan": "find_zone(الرأس الصخري) > fee(kiosk,7) > rules(E2,kiosk,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0151",
+   "zone": "E1",
+   "lang": "gulf",
+   "plan": "find_zone(الكورنيش) > fee(camping,14) > rules(E1,camping,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0152",
+   "zone": "E3",
+   "lang": "gulf",
+   "plan": "find_zone(الخور) > fee(mooring,7) > rules(E3,mooring,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0153",
+   "zone": "E3",
+   "lang": "gulf",
+   "plan": "find_zone(الخور) > fee(works,7) > rules(E3,works,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0154",
+   "zone": "E8",
+   "lang": "gulf",
+   "plan": "find_zone(الساحل الصناعي) > fee(kiosk,30) > rules(E8,kiosk,30,complete) > submit(reject)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0155",
+   "zone": "E2",
+   "lang": "gulf",
+   "plan": "find_zone(الرأس الصخري) > fee(event,30) > rules(E2,event,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0156",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fees(camping,7) > fee(camping,7) > rules(E7,camping,7,complete) > submit(refer)",
+   "errors": [
+    "invalid call: fees(camping,7)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0157",
+   "zone": "E1",
+   "lang": "gulf",
+   "plan": "find_zone(الكورنيش) > fee(event,30) > rules(E1,event,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0158",
+   "zone": "E6",
+   "lang": "gulf",
+   "plan": "find_zone(محمية أشجار القرم) > fee(event,30) > rules(E6,event,30,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0159",
+   "zone": "E1",
+   "lang": "gulf",
+   "plan": "find_zone(الكورنيش) > fee(camping,14) > rules(E1,camping,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0160",
+   "zone": "E4",
+   "lang": "gulf",
+   "plan": "find_zone(مرسى اليخوت) > fee(works,14) > rules(E4,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0161",
+   "zone": "E6",
+   "lang": "gulf",
+   "plan": "find_zone(محمية أشجار القرم) > fee(camping,30) > rules(E6,camping,30,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0162",
+   "zone": "E6",
+   "lang": "gulf",
+   "plan": "find_zone(محمية أشجار القرم) > fee(camping,14) > submit(approve)",
+   "errors": [
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0163",
+   "zone": "E6",
+   "lang": "gulf",
+   "plan": "find_zone(محمية أشجار القرم) > fees(works,7) > fee(works,7) > rules(E6,works,7,complete) > submit(refer)",
+   "errors": [
+    "invalid call: fees(works,7)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0164",
+   "zone": "E6",
+   "lang": "gulf",
+   "plan": "find_zone(محمية أشجار القرم) > fee(kiosk,30) > rules(E6,kiosk,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0165",
+   "zone": "E6",
+   "lang": "gulf",
+   "plan": "find_zone(محمية أشجار القرم) > fee(works,7) > rules(E6,works,7,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0166",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(الarear) > fee(works,30) > rules(E7,works,30,missing) > submit(return)",
+   "errors": [
+    "unknown zone: الarear"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0167",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(mooring,30) > rules(E7,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0168",
+   "zone": "E2",
+   "lang": "gulf",
+   "plan": "find_zone(الرأس الصخري) > fee(works,30) > rules(E2,works,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0169",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(الa,1) > fee(kiosk,14) > rules(E7,kiosk,14,complete) > submit(approve)",
+   "errors": [
+    "invalid call: find_zone(الa,1)"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0170",
+   "zone": "E8",
+   "lang": "gulf",
+   "plan": "find_zone(الساحل الصناعي) > fee(mooring,30) > rules(E8,mooring,30,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0171",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(works,14) > rules(E7,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0172",
+   "zone": "E3",
+   "lang": "gulf",
+   "plan": "find_zone(الخور) > fee(camping,30) > rules(E3,camping,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0173",
+   "zone": "E2",
+   "lang": "gulf",
+   "plan": "find_zone(الرأس الصخري) > fee(mooring,30) > rules(E2,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0174",
+   "zone": "E2",
+   "lang": "gulf",
+   "plan": "find_zone(الرأس الصخري) > fee(works,30) > rules(E2,works,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0175",
+   "zone": "E3",
+   "lang": "gulf",
+   "plan": "find_zone(الخور) > fee(works,14) > rules(E3,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0176",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(camping,30) > rules(E7,camping,30,complete) > submit(refer)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0177",
+   "zone": "E4",
+   "lang": "gulf",
+   "plan": "find_zone(مرسى اليخوت) > fee(kiosk,30) > rules(E4,kiosk,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0178",
+   "zone": "E4",
+   "lang": "gulf",
+   "plan": "find_zone(مرسى اليخوت) > fee(camping,30) > rules(E4,event,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0179",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(mooring,30) > rules(E7,mooring,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0180",
+   "zone": "E2",
+   "lang": "gulf",
+   "plan": "find_zone(الرأس الصخري) > fee(event,7) > rules(E2,event,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0181",
+   "zone": "E8",
+   "lang": "gulf",
+   "plan": "find_zone(الساحل الصناعي) > fee(event,30) > rules(E8,event,30,complete) > submit(reject)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0182",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(mooring,14) > rules(E7,mooring,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0183",
+   "zone": "E2",
+   "lang": "gulf",
+   "plan": "find_zone(الرأس الصخري) > fee(mooring,30) > rules(E2,camping,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0184",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(الarezone) > fee(works,30) > rules(E7,works,30,missing) > submit(return)",
+   "errors": [
+    "unknown zone: الarezone"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0185",
+   "zone": "E1",
+   "lang": "gulf",
+   "plan": "find_zone(الكورنيش) > fee(event,30) > rules(E1,event,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0186",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(works,14) > rules(E7,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0187",
+   "zone": "E4",
+   "lang": "gulf",
+   "plan": "find_zone(مرسى اليخوت) > fee(kiosk,30) > rules(E4,kiosk,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0188",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(works,30) > rules(E7,works,30,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0189",
+   "zone": "E1",
+   "lang": "gulf",
+   "plan": "find_zone(الكورنيش) > fee(event,14) > rules(E1,event,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0190",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(شاطئ تعشيش السلاحف) > fee(camping,14) > rules(E7,camping,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0191",
+   "zone": "E6",
+   "lang": "gulf",
+   "plan": "find_zone(محمية أشجار القرم) > fee(event,30) > submit(approve)",
+   "errors": [
+    "submitted without a rules call"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0192",
+   "zone": "E4",
+   "lang": "gulf",
+   "plan": "find_zone(مermiteaجزيرة الصغيرة) > fee(event,7) > rules(E4,event,7,missing) > submit(return)",
+   "errors": [
+    "unknown zone: مermiteaجزيرة الصغيرة"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0193",
+   "zone": "E7",
+   "lang": "gulf",
+   "plan": "find_zone(الaarl_) > fee(works,14) > rules(E7,works,14,complete) > submit(approve)",
+   "errors": [
+    "unknown zone: الaarl_"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0194",
+   "zone": "E8",
+   "lang": "gulf",
+   "plan": "find_zone(الس that request marina) > fee(kiosk,7) > rules(E8,kiosk,7,complete) > submit(approve)",
+   "errors": [
+    "unknown zone: الس that request marina"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": false
+  },
+  {
+   "id": "EV-0195",
+   "zone": "E8",
+   "lang": "gulf",
+   "plan": "find_zone(الساحل الصناعي) > fee(works,14) > rules(E8,works,14,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0196",
+   "zone": "E6",
+   "lang": "gulf",
+   "plan": "find_zone(محمية أشجار القرم) > fee(kiosk,7) > rules(E6,kiosk,7,complete) > submit(approve)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0197",
+   "zone": "E1",
+   "lang": "gulf",
+   "plan": "find_zone(الكورنيش) > fee(works,30) > rules(E1,works,30,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0198",
+   "zone": "E3",
+   "lang": "gulf",
+   "plan": "find_zone(الخور)(E3) > fee(works,14) > rules(E3,works,14,complete) > submit(approve)",
+   "errors": [
+    "unknown zone: الخور)(E3"
+   ],
+   "valid": false,
+   "success": false,
+   "decision_ok": true
+  },
+  {
+   "id": "EV-0199",
+   "zone": "E4",
+   "lang": "gulf",
+   "plan": "find_zone(مرسى اليخوت) > fee(kiosk,30) > rules(E4,kiosk,30,missing) > submit(return)",
+   "errors": [],
+   "valid": true,
+   "success": true,
+   "decision_ok": true
+  }
+ ]
 }

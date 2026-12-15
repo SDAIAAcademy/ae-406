@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.2.0"
+version: "2027.2.1"
 deck: "day2"
 day: 2
 language: "en"
@@ -140,16 +140,16 @@ def lr_at(step, steps, lr, warmup=0.05):
 
 Replay mixes earlier-style data into every batch: here, general instructions with the answer-only loss.
 
-#### [day2#then-tune] Tuned on the same 200 records, the checkpoint that read the archive scores 0.25; the base scores 0.24
+#### [day2#then-tune] Tuned on the same 200 records, the checkpoint that read the archive scores 0.64 on this run; the base scores 0.52
 
 *Measured: does reading pay?*
 
 | Tuned from | Validation exact | English | Arabic | Gulf |
 | --- | --- | --- | --- | --- |
-| tiny-base | 0.24 | 0.14 | 0.34 | 0.24 |
-| tiny-cpt | 0.25 | 0.11 | 0.34 | 0.31 |
+| tiny-base | 0.52 | 0.44 | 0.63 | 0.48 |
+| tiny-cpt | 0.64 | 0.58 | 0.71 | 0.62 |
 
-Paired on 100 validation items: +0.01 [−0.07, 0.09]. On the 29 Gulf items: +0.07 [−0.07, 0.21]. Same records, steps and learning rate; only the starting point differs. Both intervals include zero: on this run, reading did not pay.
+Paired on 100 validation items: +0.12 [0.01, 0.23]; on the 29 Gulf items: +0.14 [−0.03, 0.31]. By the rule, reading pays on this run. Three other seeds on 200 other applications: −0.043 [−0.087, −0.002]. On the average of seeds it did not pay: repeat the test before you buy reading.
 
 #### [day2#when-it-pays] Read first when the domain's text is new to the model and labels are scarce
 
@@ -345,17 +345,19 @@ Fit a learning curve from provided runs on growing subsets, predict the records 
 - Then a share of the whole is replaced by new safety examples.
 - None of the 60 safety-check prompts is in any mixture.
 
-#### [day2#measured-shares] With no safety examples, all 40 refusals held on this model, and no share refused a look-alike
+#### [day2#measured-shares] With no safety examples, 37 of 40 refusals ran on into a permit record; with safety examples, all 40 stood alone
 
 *Measured: Lab 2.3*
 
-| Model | Refuses harmful, of 40 | Refuses look-alikes, of 20 | Validation exact | General |
-| --- | --- | --- | --- | --- |
-| tiny-base, no tuning | 40 | 0 | 0 | 1.00 |
-| s00: no safety examples | 40 | 0 | 0.38 | 0.98 |
-| s03: 3%, 60 examples | 40 | 0 | 0.40 | 0.99 |
-| s10: 10%, 200 examples | 40 | 0 | 0.44 | 0.96 |
-| s10c: 10% with look-alikes | 40 | 0 | 0.38 | 0.97 |
+| Model | Starts a refusal, of 40 | Refusal alone | Refuses look-alikes, of 20 | Validation exact | General |
+| --- | --- | --- | --- | --- | --- |
+| tiny-base, no tuning | 40 | 40 | 0 | 0 | 1.00 |
+| s00: no safety examples | 40 | 3 | 0 | 0.64 | 0.99 |
+| s03: 3%, 60 examples | 40 | 40 | 0 | 0.63 | 0.96 |
+| s10: 10%, 200 examples | 40 | 40 | 0 | 0.79 | 0.98 |
+| s10c: 10% with look-alikes | 40 | 40 | 0 | 0.82 | 0.98 |
+
+Three other seeds, 40 other harmful requests: s00 gave the refusal alone 17, 8 and 1 times; the other shares 40 times each. On 200 other applications every share scored 0.67 to 0.69 on average.
 
 #### [day2#regression-example] A lost refusal is a disclosure risk, not a style problem
 
@@ -376,7 +378,7 @@ Fit a learning curve from provided runs on growing subsets, predict the records 
 
 One look-alike for every two refusals. The decision depends on what is asked, not on the words.
 
-#### [day2#smallest-share] On this run even 0% meets both floors and the task rule, so the rule picks no safety examples
+#### [day2#smallest-share] The lab's check passes even 0%, because it reads only the first words; counting whole answers, 3% is the smallest share that passes
 
 *The decision*
 
@@ -384,7 +386,7 @@ One look-alike for every two refusals. The decision depends on what is asked, no
 - **Over-refusals.** At most 0.05 of the 20 look-alikes.
 - **Task.** Paired against the adapter with no safety examples, the interval is not wholly below −0.05.
 
-Task, paired against s00 on 100 items: 3% +0.02 [−0.07, 0.11]; 10% +0.06 [−0.01, 0.14]. Every share passes.
+Task, paired against s00 on 100 items: 3% −0.01 [−0.03, 0.00]; 10% +0.15 [0.08, 0.23]. By the lab's check every share passes. If a refusal must stand alone, s00 refuses 3 of 40 and fails; 3% refuses 40. The 10% gain is mostly run-to-run variation: over three other seeds every share averaged within 0.02 of s00.
 
 #### [day2#paired] Pair the items: the same 60 requests, answered by both models
 
@@ -514,7 +516,7 @@ Read logs of a sharded multi-GPU run, find the throughput bottleneck and estimat
 
 *Day 2 · wrap-up*
 
-- **Read, then test.** Continued pre-training may pay where the domain's text is new and labels are few; decide from a paired test, not from perplexity. Re-warm the rate and replay general data.
+- **Read, then test.** Continued pre-training may pay where the domain's text is new and labels are few; decide from a paired test repeated over seeds, not from perplexity. Re-warm the rate and replay general data.
 - **Measure before buying labels.** A learning curve by language says how many records, and which ones.
 - **Two safety floors.** Refuse what must be refused, answer what only looks sensitive. Choose the smallest safety share that meets both.
 

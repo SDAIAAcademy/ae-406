@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.2.0"
+version: "2027.2.1"
 deck: "day4"
 day: 4
 language: "en"
@@ -111,7 +111,7 @@ The prompt positions are skipped, as in supervised tuning. The loss is zero only
 
 With two vocabularies, one word is split into different tokens, so the two distributions cannot be compared position by position.
 
-#### [day4#token-vs-sequence] At the same data and steps, the sequence-level student writes far more exact records; the token-level one keeps more general ability
+#### [day4#token-vs-sequence] At the same data and steps, the sequence-level student writes more exact records; the token-level one keeps more general ability
 
 *Measured: Lab 4.1*
 
@@ -121,7 +121,7 @@ With two vocabularies, one word is split into different tokens, so the two distr
 | Sequence-level student | 0.765 | 0.74 | 0.86 | 0.68 | 0.87 |
 | Token-level student, T = 2 | 0.51 | 0.49 | 0.60 | 0.42 | 0.95 |
 
-Token minus sequence, paired on 200 items: −0.26 [−0.32, −0.19]. Both students beat the teacher on Gulf dialect: they saw only answers that passed the filter.
+Token minus sequence, paired on 200 items: −0.26 [−0.32, −0.19]. Three seeds on 200 other applications: −0.08 [−0.12, −0.04], behind on every seed. Both students beat the teacher on Gulf dialect: they saw only answers that passed the filter.
 
 #### [day4#on-policy] The student writes its own answer; the teacher scores every token of it
 
@@ -240,18 +240,18 @@ The same idea as Day 3's verifiable reward: the check is code, not a judgement.
 
 A plan is valid when every call runs without an error. It is successful when it is valid and its record equals the gold record.
 
-#### [day4#filtered-vs-all] Tuning on the 165 kept traces gave more successful plans than all 300, in both pairs of runs
+#### [day4#filtered-vs-all] Tuning on the 165 kept traces gave more successful plans than all 300, in every pair of runs
 
 *The provided runs*
 
 | Tuned on | Valid plans | Successful plans |
 | --- | --- | --- |
-| All 300 traces | 0.84 | 0.545 |
-| 165 accepted and clean traces | 0.80 | 0.575 |
+| All 300 traces | 0.745 | 0.465 |
+| 165 accepted and clean traces | 0.835 | 0.65 |
 
-The same recipe run again: 0.495 against 0.65 successful, +0.155 [0.08, 0.235] paired on 200 items. Runs of one recipe differ by up to 0.1, so read the plans too.
+Kept minus all, paired on 200 items: +0.185 [0.115, 0.255]. Three seeds on 200 other applications: +0.16 [0.11, 0.21]. An earlier pair gained only +0.03, so read the plans too.
 
-The runs on all traces copied the accepted plans' mistakes: the misspelt tool name in 17 of 200 plans, a missing rules call in 13 (kept traces: 0 and 1), and the old turtle-beach rule.
+The runs on all traces copied the accepted plans' mistakes: the misspelt tool name in 21 of 200 plans, a missing rules call in 11 (kept traces: 0 and 1), and the old turtle-beach rule.
 
 #### [day4#check-traces] Which traces do you train on?
 

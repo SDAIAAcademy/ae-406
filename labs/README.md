@@ -1,6 +1,6 @@
 # Post-Training Open Models on Domain Data: labs
 
-Hands-on notebooks for the SDAIA Academy course **AE-406 Post-Training Open Models on Domain Data (التدريب اللاحق للنماذج المفتوحة على بيانات المجال)**. Every lab post-trains or evaluates the permit-decision drafting model of **a fictional coastal permits authority (the case organisation)** («هيئة خيالية لتصاريح السواحل»), which issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping. Each lab starts from a supplied dataset, checkpoint or log, so none depends on another lab of the same day.
+Hands-on notebooks for the SDAIA Academy course **AE-406 Post-Training Open Models on Domain Data (التدريب اللاحق للنماذج المفتوحة على بيانات المجال)**. Every lab post-trains or evaluates the permit-decision drafting model of **a fictional coastal permits authority (the case organisation)** («هيئة افتراضية لتصاريح السواحل»), which issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping. Each lab starts from a supplied dataset, checkpoint or log, so none depends on another lab of the same day.
 
 ## Two tiers, one code path
 

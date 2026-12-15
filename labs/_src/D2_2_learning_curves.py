@@ -136,7 +136,8 @@ print("the line at each size:", {r["records"]: round(a + b * float(np.log10(r["r
 # %% [markdown]
 # 🔍 **Look at** the line next to the points. The score jumps between 100 and 300 records and then flattens near
 # the ceiling of 1.0, so the line is too low at 300 records and above 1.0 at 900. The target lies inside the measured
-# range: read the points as well as the line. The recipe matters as much as the records. In version 2027.2.1 these
+# range: read the points as well as the line. Each point is one run with one seed, scored on 100 items, so the honest
+# answer is "between 300 and 900 records". The recipe matters as much as the records. In version 2027.2.1 these
 # runs used 1e-3 and three passes; they scored 0.19, 0.36 and 0.41, and the line asked for about 98,000 records.
 # Before you buy labels from a curve, check that its runs were trained to the end.
 

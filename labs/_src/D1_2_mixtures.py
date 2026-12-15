@@ -159,9 +159,9 @@ E.check(runs["m100"]["general"] < base["general"], "tuning on permits alone lose
 # %% [markdown]
 # 🔍 **Look at** the task column next to the general column. On these runs m100 and m80 differ by one point on the
 # task, which 200 items cannot tell apart, and m50 is about six points lower, while permits alone loses a fifth of the
-# general items and 24 of the 40 refusals: most of its answers start with the refusal and then run on into a permit
-# record, and the safety check reads the whole answer. Was your prediction right? Lab 2.3 measures such differences
-# item by item, with intervals.
+# general items and 24 of the 40 refusals: 23 of its answers start with the refusal and then run on, most into pieces
+# of a permit record, and the safety check reads the whole answer. Was your prediction right? Lab 2.3 measures such
+# differences item by item, with intervals.
 
 # %% [markdown]
 # ## 5 · The data card (4')

@@ -14,6 +14,6 @@ The course now starts where AE-310 ends: single-GPU adapters, sequence-level dis
 - Day 4, session 4 is titled "The release decision for a post-trained model"; paired intervals are a recall from AE-303.
 - `labs/post.py` gains `perplexity`, `cpt`, `token_kl` and `distil`; `labs/_tools/make_runs.py` gains the parts `archive`, `cpt`, `cpt_sft`, `cpt_noreplay`, `curves`, `safety`, `distil` and `distil_teacher` and loses `sweep`.
 - Outcomes: LO3 covers continued pre-training and its schedule; LO5 token-level and sequence-level distillation with a shared tokeniser; LO6 the release rule and over-refusals.
-- Practice bank: 23 exam-style items added (four "choose TWO" or scenario sets across all four days); two setting-sweep items removed; four items re-pointed to the slides that now teach them.
+- Practice bank: 23 exam-style items added (four "choose TWO" or scenario sets across all four days); two setting-sweep items removed; four items re-pointed to the slides that now teach them; option lengths balanced in 13 older items so that the key is not usually the longest option.
 - More explanation on the slides of Days 3 and 4 for second-language readers.
 - Sources: added Gururangan et al. (2020), Ibrahim et al. (2024), Biderman et al. (2024), Zhou et al. (2023), Qi et al. (2023), Bianchi et al. (2023), Kim and Rush (2016), Agarwal et al. (2024) and Kaplan et al. (2020).

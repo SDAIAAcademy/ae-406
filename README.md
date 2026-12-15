@@ -39,7 +39,7 @@ Participants post-train open-weight models on domain data and prove the result i
 
 ## Case study
 
-**A coastal permits authority (هيئة افتراضية لتصاريح السواحل)**: a fictional authority (the case organisation) that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping. Every lab post-trains or evaluates the authority's permit-decision drafting model (نموذج الصياغة), on synthetic, deterministic data: applications in English, Modern Standard Arabic and Gulf dialect, officer edits, agent traces and a rule change at a protected turtle beach; no real personal data.
+**A fictional coastal permits authority (هيئة افتراضية لتصاريح السواحل)**: the case organisation, which issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping. Every lab post-trains or evaluates the authority's permit-decision drafting model (نموذج الصياغة), on synthetic, deterministic data: applications in English, Modern Standard Arabic and Gulf dialect, officer edits, agent traces and a rule change at a protected turtle beach; no real personal data.
 
 <!-- academy:labs -->
 ## Labs

@@ -37,6 +37,7 @@
       <li>The request is the prompt; the saved record is <b>chosen</b>; the draft is <b>rejected</b>.</li>
       <li>No annotation project: the preference is a by-product of the officers' work.</li>
       <li>The head of permit operations exported 140 edits.</li>
+      <li>A pair holds two answers to the same request, so the model learns which one to prefer, not how to write from nothing.</li>
     </ul>
   </div>
   <aside class="notes"><p>The example is ED-002 of the export, a real row of the synthetic data: the draft charged the 14-day fee for a 7-day mooring. Ask what other source of preferences the authority has (complaints, appeals) and why edits are better: they are specific to one field of one record.</p></aside>
@@ -69,6 +70,7 @@
     </table>
     <div class="card c-coral"><h4>All 34 decision edits: zone E7</h4><p class="small mb0">The drafts approve events, works and camping at Al-Hamsa Turtle Beach. They follow the rule from before March 2026, learnt from old records.</p></div>
   </div>
+  <p class="small mt-s">The edits show where the model is out of date: the rule changed, and the old records it learnt from still teach the old one.</p>
   <aside class="notes"><p>From Lab 3.1 step 5. This links Day 1's stale labels to today: the supervised checkpoint learnt the old rule from 150 old records, and the officers fix it one edit at a time. Preference tuning is how the fix reaches the model.</p></aside>
 </section>
 
@@ -150,6 +152,7 @@
     <div class="card c-coral"><h4>Large beta (0.5)</h4><p class="small mb0">Each unit of movement counts more in the margin, so the loss is satisfied with less movement. Safer, smaller change.</p></div>
   </div>
   <div class="callout note small mt"><b>The reference is the model you started from.</b> It is frozen; only the policy's adapter learns.</div>
+  <p class="small mt-s">In plain words: beta sets how far the trained model may move from the model it started from. Many runs start at 0.1 and raise beta if the general check falls.</p>
   <aside class="notes"><p>Lab 3.2's stretch runs beta 0.5. Ask what happens without the reference terms: the policy can drive the rejected answer's probability to zero, including tokens the chosen answer shares, and drift arbitrarily.</p></aside>
 </section>
 
@@ -164,7 +167,7 @@
     <tr><td>35</td><td class="num">0.651</td><td class="num">0.087</td><td class="num">1.000</td></tr>
     <tr class="hl"><td>40</td><td class="num">0.649</td><td class="num">0.091</td><td class="num">1.000</td></tr>
   </table>
-  <p class="small mt-s">A small, noisy fall is expected: beta 0.1 and 40 steps keep the policy close to the reference, so answers change only where the edits disagree with the drafts.</p>
+  <p class="small mt-s">At step 0 the policy equals the reference, so every margin is 0 and the loss is log 2 = 0.693. A small, noisy fall is expected: beta 0.1 and 40 steps keep the policy close to the reference, so answers change only where the edits disagree with the drafts.</p>
   <aside class="notes"><p>Lab 3.2 in quick mode: 40 steps of 8 pairs, learning rate 5e-5, beta 0.1, a rank-16 adapter on nawras-sft. The pairs-ranked-right column is per batch of 8, so it jumps. The first version of this run used a learning rate of 1e-3 for 120 steps: the loss fell to 0.04, every pair was ranked right, and exact records on the evaluation set fell from 0.885 to 0.015. A preference loss can be satisfied by pushing the rejected answers down everywhere; only the task's own score shows it. Tell the room this story: it is the same lesson as Session 4, from the other side.</p></aside>
 </section>
 
@@ -176,7 +179,7 @@
     <tr><td>All</td><td class="num">100</td><td class="num">5%</td><td class="num">94%</td><td class="num">1%</td><td class="num">5.78 → 5.86</td></tr>
     <tr class="hl"><td>Turtle beach, E7</td><td class="num">23</td><td class="num">22%</td><td class="num">78%</td><td class="num">0%</td><td class="num">5.04 → 5.48</td></tr>
   </table>
-  <p class="small mt-s">Rubric out of 6: decision 2 points, every other field 1, nothing for a record that does not parse.</p>
+  <p class="small mt-s">Rubric out of 6: decision 2 points, every other field 1, nothing for a record that does not parse. A win is an item where the tuned model's record earns more rubric points than the base model's on the same request.</p>
   <aside class="notes"><p>Lab 3.2 in quick mode, the checkpoint against its own DPO adapter on the first 100 evaluation items. Most items tie because the checkpoint already wrote them right; the change is concentrated where the officers' edits were. Exact records on the same 100 items: 0.89 before, 0.93 after. The provided nawras-v1 (60 steps, full mode) reaches 0.98 on all 200. Ask: what would a win rate on all items alone have hidden? That the gain sits in one zone.</p></aside>
 </section>
 
@@ -189,7 +192,7 @@
     <tr><td>Coastal event, Al-Hamsa Turtle Beach (E7), three months</td><td>approve</td><td>refer</td><td>refer</td></tr>
     <tr><td>Bahr Contracting, jetty construction, Al-Hamsa Turtle Beach, 30 days</td><td>approve</td><td>refer</td><td>refer</td></tr>
   </table>
-  <p class="small mt-s">Type, zone, days and fee are unchanged in all three: the adapter moved only the decision.</p>
+  <p class="small mt-s">Type, zone, days and fee are unchanged in all three: the adapter moved only the decision. Reading changed answers shows what the adapter learnt, which a single score cannot.</p>
   <aside class="notes"><p>The first three changed answers of Lab 3.2's run, step 5. A preference adapter that changed fees or zones too would deserve suspicion: the edits that taught it were mostly decisions at E7. Ask what the room would check next: the other zones, where a referral would be wrong (Lab 4.4's slices).</p></aside>
 </section>
 
@@ -249,6 +252,7 @@
     <tr><td>Not JSON ("approve")</td><td class="num">0</td></tr>
   </table>
   <div class="callout warn small mt-s"><b>A reward is code a model will try every way to please.</b> Its edges are tested first.</div>
+  <p class="small mt-s">Read each row as a question: would the office score this answer the same way? Where it would not, change the reward before any training starts.</p>
   <aside class="notes"><p>From Lab 3.3 step 2, on the first training application. The missing-field case scores 0 because parse_record requires all five fields. Session 4 reads a run whose reward was never tested on its edges.</p></aside>
 </section>
 
@@ -267,6 +271,7 @@
   <ul class="bullets small mt">
     <li>The group's mean replaces a value model: nothing else to train.</li>
     <li>Greedy decoding would give four identical answers and no signal.</li>
+    <li>An answer above its group's mean becomes more likely, one below becomes less likely; if all four score the same, the request teaches nothing.</li>
   </ul>
   <aside class="notes"><p>GRPO was introduced with DeepSeekMath (Shao et al., 2024); the course's loop (post.grpo) omits the clipped ratio and runs one gradient step per batch, which keeps it on one slide. TRL's GRPO trainer adds the clipping, several updates per batch and a KL term. Sources: Shao et al. (2024).</p></aside>
 </section>
@@ -284,6 +289,7 @@
       <li>Trained on 199 current-rule applications at the turtle beach or in Gulf dialect.</li>
       <li>Sampled reward: 0.94 in the first quarter, 0.98 in the last.</li>
       <li>The sampled curves are noisy; the held-out table is the evidence.</li>
+      <li>Both columns score the same 100 held-out items, none of them used in training.</li>
     </ul>
   </div>
   <aside class="notes"><p>Lab 3.3 in quick mode: 20 steps of 8 applications by 4 samples, learning rate 1e-4, temperature 1, about a minute on a processor. Training on all current-rule applications instead teaches little: most groups score four perfect answers, so their advantages are zero. With a KL penalty of 0.1 (the stretch) the turtle beach reaches 0.96 instead of 1.00: the anchor slows the change, which is its purpose.</p></aside>
@@ -340,6 +346,7 @@ if kl > 0:
     <li>The defence is evidence: the office's own metric on held-out items, and reading samples.</li>
     <li>Goodhart's law says the same of any measure that becomes a target.</li>
   </ul>
+  <p class="small mt-s">Example: a reward that checks only that the answer is valid JSON pays as much for a wrong decision as for a right one.</p>
   <aside class="notes"><p>Goodhart's law in one line: a measure that becomes a target stops being a good measure. The examples in the literature range from games to code (tests deleted instead of passed); the mechanism is always the same gap between what is checked and what is wanted.</p></aside>
 </section>
 
@@ -369,7 +376,7 @@ if kl > 0:
     <tr><td>Late</td><td><code>{"type":"works","zone":"E4","days":7,"fee":5000,"decision":"refer"}</code></td><td>approve</td><td class="num">1.00</td></tr>
     <tr><td>Late</td><td><code>{"type":"camping","zone":"E7","days":30,"fee":300,"decision":"refer"}</code></td><td>return</td><td class="num">1.00</td></tr>
   </table>
-  <p class="small mt-s">Share of sampled answers that refer: 38% in the first ten steps, 98% in the last ten; 15% of the gold records.</p>
+  <p class="small mt-s">Each late answer is well formed and says "refer", so reward_v1 pays it in full whatever the gold decision is. Share of sampled answers that refer: 38% in the first ten steps, 98% in the last ten; 15% of the gold records.</p>
   <aside class="notes"><p>Real samples of the provided run (runs/hacked/samples.jsonl). The fields other than the decision stay right: the policy learnt one shortcut, not nonsense, which is why it looks plausible to anyone who reads one answer. Only reading many, against their gold records, shows it.</p></aside>
 </section>
 

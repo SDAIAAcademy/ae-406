@@ -37,6 +37,7 @@
     <div class="step c-coral"><b>Student</b>tuned on the answers kept</div>
   </div>
   <p class="small mt">This is sequence-level distillation. The filter stays: a student learns every error it is shown.</p>
+  <p class="small">Today goes one step further: the student also learns how sure the teacher was about each token.</p>
   <aside class="notes"><p>AE-310 owns this pipeline; Day 1 of this course rebuilt its filter (rules check and grader) at scale. Here the teacher answered 584 pool requests and 437 passed. The teacher reads Gulf dialect badly, so most of its Gulf answers were filtered out, and the student learns none of those errors. Kim and Rush (2016) introduced sequence-level distillation for translation models.</p></aside>
 </section>
 
@@ -59,6 +60,7 @@
     <div class="card c-cyan"><h4>Soften both</h4><p class="small mb0">p = softmax(logits / T) for the teacher and the student. T = 1 is the model as it is.</p></div>
     <div class="card c-purple"><h4>Scale the loss</h4><p class="small mb0">Multiply the loss by T². Softening shrinks the gradients by about 1/T²; the factor restores them.</p></div>
   </div>
+  <p class="small mt">Example: a teacher gives three tokens 0.90, 0.09 and 0.01. At T = 2 they become about 0.70, 0.22 and 0.07, so the student also learns which wrong tokens were nearly right.</p>
   <aside class="notes"><p>Hinton, Vinyals and Dean (2015) introduced the temperature and the T² factor. At T = 1 a confident teacher gives almost all its probability to one token, so its distribution says little more than its answer. At T = 2 or 3 the ranking of the other tokens becomes visible. The course uses T = 2; it is a setting to sweep like a learning rate.</p></aside>
 </section>
 
@@ -82,6 +84,7 @@
     <div class="card c-amber"><h4>One vocabulary</h4><p class="small mb0">The two distributions must be over the same tokens. Choose a student from the teacher's family, or distil the text.</p></div>
     <div class="card c-coral"><h4>Teacher compute</h4><p class="small mb0">The teacher runs forward on every batch, not once. Storing its top probabilities instead saves compute but costs disk.</p></div>
   </div>
+  <p class="small mt">With two vocabularies, one word is split into different tokens, so the two distributions cannot be compared position by position.</p>
   <aside class="notes"><p>Nawras's two models share the course's 1,024-entry tokeniser, so Lab 4.1 can do both. With open-weight families, a 0.5-billion and a 7-billion model of the same family usually share a tokeniser; models of different families do not. Methods that align two vocabularies exist but are beyond this course. Sequence-level distillation works across any pair, which is why AE-310 taught it first.</p></aside>
 </section>
 
@@ -112,6 +115,7 @@
     <li>Off-policy, the student only sees the teacher's paths, never its own mistakes.</li>
     <li>On-policy, it learns what to do after its own errors.</li>
     <li>The cost: a generation step for every batch.</li>
+    <li>In one line: practise on your own attempts, with a teacher correcting each step.</li>
   </ul>
   <aside class="notes"><p>Agarwal et al. (2024) call this generalised knowledge distillation (GKD) and report gains over off-policy distillation on summarisation, translation and arithmetic reasoning. The mismatch it fixes is called exposure bias: at inference the student continues from its own tokens, which it never trained on. Lab 4.1's stretch runs a few steps with half the batches on-policy and compares the time per step; the measured cost is the generation.</p></aside>
 </section>
@@ -124,7 +128,7 @@
     <tr><td>Student (either kind)</td><td class="num">430,752</td><td class="num">210</td><td class="num">0.035</td></tr>
     <tr><td>Teacher</td><td class="num">1,435,040</td><td class="num">266</td><td class="num">0.044</td></tr>
   </table>
-  <p class="small mt-s">One request at a time on a laptop processor, at an assumed 0.6 SAR per server hour.</p>
+  <p class="small mt-s">One request at a time on a laptop processor, at an assumed 0.6 SAR per server hour. The same size means the same serving cost, so the choice between the two students rests on quality.</p>
   <aside class="notes"><p>How a student was trained does not change its size, so its speed and cost are the same for both kinds of distillation. Latency was measured one request at a time; the milliseconds vary with the machine and its load (a second run measured 305 against 329 ms), but the student is always faster. Cost per 1,000 = milliseconds / 1,000 × 1,000 / 3,600 × 0.6 SAR. On a real server the 0.5-billion and 1.5-billion models of the hub tier give the numbers.</p></aside>
 </section>
 
@@ -176,6 +180,7 @@
     </ul>
     <div class="callout warn small"><b>Accepted is not the same as good.</b> An agent can reach the right record by a path you would not teach.</div>
   </div>
+  <p class="small mt-s">A student tuned on traces copies every step of the plan, the wasted ones included, not only the final decision.</p>
   <aside class="notes"><p>The traces were recorded by the authority's pilot agent (TC-001 shown); the outcome is the officer's. Tool errors in an accepted trace: a misspelt tool name that failed once, or a decision submitted without calling the rules tool.</p></aside>
 </section>
 
@@ -188,7 +193,7 @@
     <div class="row"><span>accepted with tool errors</span><div class="bar c-amber" style="--w:22%"></div><span class="val">66</span></div>
     <div class="row"><span>kept</span><div class="bar c-teal" style="--w:55%"></div><span class="val">165</span></div>
   </div>
-  <p class="small mt-s">Kept means the officer accepted the record and no tool call failed on the way.</p>
+  <p class="small mt-s">Kept means the officer accepted the record and no tool call failed on the way. Overturned traces teach a wrong decision; traces with tool errors teach a wasteful path.</p>
   <aside class="notes"><p>Of the 135 traces dropped, 69 the officer overturned and 66 reached an accepted record with an invalid call on the way. The overturned ones carry the old turtle-beach rule and the dialect errors; the stretch uses them as rejected answers for preference tuning.</p></aside>
 </section>
 
@@ -247,6 +252,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
       <li>Task vector: tuned weights minus base weights. For LoRA, scale × B · A.</li>
       <li>Add two task vectors to the base, and both tasks may work at once.</li>
       <li>They interfere where both change the same weight in opposite directions.</li>
+      <li>In plain words: tuning moved the weights; the task vector is that movement, and it can be added to the base again.</li>
     </ul>
     <div class="card c-teal"><h4>Nawras's two adapters</h4><p class="small mb0">One writes decision records; one writes tool plans. The authority wants one model on one GPU.</p></div>
   </div>
@@ -260,7 +266,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <div class="card c-cyan"><h4>Average</h4><p class="small mb0">The mean of the task vectors, weight by weight. Simple, and each task gets half its change.</p></div>
     <div class="card c-purple"><h4>TIES</h4><p class="small mb0"><b>Trim</b> each vector to its largest entries, <b>elect</b> a sign per entry, <b>merge</b> the entries that agree with it.</p></div>
   </div>
-  <p class="small mt">Adding is task arithmetic with a weight of 1 on each vector; averaging uses 0.5 on each.</p>
+  <p class="small mt">Adding is task arithmetic with a weight of 1 on each vector; averaging uses 0.5 on each. Where two vectors pull one weight in opposite directions, averaging lets them cancel; TIES keeps only the direction with the larger total change.</p>
   <aside class="notes"><p>Yadav et al. (2023). mergekit implements both, with others (DARE, SLERP); the course writes them in a notebook so each step can be inspected. Sources: Yadav et al. (2023); mergekit.</p></aside>
 </section>
 
@@ -286,6 +292,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <div class="card c-teal"><h4>Serve both adapters</h4><p class="small mb0">One base in memory, the adapter chosen per request. Each task keeps its full score; the serving stack must support it.</p></div>
     <div class="card c-coral"><h4>Merge</h4><p class="small mb0">One set of weights, any serving stack. Pays the merge's loss on each task, measured on both.</p></div>
   </div>
+  <p class="small mt">Decide with the merge table: if the merge loses little on both tasks, one set of weights is simpler to run.</p>
   <aside class="notes"><p>vLLM and other engines serve several LoRA adapters on one base. Merging pays off when the stack cannot, or when the tasks are mixed inside one request.</p></aside>
 </section>
 
@@ -335,6 +342,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <div class="card c-coral"><h4>No large regression</h4><p class="small mb0">No slice's interval against the base lies wholly below −0.05.</p></div>
   </div>
   <div class="callout note small mt"><b>Write the rule before running the evaluation.</b> A rule written after the numbers is fitted to them.</div>
+  <p class="small mt-s">In plain words: the new model must be clearly better at its task, and no group of requests may be clearly worse by more than 0.05.</p>
   <aside class="notes"><p>The head of permit operations and the data protection officer agreed the rule; the threshold of 0.05 is the office's tolerance, not a statistical constant.</p></aside>
 </section>
 

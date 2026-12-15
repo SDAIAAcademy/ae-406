@@ -74,7 +74,8 @@
     kl = (t.exp() * (t - s)).sum(-1)                # KL(teacher || student)
     return (kl * keep).sum() / keep.sum() * temperature ** 2</code></pre>
   <p class="small">The prompt positions are skipped, as in supervised tuning. The loss is zero only when the student's softened distribution equals the teacher's at every answer token.</p>
-  <aside class="notes"><p>The teacher runs in inference mode on the same batch; only the student learns. KL(teacher ‖ student) is zero only when the two distributions match at every answer position. Lab 4.1 step 3 asks participants to write this function and check it against post.py. A fifth of each batch still replays general instructions with the plain next-token loss.</p></aside>
+  <p class="small">The direction matters. KL(teacher ‖ student) makes the student spread over every token the teacher allows; the reverse direction makes it settle on the teacher's main choice. On-policy methods often use the reverse, or a mix of the two.</p>
+  <aside class="notes"><p>The teacher runs in inference mode on the same batch; only the student learns. KL(teacher ‖ student) is zero only when the two distributions match at every answer position. Lab 4.1 step 3 asks participants to write this function and check it against post.py. A fifth of each batch still replays general instructions with the plain next-token loss. Agarwal et al. (2024) treat the direction as a setting: their generalised Jensen-Shannon divergence moves between the forward and the reverse KL.</p></aside>
 </section>
 
 <section class="slide" id="shared-tokeniser" data-lo="LO5">
@@ -193,7 +194,7 @@
     <div class="row"><span>accepted with tool errors</span><div class="bar c-amber" style="--w:22%"></div><span class="val">66</span></div>
     <div class="row"><span>kept</span><div class="bar c-teal" style="--w:55%"></div><span class="val">165</span></div>
   </div>
-  <p class="small mt-s">Kept means the officer accepted the record and no tool call failed on the way. Overturned traces teach a wrong decision; traces with tool errors teach a wasteful path.</p>
+  <p class="small mt-s">Kept means the officer accepted the record and no tool call failed on the way. Overturned traces teach a wrong decision; traces with tool errors teach a wasteful path. This is rejection sampling: keep only what passes a check of its outcome, here the officer's verdict and a clean run of every call.</p>
   <aside class="notes"><p>Of the 135 traces dropped, 69 the officer overturned and 66 reached an accepted record with an invalid call on the way. The overturned ones carry the old turtle-beach rule and the dialect errors; the stretch uses them as rejected answers for preference tuning.</p></aside>
 </section>
 
@@ -343,8 +344,8 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <div class="card c-coral"><h4>No large regression</h4><p class="small mb0">No slice's interval against the base lies wholly below −0.05.</p></div>
   </div>
   <div class="callout note small mt"><b>Write the rule before running the evaluation.</b> A rule written after the numbers is fitted to them.</div>
-  <p class="small mt-s">In plain words: the new model must be clearly better at its task, and no group of requests may be clearly worse by more than 0.05.</p>
-  <aside class="notes"><p>The head of permit operations and the data protection officer agreed the rule; the threshold of 0.05 is the office's tolerance, not a statistical constant.</p></aside>
+  <p class="small mt-s">In plain words: the new model must be clearly better at its task, and no group of requests may be clearly worse by more than 0.05. A small slice passes this rule too easily, because its interval is rarely wholly below −0.05: size each slice before the rule is used.</p>
+  <aside class="notes"><p>The head of permit operations and the data protection officer agreed the rule; the threshold of 0.05 is the office's tolerance, not a statistical constant. DS-403 owns release criteria and the number of items a slice needs to show a given loss; this slide applies them to one post-trained model. Lab 4.4's stretch computes that about 226 general items would be needed to tell a 1-point loss from noise.</p></aside>
 </section>
 
 <section class="slide" id="release-table" data-lo="LO6 LO1">

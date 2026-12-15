@@ -75,7 +75,7 @@
 </section>
 
 <section class="slide" id="kappa" data-lo="LO4">
-  <div class="kicker">Do officers agree?</div>
+  <div class="kicker">Recall from AE-201: agreement beyond chance</div>
   <h2>Agreement of 0.85 is a kappa of 0.48 once chance is removed</h2>
   <div class="cols cols-2">
     <div class="stack">
@@ -84,12 +84,13 @@
     </div>
     <ul class="bullets small">
       <li>Both officers choose the saved record most of the time.</li>
-      <li>Kappa = (observed agreement − chance agreement) / (1 − chance agreement).</li>
+      <li>Recall from AE-201: kappa = (observed agreement − chance agreement) / (1 − chance agreement).</li>
       <li>Read the three disagreements: an error, or a rule that is unclear?</li>
       <li>Here chance agreement is 0.71: both officers keep the saved record so often that they would agree that much by luck.</li>
+      <li>New for preference data: DPO learns a disputed pair at full strength, as if it were certain. Drop it, or give it less weight.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Kappa 0.48 is usually called moderate. Preferences with moderate agreement are still useful in aggregate, but a pair where officers disagree should not weigh as much as one where they agree; some teams drop them. AE-303 measured agreement of graders with people the same way.</p></aside>
+  <aside class="notes"><p>Kappa 0.48 is usually called moderate. Preferences with moderate agreement are still useful in aggregate, but a pair where officers disagree should not weigh as much as one where they agree; some teams drop them. AE-201 owns label agreement and kappa, and AE-303 measured agreement of graders with people the same way; what this course adds is what a disputed pair does to a preference loss, which has no notion of a noisy label.</p></aside>
 </section>
 
 <section class="slide" id="pair-format" data-lo="LO4">
@@ -167,7 +168,7 @@
     <tr><td>35</td><td class="num">0.631</td><td class="num">0.136</td><td class="num">1.000</td></tr>
     <tr class="hl"><td>40</td><td class="num">0.660</td><td class="num">0.068</td><td class="num">1.000</td></tr>
   </table>
-  <p class="small mt-s">At step 0 the policy equals the reference, so every margin is 0 and the loss is log 2 = 0.693. A small, noisy fall is expected: beta 0.1 and 40 steps keep the policy close to the reference, so answers change only where the edits disagree with the drafts.</p>
+  <p class="small mt-s">At step 0 the policy equals the reference, so every margin is 0 and the loss is log 2 = 0.693. A small, noisy fall is expected: beta 0.1 and 40 steps keep the policy close to the reference, so answers change only where the edits disagree with the drafts. Log the chosen answer's own log-probability too: if it falls while the margin grows, the policy is pushing both answers down.</p>
   <aside class="notes"><p>Lab 3.2 in quick mode: 40 steps of 8 pairs, learning rate 5e-5, beta 0.1, a rank-16 adapter on tiny-sft. The pairs-ranked-right column is per batch of 8, so it jumps. The first version of this run used a learning rate of 1e-3 for 120 steps: the loss fell to 0.19, 7 of the 8 pairs in the last batch were ranked right, and exact records on the evaluation set fell from 0.89 to 0.00. A preference loss can be satisfied by pushing the rejected answers down everywhere; only the task's own score shows it. Tell the room this story: it is the same lesson as Session 4, from the other side.</p></aside>
 </section>
 
@@ -272,8 +273,9 @@
     <li>The group's mean replaces a value model: nothing else to train.</li>
     <li>Greedy decoding would give four identical answers and no signal.</li>
     <li>An answer above its group's mean becomes more likely, one below becomes less likely; if all four score the same, the request teaches nothing.</li>
+    <li>So the signal is strongest on requests the policy gets right about half the time: choose training prompts at that edge.</li>
   </ul>
-  <aside class="notes"><p>GRPO was introduced with DeepSeekMath (Shao et al., 2024); the course's loop (post.grpo) omits the clipped ratio and runs one gradient step per batch, which keeps it on one slide. TRL's GRPO trainer adds the clipping, several updates per batch and a KL term. Sources: Shao et al. (2024).</p></aside>
+  <aside class="notes"><p>GRPO was introduced with DeepSeekMath (Shao et al., 2024); the course's loop (post.grpo) omits the clipped ratio and runs one gradient step per batch, which keeps it on one slide. TRL's GRPO trainer adds the clipping, several updates per batch and a KL term. With a reward of 0 or 1 and four samples, a request solved two times in four gives advantages of +1 and −1; one solved four times in four gives zero, which is why Lab 3.3 trains on the hard applications. Sources: Shao et al. (2024).</p></aside>
 </section>
 
 <section class="slide" id="grpo-run" data-lo="LO4">

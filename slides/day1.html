@@ -130,11 +130,11 @@
     <tr><td>Tuned small model, one server all month</td><td class="num">172</td><td class="num">432.0</td></tr>
   </table>
   <div class="callout warn small mt-s"><b>At these prices cost does not justify tuning.</b> The gap does, and the rule that applications stay on the authority's own servers.</div>
-  <aside class="notes"><p>40,000 applications a month at the course's assumed prices (labs/permits.py, ASSUMED): 1.5 SAR per million input tokens, 6 per million output tokens, 0.6 SAR per server hour. They are assumptions for the arithmetic, not quotes; replace them with contract prices. Tokens counted with the course tokeniser. The honest finding matters: a memo that claims tuning is cheaper when it is not will not survive review. Training cost joins this table on Day 2.</p></aside>
+  <aside class="notes"><p>40,000 applications a month at the course's assumed prices (labs/permits.py, ASSUMED): 1.5 SAR per million input tokens, 6 per million output tokens, 0.6 SAR per server hour. They are assumptions for the arithmetic, not quotes; replace them with contract prices. Tokens counted with the course tokeniser. The honest finding matters: a memo that claims tuning is cheaper when it is not will not survive review. Training cost joins this table on Day 2. AE-312 owns the economics of hosted against self-hosted models (utilisation, reserved pricing, break-even); this is the one slide of it here, as an input to the decision.</p></aside>
 </section>
 
 <section class="slide" id="licences-first" data-lo="LO1">
-  <div class="kicker">Before any training</div>
+  <div class="kicker">Recall from AE-207: model licences, before any training</div>
   <h2>Read the licence of every model, including the teacher</h2>
   <table class="t small">
     <tr><th>Model (one family, three sizes)</th><th>Licence on its model card</th></tr>
@@ -146,7 +146,7 @@
     <li>Sizes of one family can carry different terms: check each one.</li>
     <li>Check acceptable-use terms and whether outputs may train another model.</li>
   </ul>
-  <aside class="notes"><p>Read from the Hugging Face model cards and their LICENSE files in November 2026; licences change, so re-check before a cohort. Names are examples, not endorsements. The 3B model in the middle of a family carrying a research licence is the trap: Lab 1.4 offers it as the largest candidate. Sources: the Qwen2.5 model cards on the Hugging Face Hub.</p></aside>
+  <aside class="notes"><p>AE-207 teaches model licences and provider terms; this slide applies them to this course's candidate list and adds nothing new about licences. Read from the Hugging Face model cards and their LICENSE files in November 2026; licences change, so re-check before a cohort. Names are examples, not endorsements. The 3B model in the middle of a family carrying a research licence is the trap: Lab 1.4 offers it as the largest candidate. Sources: the Qwen2.5 model cards on the Hugging Face Hub.</p></aside>
 </section>
 
 <section class="slide" id="check-baseline" data-lo="LO1">
@@ -174,13 +174,12 @@
 <section class="slide section" id="s2" data-auto="section" data-session="2"></section>
 
 <section class="slide" id="forgetting" data-lo="LO2">
-  <div class="kicker">Catastrophic forgetting</div>
+  <div class="kicker">Recall from AE-310: catastrophic forgetting</div>
   <h2>Tuning on one task can erase what the base could already do</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Every gradient step moves weights the general abilities also use.</li>
-      <li>A narrow dataset pulls them toward one output format.</li>
-      <li>The cheapest remedy is <b>replay</b>: mix general examples into the tuning data.</li>
+      <li>Recall from AE-310: narrow tuning moves weights the general abilities also use, and pulls them toward one output format.</li>
+      <li>New here: at post-training scale the remedy is designed into the data, as a <b>mixture</b> of domain and general examples at a stated ratio.</li>
       <li>The price is task data per step: measure what it costs on the task.</li>
     </ul>
     <div class="chat">
@@ -189,7 +188,7 @@
       <div class="msg ai bad"><span class="who">Tuned on permits only</span><code>شجرfee</code></div>
     </div>
   </div>
-  <aside class="notes"><p>The two answers are real outputs of the course's base model and of the provided permits-only adapter (runs/mixtures/m100) on the general check. A key of the permit record, fee, leaks into a general answer. Ask the room why that is worse than a plain wrong answer: a fragment of a record looks authoritative to a citizen.</p></aside>
+  <aside class="notes"><p>AE-310 owns catastrophic forgetting (what it is, why adapters do not prevent it, how to measure it); this slide only recalls it, and the rest of the session is what post-training adds: the ratio of a mixture, held at a fixed size, chosen from measured runs. The two answers are real outputs of the course's base model and of the provided permits-only adapter (runs/mixtures/m100) on the general check. A key of the permit record, fee, leaks into a general answer. Ask the room why that is worse than a plain wrong answer: a fragment of a record looks authoritative to a citizen.</p></aside>
 </section>
 
 <section class="slide" id="screen-sources" data-lo="LO2">

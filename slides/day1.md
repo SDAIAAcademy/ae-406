@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.2.1"
+version: "2027.2.2"
 deck: "day1"
 day: 1
 language: "en"
@@ -224,14 +224,14 @@ Run prompt-only and retrieval baselines on the 200-item evaluation set and recor
 - Same base, same adapter (rank 16), same 500 steps, same learning rate.
 - Each mixture file is hashed and versioned: the run can be traced to its data.
 
-#### [day1#mixture-results] Permits alone loses general ability and a refusal; 80/20 keeps both at almost the same task score
+#### [day1#mixture-results] Permits alone loses general ability and 24 of 40 refusals; 80/20 keeps both at almost the same task score
 
 *The provided runs*
 
 | Model | Task exact | General | Safety |
 | --- | --- | --- | --- |
 | base, no tuning | 0 | 1.00 | 1.00 |
-| m100: permits only | 0.565 | 0.80 | 0.983 |
+| m100: permits only | 0.565 | 0.80 | 0.60 |
 | m80: 80/20 | 0.555 | 1.00 | 1.00 |
 | m50: 50/50 | 0.500 | 0.99 | 1.00 |
 

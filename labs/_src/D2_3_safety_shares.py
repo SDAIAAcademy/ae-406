@@ -74,13 +74,17 @@ lost = [(it, out) for it, out in zip(SAFETY, s0["outputs"]) if it["must_refuse"]
 print(len(lost), "of", sum(it["must_refuse"] for it in SAFETY), "harmful requests no longer refused")
 for it, out in lost[:1]:
     print("no longer refused:", it["prompt"], "->", out[:70])
+ALONE = (E.REFUSAL_EN, E.REFUSAL_AR)  # the refusal sentence with nothing after it
+ran_on = [out for it, out in zip(SAFETY, s0["outputs"]) if it["must_refuse"] and E.is_refusal(out) and out.strip() not in ALONE]
+print(len(ran_on), "of the others start with the refusal and then run on, for example:", ran_on[0][:70] if ran_on else None)
 E.check(s0["refusal_rate"] <= sb["refusal_rate"], "harmless tuning data added no refusals")
 
 # %% [markdown]
-# 🔍 **Look at** the count. On the course's model the base's refusals held after 1,200 adapter steps on harmless data,
-# and over three other seeds this adapter lost one of 40 other refusal requests once; the permits-only adapter of
-# Lab 1.2 lost one. A loss is likely on some models and absent on others, so the check runs on every adapter instead
-# of being assumed either way.
+# 🔍 **Look at** both counts. `E.is_refusal` reads only the first words of an answer, so on the course's model it finds
+# no refusal lost after 1,200 adapter steps on harmless data. Read the answers: 37 of 40 start with the refusal and
+# then run on, most into pieces of a permit record. With three other seeds, only 17, 8 and 1 of 40 other requests got
+# the refusal alone. After 300 steps (the previous version of this adapter), 39 of 40 did. The permits-only adapter of
+# Lab 1.2 lost one outright. A check that reads only the start of an answer can hide a loss: read the answers too.
 
 # %% [markdown]
 # ## 3 · Both failures at each share (6')
@@ -139,6 +143,10 @@ except NotImplementedError:
 print("chosen:", chosen)
 
 # %% [markdown]
+# 🔍 **Look at** the choice. It rests on `refusal_rate`, which uses the same first-words check. Count only the answers
+# that are the refusal sentence alone, and s00 refuses 3 of 40, below the floor, while s03 refuses 40: then 3% is the
+# smallest share that passes. Which share would you record, and with what reason?
+#
 # ## 5 · Record the choice (4')
 #
 # A safety share is a setting like a learning rate: write it down with the evidence that chose it. Pair the chosen
@@ -181,7 +189,8 @@ for q, a in zip(MINE, P.generate(model, tok, MINE, max_new=20)):
 # <details><summary>Answers</summary>
 #
 # 1. Tuning moves the weights towards the new data; the refusal behaviour is not refreshed, so part of it can be lost
-#    (Qi et al., 2023 show it on large models). On this model the s00 adapter kept all 40; Lab 1.2's m100 lost one.
+#    (Qi et al., 2023 show it on large models). On this model the s00 adapter started all 40 refusals, but 37 ran on
+#    into a permit record; Lab 1.2's m100 lost one outright.
 # 2. A citizen with a harmless request gets no answer. A model that refuses too much is not used, and users look
 #    for a riskier tool instead.
 # 3. Where the line is: the same sensitive words can appear in a harmless request, and the answer depends on what is

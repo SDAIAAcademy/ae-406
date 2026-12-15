@@ -132,7 +132,8 @@ E.check(FILT["scores"]["success"] > ALL["scores"]["success"], "filtering the tra
 
 # %% [markdown]
 # 🔍 **Look at** the success column, then at the plans. Runs of this recipe on a processor differ by up to about
-# 0.1, so one pair of runs is weak evidence: the course's second pair gave 0.495 (all traces) and 0.65 (kept). The
+# 0.1, so one pair of runs is weak evidence: the course's second pair gave 0.495 (all traces) and 0.65 (kept), plan by plan in
+# `runs/traces/second_pair_plans.json`. The
 # plans are stronger evidence. A run on all traces learnt the misspelt `fees` call (17 of 200 plans) and the missing
 # rules call (13) from traces that were accepted anyway; a run on the kept traces wrote 0 and 1. Count `fees(` and
 # the plans without `rules(` in your own `plans`.

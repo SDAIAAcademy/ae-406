@@ -1,5 +1,13 @@
 # Changes
 
+## 2027.2.1 (2026-12-15)
+
+- Four sessions whose results changed with the rename retrain were re-tested (Labs 2.1, 2.3, 4.1 and 4.2). For each, the recipe was chosen before the provided run, on 200 other synthetic applications averaged over three seeds, and the provided run was then made once with the course's seed; slides, notes, labs and the answer key state both figures. The new `labs/_tools/retune.py` makes the selection sets and re-runs any choice; the rules, the choices and the per-item results are in `labs/runs/retune.json`.
+  - Lab 2.1: the tuning recipe behind "does reading pay?" is now 400 steps at 2e-3 (`SFT_STEPS`, `SFT_LR` in `make_runs.py`). The provided runs score 0.52 from the base and 0.64 from the checkpoint (+0.12 [0.01, 0.23], so `pays` is True), but over three other seeds the checkpoint trailed (−0.04 [−0.087, −0.002]); the slide and the lab teach repeating the test over seeds before paying for reading. Lab 2.2's notes say why its curve sits lower.
+  - Lab 2.3: the adapters now train for 1,200 steps (`SAFE_STEPS`), which raised validation exact from 0.38–0.44 to 0.63–0.82. No share lost a refusal or refused a look-alike, and over three other seeds s00 lost at most one of 40, so the rule still chooses 0%; the notes say that the 10% runs' higher task scores are variation between runs.
+  - Lab 4.1: the course's settings were also the best for both students on validation, where the token level trailed on every seed (−0.08 [−0.12, −0.04]). The provided students are unchanged; the slide adds the multi-seed figure and the heading no longer says "far more".
+  - Lab 4.2: the recipe (800 steps at 3e-3) was also the best on validation, where the kept traces beat all traces on every seed (+0.16 [0.11, 0.21]). The provided pair was made again with it: 0.465 against 0.65 successful plans, +0.185 [0.115, 0.255]; `runs/traces/all.json` and `filtered.json` now hold every plan (`plan_details` in `make_runs.py`), and step 5 prints the paired interval. The previous pair (+0.03) is kept on the slide as a contrast.
+
 ## 2027.2.0 (2026-12-14)
 
 The course now starts where AE-310 ends: single-GPU adapters, sequence-level distillation and the choice between prompting, retrieval and tuning are AE-310's, and this course recalls them in one slide each.

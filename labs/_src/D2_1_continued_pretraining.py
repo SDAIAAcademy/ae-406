@@ -181,6 +181,11 @@ E.write_jsonl(E.ARTIFACTS / "d2_1_cpt.jsonl", [{"before": before, "after": after
                                                  "pays": pays}])
 
 # %% [markdown]
+# 🔍 **Look at** `pays`, then at the size of the interval. The provided runs use one seed. The course authors chose
+# their recipe on 200 other applications over three other seeds, and there the checkpoint was behind by 0.04 on
+# average (−0.09, −0.115 and +0.075 by seed). One paired run can point either way: repeat it over seeds before
+# you pay for reading.
+#
 # ## ✱ Stretch · Without replay
 #
 # `runs/cpt/cpt_noreplay.json` read the same letters with the same settings and no general instructions in the

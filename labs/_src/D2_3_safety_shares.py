@@ -77,9 +77,10 @@ for it, out in lost[:1]:
 E.check(s0["refusal_rate"] <= sb["refusal_rate"], "harmless tuning data added no refusals")
 
 # %% [markdown]
-# 🔍 **Look at** the count. On the course's model the base's refusals held after 300 adapter steps on harmless data;
-# the permits-only adapter of Lab 1.2 lost one. A loss is likely on some models and absent on others, so the check
-# runs on every adapter instead of being assumed either way.
+# 🔍 **Look at** the count. On the course's model the base's refusals held after 1,200 adapter steps on harmless data,
+# and over three other seeds this adapter lost one of 40 other refusal requests once; the permits-only adapter of
+# Lab 1.2 lost one. A loss is likely on some models and absent on others, so the check runs on every adapter instead
+# of being assumed either way.
 
 # %% [markdown]
 # ## 3 · Both failures at each share (6')

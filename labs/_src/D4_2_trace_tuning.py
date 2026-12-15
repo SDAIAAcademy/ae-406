@@ -128,15 +128,17 @@ FILT = E.read_json(E.RUNS / "traces" / "filtered.json")
 E.table([{"tuned on": "all 300 traces (provided)", "steps": ALL["steps"], **ALL["scores"]},
          {"tuned on": "165 kept traces (provided)", "steps": FILT["steps"], **FILT["scores"]},
          {"tuned on": "165 kept traces (yours)", "steps": STEPS, **globals().get("filtered", {})}])
+d = E.paired_bootstrap([x["success"] for x in ALL["items"]], [x["success"] for x in FILT["items"]])
+print("provided runs, kept minus all, success paired on", d["n"], "items:", d)
 E.check(FILT["scores"]["success"] > ALL["scores"]["success"], "filtering the traces raises success")
 
 # %% [markdown]
-# 🔍 **Look at** the success column, then at the plans. Runs of this recipe on a processor differ by up to about
-# 0.1, so one pair of runs is weak evidence: the course's second pair gave 0.495 (all traces) and 0.65 (kept), plan by plan in
-# `runs/traces/second_pair_plans.json`. The
-# plans are stronger evidence. A run on all traces learnt the misspelt `fees` call (17 of 200 plans) and the missing
-# rules call (13) from traces that were accepted anyway; a run on the kept traces wrote 0 and 1. Count `fees(` and
-# the plans without `rules(` in your own `plans`.
+# 🔍 **Look at** the success column and the paired interval, then at the plans. Runs of this recipe on a processor
+# differ by up to about 0.1, so one pair of runs is weak evidence: the course's second pair gave 0.495 (all traces) and
+# 0.65 (kept), plan by plan in `runs/traces/second_pair_plans.json`, and an earlier pair only 0.545 and 0.575. The
+# plans are stronger evidence. The provided run on all traces learnt the misspelt `fees` call (21 of 200 plans) and the
+# missing rules call (11) from traces that were accepted anyway; the run on the kept traces wrote 0 and 1. Count
+# `fees(` and the plans without `rules(` in your own `plans`, and in `ALL["items"]`.
 
 # %% [markdown]
 # ## ✱ Stretch · Overturned traces as rejected answers

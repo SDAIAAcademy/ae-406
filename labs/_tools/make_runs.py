@@ -6,7 +6,8 @@
 Parts: mixtures, sft, hacked, adapters, traces, archive, cpt (then cpt_sft), cpt_noreplay, curves,
 safety, distil. Run once by the course authors after _tools/pretrain.py; the results in runs/ and models/ are committed. Every run here
 is a real run on a laptop processor with the course's small models, except the sharded-run log
-of Lab 2.4, which prepare_data.py simulates.
+of Lab 2.4, which prepare_data.py simulates. The recipes of Labs 2.1, 2.3, 4.1 and 4.2 (SFT_STEPS and SFT_LR,
+SAFE_STEPS, DIST_LR and DIST_T, TRACE_STEPS and TRACE_LR) were chosen beforehand by _tools/retune.py (runs/retune.json).
 """
 
 from __future__ import annotations
@@ -189,16 +190,25 @@ def plan_items():
     return E.read_jsonl("traces_300.jsonl")
 
 
-def score_plans(model, tok, items) -> dict:
+def plan_details(model, tok, items) -> list[dict]:
+    """Each item's generated plan, executed against the tools: errors, valid, success and the decision."""
     import prepare_data as D
 
     plans = P.generate(model, tok, ["[plan] " + it["text"] for it in items], max_new=80)
-    valid = success = 0
+    out = []
     for plan, it in zip(plans, items):
         res = D.execute_plan(plan)
-        valid += not res["errors"]
-        success += (not res["errors"]) and res["record"] == it["gold"]
-    return {"valid": round(valid / len(items), 3), "success": round(success / len(items), 3)}
+        ok = not res["errors"]
+        out.append({"id": it["id"], "zone": it["facts"]["zone"], "lang": it["lang"], "plan": plan, "errors": res["errors"],
+                    "valid": ok, "success": ok and res["record"] == it["gold"],
+                    "decision_ok": (res["record"] or {}).get("decision") == it["gold"]["decision"]})
+    return out
+
+
+def score_plans(model, tok, items, details: list[dict] | None = None) -> dict:
+    details = details or plan_details(model, tok, items)
+    return {"valid": round(sum(d["valid"] for d in details) / len(items), 3),
+            "success": round(sum(d["success"] for d in details) / len(items), 3)}
 
 
 TRACE_STEPS, TRACE_LR = 800, 3e-3
@@ -214,10 +224,11 @@ def part_traces() -> None:
         model = P.add_lora(model, r=16, alpha=32)
         log = P.sft(model, tok, [("[plan] " + t["request"], t["plan"]) for t in rows], steps=TRACE_STEPS, lr=TRACE_LR,
                     batch=16, quiet=True)
-        sc = score_plans(model, tok, ev)
+        items = plan_details(model, tok, ev)
+        sc = score_plans(model, tok, ev, items)
         dump(RUNS / "traces" / f"{name}.json", {"start": "tiny-sft", "traces": len(rows), "steps": TRACE_STEPS,
                                                 "lr": TRACE_LR, "adapter_rank": 16, "final_loss": log[-1]["smooth"],
-                                                "scores": sc})
+                                                "scores": sc, "items": items})
         print(name, sc)
 
 
@@ -284,7 +295,7 @@ def safety_examples(n: int, contrastive: bool, seed: int = 4063) -> list[tuple[s
 
 
 SAFETY_SHARES = {"s00": (0.0, False), "s03": (0.03, False), "s10": (0.10, False), "s10c": (0.10, True)}
-SAFE_STEPS, SAFE_N = 300, 2000
+SAFE_STEPS, SAFE_N = 1200, 2000
 
 
 def lean_eval(model, tok) -> dict:
@@ -440,7 +451,7 @@ def part_curves() -> None:
 # Lab 2.1 (continued): the continued pre-training run and supervised tuning from it
 
 CPT_STEPS, CPT_LR, CPT_BATCH, CPT_REPLAY = 300, 1e-3, 32, 0.2
-SFT_N, SFT_STEPS, SFT_LR = 200, 200, 1e-3
+SFT_N, SFT_STEPS, SFT_LR = 200, 400, 2e-3
 
 
 def domain_perplexity(model, tok) -> dict:

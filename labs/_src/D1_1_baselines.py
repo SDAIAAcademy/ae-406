@@ -8,7 +8,8 @@
 #
 # Day 1 · Session 1 (When post-training beats prompting and retrieval) · 25 min.
 #
-# Before anyone trains Nawras, the permit office needs the number tuning must beat. You score a hosted model
+# Before anyone tunes the drafting model of a fictional coastal permits authority (the case organisation), the
+# permit office needs the number tuning must beat. You score a hosted model
 # prompted alone and the same model given three passages of the authority's regulations, on the 200-item
 # evaluation set, and you turn the gap to the office's target into the first lines of a decision memo.
 #
@@ -36,11 +37,11 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import ecpa as E
+import permits as E
 import hosted as H
 
 EVAL = E.read_jsonl("eval_200.jsonl")

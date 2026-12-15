@@ -7,7 +7,7 @@ AI Engineering Track · SDAIA Academy · AE-406 · Level 400
 
 Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality
 
-Participants post-train open-weight models on domain data and prove the result is worth serving. For the fictional Eastern Coast Permits Authority they turn synthetic bilingual permit records, an archive of unlabelled decision letters, officer edits and agent traces into training data. They continue pre-training on domain text, plan labelled data from learning curves, keep refusals without over-refusal, run sharded supervised tuning, preference optimisation and a short reinforcement learning loop with verifiable rewards, distil a teacher's token probabilities into a small student and tune on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters, sequence-level distillation and serving; this course starts where it ends.
+Participants post-train open-weight models on domain data and prove the result is worth serving. For a fictional coastal permits authority they turn synthetic bilingual permit records, an archive of unlabelled decision letters, officer edits and agent traces into training data. They continue pre-training on domain text, plan labelled data from learning curves, keep refusals without over-refusal, run sharded supervised tuning, preference optimisation and a short reinforcement learning loop with verifiable rewards, distil a teacher's token probabilities into a small student and tune on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters, sequence-level distillation and serving; this course starts where it ends.
 
 **Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
 
@@ -39,7 +39,7 @@ Participants post-train open-weight models on domain data and prove the result i
 
 ## Case study
 
-**Eastern Coast Permits Authority (هيئة تصاريح الساحل الشرقي)**, a fictional coastal authority that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping. Every lab post-trains or evaluates Nawras (نورس), its permit-decision model, on synthetic, deterministic data: applications in English, Modern Standard Arabic and Gulf dialect, officer edits, agent traces and a rule change at a protected turtle beach; no real personal data.
+**A coastal permits authority (هيئة خيالية لتصاريح السواحل)**: a fictional authority (the case organisation) that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping. Every lab post-trains or evaluates the authority's permit-decision drafting model (نموذج الصياغة), on synthetic, deterministic data: applications in English, Modern Standard Arabic and Gulf dialect, officer edits, agent traces and a rule change at a protected turtle beach; no real personal data.
 
 <!-- academy:labs -->
 ## Labs

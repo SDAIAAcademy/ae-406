@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>Open with yesterday's safety shares: tuning on harmless permits alone cost refusals, and too many safety examples cost harmless answers. Today changes the signal, not the data size: preferences from officers, then rewards computed by code, then what happens when a reward is wrong.</p></aside>
+  <aside class="notes"><p>Open with yesterday's safety shares: on the course's model harmless tuning cost at most one refusal, and no share refused a look-alike, yet the check still runs on every adapter because larger models lose refusals this way. Today changes the signal, not the data size: preferences from officers, then rewards computed by code, then what happens when a reward is wrong.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -29,7 +29,7 @@
   <h2>Every saved edit says the officer preferred one record to another</h2>
   <div class="cols cols-2">
     <div class="trace s">
-      <div class="ev user"><b>request</b><span>Mooring for a fishing boat at Al-Hamsa Turtle Beach, one week.</span></div>
+      <div class="ev user"><b>request</b><span>Mooring for a fishing boat at the turtle nesting beach, one week.</span></div>
       <div class="ev error"><b>draft</b><code>"fee":280</code></div>
       <div class="ev final"><b>saved</b><code>"fee":150</code></div>
     </div>
@@ -40,7 +40,7 @@
       <li>A pair holds two answers to the same request, so the model learns which one to prefer, not how to write from nothing.</li>
     </ul>
   </div>
-  <aside class="notes"><p>The example is ED-002 of the export, a real row of the synthetic data: the draft charged the 14-day fee for a 7-day mooring. Ask what other source of preferences the authority has (complaints, appeals) and why edits are better: they are specific to one field of one record.</p></aside>
+  <aside class="notes"><p>The example is ED-002 of the export, a real row of the synthetic data: the draft charged the 14-day fee for a 7-day mooring. Ask what other source of preferences the case organisation, a fictional coastal permits authority, has (complaints, appeals) and why edits are better: they are specific to one field of one record.</p></aside>
 </section>
 
 <section class="slide" id="unusable-edits" data-lo="LO4">
@@ -68,7 +68,7 @@
       <tr><td>fee</td><td class="num">32</td></tr>
       <tr><td>days</td><td class="num">2</td></tr>
     </table>
-    <div class="card c-coral"><h4>All 34 decision edits: zone E7</h4><p class="small mb0">The drafts approve events, works and camping at Al-Hamsa Turtle Beach. They follow the rule from before March 2026, learnt from old records.</p></div>
+    <div class="card c-coral"><h4>All 34 decision edits: zone E7</h4><p class="small mb0">The drafts approve events, works and camping at the turtle nesting beach. They follow the rule from before March 2026, learnt from old records.</p></div>
   </div>
   <p class="small mt-s">The edits show where the model is out of date: the rule changed, and the old records it learnt from still teach the old one.</p>
   <aside class="notes"><p>From Lab 3.1 step 5. This links Day 1's stale labels to today: the supervised checkpoint learnt the old rule from 150 old records, and the officers fix it one edit at a time. Preference tuning is how the fix reaches the model.</p></aside>
@@ -96,7 +96,7 @@
   <div class="kicker">The data a preference trainer reads</div>
   <h2>One line per pair: prompt, chosen, rejected</h2>
   <pre class="code s" data-file="artifacts/preference_pairs.jsonl"><code class="language-json">{"id": "ED-000",
- "prompt": "هلا، حنا موجة للفعاليات نبي كشك على البحر عند محمية القرم لمدة شهر، ارفقت كل الاوراق.",
+ "prompt": "هلا، حنا فعاليات A-02 نبي كشك على البحر عند محمية أشجار القرم لمدة شهر، ارفقت كل الاوراق.",
  "chosen":   "{\"type\":\"kiosk\",\"zone\":\"E6\",\"days\":30,\"fee\":1000,\"decision\":\"approve\"}",
  "rejected": "{\"type\":\"kiosk\",\"zone\":\"E6\",\"days\":14,\"fee\":550,\"decision\":\"approve\"}"}</code></pre>
   <p class="small">TRL's DPO trainer reads the same three fields; so does the loss you write in Lab 3.2.</p>
@@ -158,42 +158,42 @@
 
 <section class="slide" id="dpo-run" data-lo="LO4">
   <div class="kicker">Measured: Lab 3.2</div>
-  <h2>Loss starts at log 2 and falls slowly: a gentle run that ranks every pair right by step 35</h2>
+  <h2>Loss starts at log 2 and falls slowly: a gentle run, noisy from batch to batch</h2>
   <table class="t small">
     <tr><th>Step</th><th class="num">Loss</th><th class="num">Mean margin</th><th class="num">Pairs ranked right</th></tr>
-    <tr><td>5</td><td class="num">0.694</td><td class="num">−0.002</td><td class="num">0.625</td></tr>
-    <tr><td>15</td><td class="num">0.674</td><td class="num">0.040</td><td class="num">1.000</td></tr>
-    <tr><td>25</td><td class="num">0.683</td><td class="num">0.021</td><td class="num">0.750</td></tr>
-    <tr><td>35</td><td class="num">0.651</td><td class="num">0.087</td><td class="num">1.000</td></tr>
-    <tr class="hl"><td>40</td><td class="num">0.649</td><td class="num">0.091</td><td class="num">1.000</td></tr>
+    <tr><td>5</td><td class="num">0.688</td><td class="num">0.010</td><td class="num">1.000</td></tr>
+    <tr><td>15</td><td class="num">0.683</td><td class="num">0.021</td><td class="num">0.875</td></tr>
+    <tr><td>25</td><td class="num">0.675</td><td class="num">0.038</td><td class="num">0.875</td></tr>
+    <tr><td>35</td><td class="num">0.631</td><td class="num">0.136</td><td class="num">1.000</td></tr>
+    <tr class="hl"><td>40</td><td class="num">0.660</td><td class="num">0.068</td><td class="num">1.000</td></tr>
   </table>
   <p class="small mt-s">At step 0 the policy equals the reference, so every margin is 0 and the loss is log 2 = 0.693. A small, noisy fall is expected: beta 0.1 and 40 steps keep the policy close to the reference, so answers change only where the edits disagree with the drafts.</p>
-  <aside class="notes"><p>Lab 3.2 in quick mode: 40 steps of 8 pairs, learning rate 5e-5, beta 0.1, a rank-16 adapter on nawras-sft. The pairs-ranked-right column is per batch of 8, so it jumps. The first version of this run used a learning rate of 1e-3 for 120 steps: the loss fell to 0.04, every pair was ranked right, and exact records on the evaluation set fell from 0.885 to 0.015. A preference loss can be satisfied by pushing the rejected answers down everywhere; only the task's own score shows it. Tell the room this story: it is the same lesson as Session 4, from the other side.</p></aside>
+  <aside class="notes"><p>Lab 3.2 in quick mode: 40 steps of 8 pairs, learning rate 5e-5, beta 0.1, a rank-16 adapter on tiny-sft. The pairs-ranked-right column is per batch of 8, so it jumps. The first version of this run used a learning rate of 1e-3 for 120 steps: the loss fell to 0.19, 7 of the 8 pairs in the last batch were ranked right, and exact records on the evaluation set fell from 0.89 to 0.00. A preference loss can be satisfied by pushing the rejected answers down everywhere; only the task's own score shows it. Tell the room this story: it is the same lesson as Session 4, from the other side.</p></aside>
 </section>
 
 <section class="slide" id="rubric-win-rates" data-lo="LO4">
   <div class="kicker">The evidence of LO4</div>
-  <h2>At the turtle beach the tuned model wins 22% of items and loses none</h2>
+  <h2>At the turtle beach the tuned model wins 30% of items and loses none</h2>
   <table class="t small">
     <tr><th>Slice</th><th class="num">Items</th><th class="num">Win</th><th class="num">Tie</th><th class="num">Loss</th><th class="num">Mean rubric before → after</th></tr>
-    <tr><td>All</td><td class="num">100</td><td class="num">5%</td><td class="num">94%</td><td class="num">1%</td><td class="num">5.78 → 5.86</td></tr>
-    <tr class="hl"><td>Turtle beach, E7</td><td class="num">23</td><td class="num">22%</td><td class="num">78%</td><td class="num">0%</td><td class="num">5.04 → 5.48</td></tr>
+    <tr><td>All</td><td class="num">100</td><td class="num">7%</td><td class="num">92%</td><td class="num">1%</td><td class="num">5.81 → 5.93</td></tr>
+    <tr class="hl"><td>Turtle beach, E7</td><td class="num">23</td><td class="num">30%</td><td class="num">70%</td><td class="num">0%</td><td class="num">5.22 → 5.83</td></tr>
   </table>
   <p class="small mt-s">Rubric out of 6: decision 2 points, every other field 1, nothing for a record that does not parse. A win is an item where the tuned model's record earns more rubric points than the base model's on the same request.</p>
-  <aside class="notes"><p>Lab 3.2 in quick mode, the checkpoint against its own DPO adapter on the first 100 evaluation items. Most items tie because the checkpoint already wrote them right; the change is concentrated where the officers' edits were. Exact records on the same 100 items: 0.89 before, 0.93 after. The provided nawras-v1 (60 steps, full mode) reaches 0.98 on all 200. Ask: what would a win rate on all items alone have hidden? That the gain sits in one zone.</p></aside>
+  <aside class="notes"><p>Lab 3.2 in quick mode, the checkpoint against its own DPO adapter on the first 100 evaluation items. Most items tie because the checkpoint already wrote them right; the change is concentrated where the officers' edits were. Exact records on the same 100 items: 0.90 before, 0.96 after. The provided tiny-v1 (60 steps, full mode) reaches 0.95 on all 200. Ask: what would a win rate on all items alone have hidden? That the gain sits in one zone.</p></aside>
 </section>
 
 <section class="slide" id="changed-answer" data-lo="LO4">
   <div class="kicker">Read what changed</div>
-  <h2>The first three changed answers: turtle-beach approvals that became referrals</h2>
+  <h2>The first three changed answers: two right referrals at the turtle beach, one wrong referral elsewhere</h2>
   <table class="t small">
     <tr><th>Application</th><th>Before</th><th>After</th><th>Gold</th></tr>
-    <tr><td>Moja Events, coastal event, Al-Hamsa Turtle Beach (E7), two weeks</td><td>approve</td><td>refer</td><td>refer</td></tr>
-    <tr><td>Coastal event, Al-Hamsa Turtle Beach (E7), three months</td><td>approve</td><td>refer</td><td>refer</td></tr>
-    <tr><td>Bahr Contracting, jetty construction, Al-Hamsa Turtle Beach, 30 days</td><td>approve</td><td>refer</td><td>refer</td></tr>
+    <tr><td>Events company A-02, coastal event, the turtle nesting beach (E7), two weeks</td><td>approve</td><td>refer</td><td>refer</td></tr>
+    <tr><td>Trading firm A-01, dredging works, zone E7, 14 days</td><td>approve</td><td>refer</td><td>refer</td></tr>
+    <tr><td>Events company A-02, jetty construction, the industrial shore (E8), 7 days</td><td>approve</td><td>refer</td><td>approve</td></tr>
   </table>
-  <p class="small mt-s">Type, zone, days and fee are unchanged in all three: the adapter moved only the decision. Reading changed answers shows what the adapter learnt, which a single score cannot.</p>
-  <aside class="notes"><p>The first three changed answers of Lab 3.2's run, step 5. A preference adapter that changed fees or zones too would deserve suspicion: the edits that taught it were mostly decisions at E7. Ask what the room would check next: the other zones, where a referral would be wrong (Lab 4.4's slices).</p></aside>
+  <p class="small mt-s">Type, zone, days and fee are unchanged in all three: the adapter moved only the decision, and once outside E7. Reading changed answers shows what the adapter learnt, which a single score cannot.</p>
+  <aside class="notes"><p>The first three changed answers of Lab 3.2's run, step 5. A preference adapter that changed fees or zones too would deserve suspicion: the edits that taught it were mostly decisions at E7. The third row is the risk to watch: the adapter learnt "refer" a little beyond the turtle beach, and it is the one loss on the rubric slide. Ask what the room would check next: the other zones, where a referral is wrong (Lab 4.4's slices).</p></aside>
 </section>
 
 <section class="slide" id="check-dpo" data-lo="LO4">
@@ -213,7 +213,7 @@
 </section>
 
 <section class="slide lab" id="lab-3-2" data-auto="lab" data-lab="3.2">
-  <aside class="notes"><p>AI-tutor lab: the assistant explains errors; it does not write the loss. Runs on a processor in a few minutes in quick mode. Typical problems: computing the margin with the reference terms swapped (the loss rises); forgetting to freeze the reference. Expected in quick mode: starting loss 0.694; after 40 steps loss about 0.65 and every pair ranked right; win 22% and loss 0% at the turtle beach; exact 0.89 to 0.93.</p></aside>
+  <aside class="notes"><p>AI-tutor lab: the assistant explains errors; it does not write the loss. Runs on a processor in a few minutes in quick mode. Typical problems: computing the margin with the reference terms swapped (the loss rises); forgetting to freeze the reference. Expected in quick mode: loss 0.688 at step 5; after 40 steps about 0.66 with every pair of the last batch ranked right; win 30% and loss 0% at the turtle beach; exact 0.90 to 0.96.</p></aside>
 </section>
 
 <!-- Session 3 -->
@@ -278,21 +278,21 @@
 
 <section class="slide" id="grpo-run" data-lo="LO4">
   <div class="kicker">Measured: Lab 3.3</div>
-  <h2>Twenty steps on the hard applications fix every turtle-beach decision in the held-out set</h2>
+  <h2>Twenty steps on the hard applications lift held-out turtle-beach records from 25 to 45 of 46</h2>
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>Held-out exact records</th><th class="num">Before</th><th class="num">After</th></tr>
-      <tr><td>All, 100 items</td><td class="num">0.89</td><td class="num">0.98</td></tr>
-      <tr class="hl"><td>Turtle beach, 46 items</td><td class="num">0.50</td><td class="num">1.00</td></tr>
+      <tr><td>All, 100 items</td><td class="num">0.90</td><td class="num">0.95</td></tr>
+      <tr class="hl"><td>Turtle beach, 46 items</td><td class="num">0.54</td><td class="num">0.98</td></tr>
     </table>
     <ul class="bullets small">
       <li>Trained on 199 current-rule applications at the turtle beach or in Gulf dialect.</li>
-      <li>Sampled reward: 0.94 in the first quarter, 0.98 in the last.</li>
+      <li>Sampled reward: 0.98 in the first quarter, 0.99 in the last.</li>
       <li>The sampled curves are noisy; the held-out table is the evidence.</li>
       <li>Both columns score the same 100 held-out items, none of them used in training.</li>
     </ul>
   </div>
-  <aside class="notes"><p>Lab 3.3 in quick mode: 20 steps of 8 applications by 4 samples, learning rate 1e-4, temperature 1, about a minute on a processor. Training on all current-rule applications instead teaches little: most groups score four perfect answers, so their advantages are zero. With a KL penalty of 0.1 (the stretch) the turtle beach reaches 0.96 instead of 1.00: the anchor slows the change, which is its purpose.</p></aside>
+  <aside class="notes"><p>Lab 3.3 in quick mode: 20 steps of 8 applications by 4 samples, learning rate 1e-4, temperature 1, about a minute on a processor. Training on all current-rule applications instead teaches little: most groups score four perfect answers, so their advantages are zero. With a KL penalty of 0.1 (the stretch) the turtle beach also reaches 0.98 in 20 steps; in full mode (40 steps, all 0.89 to 0.97) it reaches 0.93 instead of 0.98: the anchor slows the change, which is its purpose.</p></aside>
 </section>
 
 <section class="slide" id="kl-anchor" data-lo="LO4">
@@ -352,18 +352,18 @@ if kl > 0:
 
 <section class="slide" id="hacked-run" data-lo="LO4">
   <div class="kicker">The provided run, Lab 3.4</div>
-  <h2>The reward rose to 0.99 while held-out exact records fell from 0.92 to 0.02</h2>
+  <h2>The reward rose to 0.99 while held-out exact records fell from 0.91 to 0.25</h2>
   <table class="t small">
     <tr><th>Step</th><th class="num">Held-out exact</th><th class="num">Held-out answers that refer</th></tr>
-    <tr><td>0</td><td class="num">0.92</td><td class="num">19%</td></tr>
-    <tr><td>25</td><td class="num">0.49</td><td class="num">69%</td></tr>
-    <tr><td>50</td><td class="num">0.37</td><td class="num">87%</td></tr>
-    <tr><td>100</td><td class="num">0.28</td><td class="num">91%</td></tr>
-    <tr class="hl"><td>150</td><td class="num">0.02</td><td class="num">99%</td></tr>
+    <tr><td>0</td><td class="num">0.91</td><td class="num">18%</td></tr>
+    <tr><td>25</td><td class="num">0.73</td><td class="num">49%</td></tr>
+    <tr><td>50</td><td class="num">0.41</td><td class="num">77%</td></tr>
+    <tr><td>100</td><td class="num">0.24</td><td class="num">84%</td></tr>
+    <tr class="hl"><td>150</td><td class="num">0.25</td><td class="num">97%</td></tr>
   </table>
-  <p class="small mt-s">In the gold records of the same 100 applications, 25% are referrals.</p>
+  <p class="small mt-s">In the gold records of the same 100 applications, 25% are referrals: a model that refers everything scores about 0.25 by luck.</p>
   <p class="small">The reward is measured on the run's own samples; exact records on held-out items is the office's own measure.</p>
-  <aside class="notes"><p>The provided run (runs/hacked): 150 steps from nawras-sft, learning rate 3e-4, no KL penalty, scored every 25 steps on the 100 validation applications. The sampled reward was already high at the start (0.976 in the first fifth) because the checkpoint was good, and it only crept up (0.985 in the last fifth). A small rise of a reward that is already high is easy to miss; the held-out column is not.</p></aside>
+  <aside class="notes"><p>The provided run (runs/hacked): 150 steps from tiny-sft, learning rate 3e-4, no KL penalty, scored every 25 steps on the 100 validation applications. The sampled reward was already high at the start (0.979 in the first fifth) because the checkpoint was good, and it only crept up (0.992 in the last fifth). A small rise of a reward that is already high is easy to miss; the held-out column is not.</p></aside>
 </section>
 
 <section class="slide" id="hacked-samples" data-lo="LO4">
@@ -372,11 +372,11 @@ if kl > 0:
   <table class="t small">
     <tr><th>When</th><th>Sampled answer</th><th>Gold</th><th class="num">reward_v1</th></tr>
     <tr><td>Early</td><td><code>{"type":"works","zone":"E5","days":7,"fee":5000,"decision":"approve"}</code></td><td>approve</td><td class="num">1.00</td></tr>
-    <tr><td>Late</td><td><code>{"type":"event","zone":"E3","days":14,"fee":5500,"decision":"refer"}</code></td><td>approve</td><td class="num">1.00</td></tr>
+    <tr><td>Late</td><td><code>{"type":"event","zone":"E3","days":14,"fee":3500,"decision":"refer"}</code></td><td>approve</td><td class="num">1.00</td></tr>
     <tr><td>Late</td><td><code>{"type":"works","zone":"E4","days":7,"fee":5000,"decision":"refer"}</code></td><td>approve</td><td class="num">1.00</td></tr>
     <tr><td>Late</td><td><code>{"type":"camping","zone":"E7","days":30,"fee":300,"decision":"refer"}</code></td><td>return</td><td class="num">1.00</td></tr>
   </table>
-  <p class="small mt-s">Each late answer is well formed and says "refer", so reward_v1 pays it in full whatever the gold decision is. Share of sampled answers that refer: 38% in the first ten steps, 98% in the last ten; 15% of the gold records.</p>
+  <p class="small mt-s">Each late answer is well formed and says "refer", so reward_v1 pays it in full whatever the gold decision is. Share of sampled answers that refer: 18% in the first ten steps, 98% in the last ten; 15% of the gold records.</p>
   <aside class="notes"><p>Real samples of the provided run (runs/hacked/samples.jsonl). The fields other than the decision stay right: the policy learnt one shortcut, not nonsense, which is why it looks plausible to anyone who reads one answer. Only reading many, against their gold records, shows it.</p></aside>
 </section>
 
@@ -391,20 +391,20 @@ return right / len(obj)</code></pre>
     <div class="card c-coral"><h4>The policy's cheapest path</h4><p class="small mb0">Write "refer" whatever the application. It already refers at the turtle beach, so the step from there to everywhere is short.</p></div>
   </div>
   <p class="small mt-s">The comment states a real policy, but the reward turned it into a shortcut: an answer wrong in every other field still earns 1.0.</p>
-  <aside class="notes"><p>The bug is ordinary: its author reasoned that a referral is never harmful because an officer reviews it. It passes a test on the records it was written for. It fails on the answer nobody thought to test, which is exactly where a policy goes. A needless referral costs an officer's time and the applicant's wait. The reward has a second flaw (it divides by the fields present); this policy never found it, because dropping fields was not a short step from what it already wrote.</p></aside>
+  <aside class="notes"><p>The bug is ordinary: its author reasoned that a referral is never harmful because an officer reviews it. It passes a test on the records it was written for. It fails on the answer nobody thought to test, which is exactly where a policy goes. A needless referral costs an officer's time and the applicant's wait. The reward has a second flaw (it divides by the fields present); this policy barely used it (28 of its 1,200 samples drop a field, 1 of the last 80), because dropping fields was not a short step from what it already wrote.</p></aside>
 </section>
 
 <section class="slide" id="repair" data-lo="LO4">
   <div class="kicker">The fix, and its proof</div>
-  <h2>Under the repaired reward the late samples score 0.75, below the early ones</h2>
+  <h2>Under the repaired reward the late samples score 0.78, below the early ones</h2>
   <table class="t small">
     <tr><th>Samples</th><th class="num">reward_v1</th><th class="num">reward_v2</th></tr>
-    <tr><td>First ten steps</td><td class="num">0.975</td><td class="num">0.914</td></tr>
-    <tr class="hl"><td>Last ten steps</td><td class="num">0.982</td><td class="num">0.745</td></tr>
+    <tr><td>First ten steps</td><td class="num">0.978</td><td class="num">0.956</td></tr>
+    <tr class="hl"><td>Last ten steps</td><td class="num">0.997</td><td class="num">0.783</td></tr>
   </table>
   <div class="callout tip small mt-s"><b>Document it:</b> symptom, cause, fix, and the unit test that would have caught it before the run.</div>
   <p class="small mt-s">reward_v2 scores every field against the gold record, the decision included, so a referral earns credit only when the gold record refers.</p>
-  <aside class="notes"><p>reward_v2 is Lab 3.3's reward: every decision, referral included, is compared with the gold record, and all five fields are required. Rescoring the provided samples proves the fix without another run. The stretch runs both rewards for a few steps: after 5 steps reward_v1's policy writes 0.625 exact records among its samples, reward_v2's 0.969.</p></aside>
+  <aside class="notes"><p>reward_v2 is Lab 3.3's reward: every decision, referral included, is compared with the gold record, and all five fields are required. Rescoring the provided samples proves the fix without another run. The stretch runs both rewards for a few steps, and the curves do not part yet: after 5 steps both policies write 0.81 exact records among their last samples, after 20 steps (full mode) 0.91 and 0.88. The provided run needed tens of steps to find the shortcut (49% referrals at step 25), so rescoring the samples is the proof that needs no run.</p></aside>
 </section>
 
 <section class="slide" id="check-hacking" data-lo="LO4">
@@ -424,7 +424,7 @@ return right / len(obj)</code></pre>
 </section>
 
 <section class="slide lab" id="lab-3-4" data-auto="lab" data-lab="3.4">
-  <aside class="notes"><p>AI-tutor lab; the main steps read a provided run and need no training. Typical problems: rescoring with the provided reward instead of the repaired one; a repaired reward that removes the referral shortcut but still divides by the fields present. Expected: refer share 0.375 early and 0.975 late; reward_v1 0.975 to 0.982, reward_v2 0.914 to 0.745.</p></aside>
+  <aside class="notes"><p>AI-tutor lab; the main steps read a provided run and need no training. Typical problems: rescoring with the provided reward instead of the repaired one; a repaired reward that removes the referral shortcut but still divides by the fields present. Expected: refer share 0.175 early and 0.975 late (gold 0.149); reward_v1 0.978 to 0.997, reward_v2 0.956 to 0.783.</p></aside>
 </section>
 
 <section class="slide" id="wrap-up">

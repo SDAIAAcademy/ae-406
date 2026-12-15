@@ -35,14 +35,14 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import statistics
 from collections import defaultdict
 
-import ecpa as E
+import permits as E
 
 LOG = E.read_jsonl("sharded_run_log.jsonl")
 PHASES = ["data_wait_s", "forward_s", "backward_s", "comm_s", "optimizer_s"]

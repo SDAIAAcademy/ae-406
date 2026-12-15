@@ -6,7 +6,7 @@
     {
       "id": "q-base-01",
       "type": "single",
-      "prompt": "Before training anything, a team measures a hosted model on its 200-item evaluation set: 0.10 exact records with the prompt alone and 0.69 with retrieved regulations. The target is 0.90. What does the 0.69 tell them?",
+      "prompt": "Before training anything, a team measures a hosted model on its 200-item evaluation set: 0.09 exact records with the prompt alone and 0.76 with retrieved regulations. The target is 0.90. What does the 0.76 tell them?",
       "options": [
         "Retrieval made the hosted model good enough",
         "The gap training has to close, and the score it has to beat",
@@ -16,7 +16,7 @@
       "correct": [
         1
       ],
-      "explanation": "A baseline without training sets the bar: a tuned model is worth its cost only if it beats 0.69 by enough to matter.",
+      "explanation": "A baseline without training sets the bar: a tuned model is worth its cost only if it beats 0.76 by enough to matter.",
       "misconceptions": [
         "Reads a baseline below target as a success",
         "",

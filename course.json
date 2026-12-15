@@ -10,7 +10,7 @@
     "ar": "التدريب اللاحق للنماذج المفتوحة على بيانات المجال"
   },
   "tagline": "Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality",
-  "description": "Participants post-train open-weight models on domain data and prove the result is worth serving. For the fictional Eastern Coast Permits Authority they turn synthetic bilingual permit records, an archive of unlabelled decision letters, officer edits and agent traces into training data. They continue pre-training on domain text, plan labelled data from learning curves, keep refusals without over-refusal, run sharded supervised tuning, preference optimisation and a short reinforcement learning loop with verifiable rewards, distil a teacher's token probabilities into a small student and tune on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters, sequence-level distillation and serving; this course starts where it ends.",
+  "description": "Participants post-train open-weight models on domain data and prove the result is worth serving. For a fictional coastal permits authority they turn synthetic bilingual permit records, an archive of unlabelled decision letters, officer edits and agent traces into training data. They continue pre-training on domain text, plan labelled data from learning curves, keep refusals without over-refusal, run sharded supervised tuning, preference optimisation and a short reinforcement learning loop with verifiable rewards, distil a teacher's token probabilities into a small student and tune on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. AE-310 covers single-GPU adapters, sequence-level distillation and serving; this course starts where it ends.",
   "track": "ai-engineering",
   "level": 400,
   "badge": {
@@ -68,8 +68,8 @@
     }
   ],
   "case_study": {
-    "name": "Eastern Coast Permits Authority",
-    "summary": "The Eastern Coast Permits Authority is a fictional coastal authority that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping in eight zones, two of them protected. Its permit-decision model, Nawras, must turn an application written in English, Modern Standard Arabic or Gulf dialect into a decision record: type, zone, days, fee and decision. Participants measure prompting and retrieval baselines, build tuning mixtures from 3,000 permit records, teacher outputs and general bilingual instructions, account for memory and sharding, tune fully and with adapters, turn 140 officer edits into preference pairs, run a verifiable-reward loop and repair its exploit, distil a teacher, tune on 300 filtered agent traces, merge task adapters, and evaluate every model against its base and the baseline on task, general, safety and dialect slices. All data is synthetic and generated with a fixed seed; the labs run on a laptop processor on the course's own small models, and on a free notebook GPU with a small open-weight model."
+    "name": "A coastal permits authority",
+    "summary": "The case organisation is a fictional coastal permits authority that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping in eight zones, two of them protected. Its permit-decision drafting model must turn an application written in English, Modern Standard Arabic or Gulf dialect into a decision record: type, zone, days, fee and decision. Participants measure prompting and retrieval baselines, build tuning mixtures from 3,000 permit records, teacher outputs and general bilingual instructions, account for memory and sharding, tune fully and with adapters, turn 140 officer edits into preference pairs, run a verifiable-reward loop and repair its exploit, distil a teacher, tune on 300 filtered agent traces, merge task adapters, and evaluate every model against its base and the baseline on task, general, safety and dialect slices. All data is synthetic and generated with a fixed seed; the labs run on a laptop processor on the course's own small models, and on a free notebook GPU with a small open-weight model."
   },
   "format": "intensive",
   "format_note": "Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task",
@@ -375,7 +375,7 @@
                 "minutes": 3
               },
               {
-                "text": "No safety examples: refusals lost on harmless data",
+                "text": "No safety examples: are refusals lost on harmless data?",
                 "minutes": 6
               },
               {

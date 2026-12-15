@@ -13,7 +13,7 @@
 # at what that distribution holds, write the loss, run a short distillation, and compare two provided students
 # trained on the same 400-odd filtered answers for the same steps: one on the answers, one on the probabilities.
 #
-# **Reference state.** `models/nawras-base` (student), `models/nawras-teacher`, the teacher's answers on the pool with
+# **Reference state.** `models/tiny-base` (student), `models/tiny-teacher`, the teacher's answers on the pool with
 # the filter's verdict (`runs/distil/teacher_answers.jsonl`), and the two provided students in `runs/distil/`.
 # Nothing from another lab.
 #
@@ -35,14 +35,14 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import torch
 import torch.nn.functional as F
 
-import ecpa as E
+import permits as E
 import post as P
 
 # %% [markdown]
@@ -57,15 +57,15 @@ ROWS = E.read_jsonl(E.RUNS / "distil" / "teacher_answers.jsonl")
 KEPT = [(r["text"], r["answer"]) for r in ROWS if r["kept"]]
 E.table([{"language": L, "answers": sum(r["lang"] == L for r in ROWS),
           "kept": sum(r["lang"] == L and r["kept"] for r in ROWS)} for L in ("en", "msa", "gulf")])
-student, tok = P.load("nawras-base", "tiny")
-teacher, _ = P.load("nawras-teacher", "tiny")
+student, tok = P.load("tiny-base", "tiny")
+teacher, _ = P.load("tiny-teacher", "tiny")
 print("one tokeniser for both:", student.config.vocab_size == teacher.config.vocab_size == tok.vocab_size)
 
 # %% [markdown]
 # ## 2 · One position, two targets (5')
 #
 # Take pool request PL-0001: three months («ثلاث شهور») of marine works, in Gulf dialect. The teacher's answer says
-# 14 days and failed the grader. Look at the position where the teacher writes the first digit of the duration.
+# 90 days and passed the grader. Look at the position where the teacher writes the first digit of the duration.
 # Sequence-level distillation trains the student on the one token the teacher wrote there. Token-level distillation
 # trains it on the whole distribution, softened by a temperature T: `softmax(logits / T)`.
 #
@@ -184,7 +184,7 @@ E.write_jsonl(E.ARTIFACTS / "d4_1_distil.jsonl", [{"student": k, "exact": r["exa
 # ## 5 · When the token level is worth its cost (4')
 #
 # Token-level distillation runs the teacher forward on every training batch and needs the teacher's vocabulary to be
-# the student's. Answer in a markdown cell: for the Nawras capstone, with a 7-billion teacher and a 1-billion student
+# the student's. Answer in a markdown cell: for the capstone, with a 7-billion teacher and a 1-billion student
 # from another model family, which kind of distillation can you use, and why?
 #
 # ## ✱ Stretch · On-policy distillation

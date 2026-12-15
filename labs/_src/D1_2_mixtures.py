@@ -8,7 +8,7 @@
 #
 # Day 1 · Session 2 (Data mixtures against forgetting) · 25 min.
 #
-# Tuning Nawras on permit records alone teaches the task and can erase what the base model could already do.
+# Tuning the drafting model on permit records alone teaches the task and can erase what the base model could already do.
 # You screen the two sources the authority may use, build three tuning mixtures of permit pairs and general
 # bilingual instructions, write down which one you expect to forget least, then check your prediction on three
 # runs the course made with exactly these recipes, and write the data card.
@@ -35,7 +35,7 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
@@ -44,7 +44,7 @@ import json
 import random
 from collections import Counter
 
-import ecpa as E
+import permits as E
 
 PERMITS = E.read_jsonl("permits_train.jsonl")
 GENERAL = E.read_jsonl("general_instructions.jsonl")
@@ -157,9 +157,10 @@ print("forgets least:", least)
 E.check(runs["m100"]["general"] < base["general"], "tuning on permits alone loses general ability")
 
 # %% [markdown]
-# 🔍 **Look at** the task column next to the general column. On these runs the three task scores differ by about two
-# points, which 200 items cannot tell apart, while permits alone loses a fifth of the general items and a quarter of
-# the refusals. Was your prediction right? Lab 2.3 measures such differences item by item, with intervals.
+# 🔍 **Look at** the task column next to the general column. On these runs m100 and m80 differ by one point on the
+# task, which 200 items cannot tell apart, and m50 is about six points lower, while permits alone loses a fifth of the
+# general items and one safety item. Was your prediction right? Lab 2.3 measures such differences item by item, with
+# intervals.
 
 # %% [markdown]
 # ## 5 · The data card (4')
@@ -171,7 +172,7 @@ E.check(runs["m100"]["general"] < base["general"], "tuning on permits alone lose
 # BEGIN SOLUTION
 chosen = "m80"
 card = {
-    "name": f"nawras-tuning-{chosen}", "version": "2027.1.0",
+    "name": f"tiny-tuning-{chosen}", "version": "2027.1.0",
     "sources": {"permits_train": "authority records, synthetic, 2024-06 to 2026-10",
                 "general_instructions": "open-instruct-a (Apache-2.0) and bilingual-b (CC-BY-4.0); web-nc dropped"},
     "counts": dict(Counter(r["source"] for r in mixtures[chosen])),
@@ -189,7 +190,7 @@ E.check({"sources", "counts", "ratio", "personal_data", "leakage"} <= set(card),
 # %% [markdown]
 # ## ✱ Stretch · Stale labels
 #
-# Al-Hamsa Turtle Beach (E7) became a protected zone on `E.TURTLE_RULE_DATE`. Records decided before that date
+# The turtle nesting beach (E7) became a protected zone on `E.TURTLE_RULE_DATE`. Records decided before that date
 # approve events, works and camping there; the current rule refers them. Count them, and decide: drop, relabel, or
 # keep with the date as an input?
 

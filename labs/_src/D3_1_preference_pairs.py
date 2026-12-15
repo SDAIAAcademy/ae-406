@@ -8,7 +8,7 @@
 #
 # Day 3 · Session 1 (Preference data from expert edits) · 25 min.
 #
-# Every day permit officers open Nawras's draft record, correct it and save it. The head of
+# Every day permit officers open the drafting model's draft record, correct it and save it. The head of
 # permit operations exported 140 of these edits. An edit is a preference: the officer preferred what they saved to
 # the draft. You turn the usable edits into chosen and rejected pairs, measure how far two officers agree, and read
 # what the edits say about the model.
@@ -34,13 +34,13 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 from collections import Counter
 
-import ecpa as E
+import permits as E
 
 EDITS = E.read_jsonl("officer_edits.jsonl")
 print(len(EDITS), "edits by", Counter(e["officer"] for e in EDITS))
@@ -148,7 +148,7 @@ print("decision changed, by zone:", dict(decision_zones))
 E.check(decision_zones.most_common(1)[0][0] == "E7", "most decision edits are at the turtle beach")
 
 # %% [markdown]
-# 🔍 The draft model still approves events, works and camping at Al-Hamsa Turtle Beach: it learnt from records
+# 🔍 The draft model still approves events, works and camping at the turtle nesting beach: it learnt from records
 # decided before the beach became protected. That is the preference Lab 3.2 trains in.
 
 # %% [markdown]

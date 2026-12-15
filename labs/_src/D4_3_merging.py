@@ -13,7 +13,7 @@
 # vector (the change it makes to each weight), merge the two by adding, by averaging and by TIES, and measure what
 # each merged model keeps of both tasks.
 #
-# **Reference state.** `models/nawras-sft` and the two provided adapters on it: `runs/adapters/record` (tuned on the
+# **Reference state.** `models/tiny-sft` and the two provided adapters on it: `runs/adapters/record` (tuned on the
 # records decided under the current rules) and `runs/adapters/plan` (tuned on the 165 kept traces of Lab 4.2, with
 # as many permit records replayed). Nothing from another lab.
 #
@@ -35,13 +35,13 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import torch
 
-import ecpa as E
+import permits as E
 import post as P
 import prepare_data as D
 
@@ -54,9 +54,9 @@ EVAL = E.read_jsonl("eval_200.jsonl")[:: E.pick(1, 4)]  # every fourth item in q
 # `P.lora_deltas(adapter)` returns, for each adapted weight, `scale × B @ A`: the task vector of that adapter.
 
 # %%
-rec_model = P.load_adapter(P.load("nawras-sft", "tiny")[0], "adapters/record")
-plan_model = P.load_adapter(P.load("nawras-sft", "tiny")[0], "adapters/plan")
-_, tok = P.load("nawras-sft", "tiny")
+rec_model = P.load_adapter(P.load("tiny-sft", "tiny")[0], "adapters/record")
+plan_model = P.load_adapter(P.load("tiny-sft", "tiny")[0], "adapters/plan")
+_, tok = P.load("tiny-sft", "tiny")
 tv_rec, tv_plan = P.lora_deltas(rec_model), P.lora_deltas(plan_model)
 print(len(tv_rec), "adapted weights; one of them:", next(iter(tv_rec)), tuple(next(iter(tv_rec.values())).shape))
 
@@ -89,7 +89,7 @@ def average(vectors):
 
 # %%
 try:
-    merged_avg = P.apply_deltas(P.load("nawras-sft", "tiny")[0], average([tv_rec, tv_plan]))
+    merged_avg = P.apply_deltas(P.load("tiny-sft", "tiny")[0], average([tv_rec, tv_plan]))
     scores["average"] = score_both(merged_avg)
 except NotImplementedError:
     scores["average"] = E.reference("d4_3")["average"]
@@ -100,7 +100,7 @@ print("average:", scores["average"])
 
 # %%
 added = {k: tv_rec[k] + tv_plan[k] for k in tv_rec}
-scores["sum"] = score_both(P.apply_deltas(P.load("nawras-sft", "tiny")[0], added))
+scores["sum"] = score_both(P.apply_deltas(P.load("tiny-sft", "tiny")[0], added))
 print("sum:", scores["sum"])
 
 # %% [markdown]
@@ -134,7 +134,7 @@ def ties(vectors, density=0.2, lam=1.0):
 
 # %%
 try:
-    merged_ties = P.apply_deltas(P.load("nawras-sft", "tiny")[0], ties([tv_rec, tv_plan], density=0.2, lam=1.0))
+    merged_ties = P.apply_deltas(P.load("tiny-sft", "tiny")[0], ties([tv_rec, tv_plan], density=0.2, lam=1.0))
     scores["TIES"] = score_both(merged_ties)
 except NotImplementedError:
     scores["TIES"] = E.reference("d4_3")["ties"]
@@ -166,7 +166,7 @@ E.check(scores["sum"]["plan success"] > scores["average"]["plan success"], "addi
 # BEGIN SOLUTION
 for w in (0.25, 0.5, 0.75):
     mixed = {k: 2 * (w * tv_rec[k] + (1 - w) * tv_plan[k]) for k in tv_rec}
-    print(w, score_both(P.apply_deltas(P.load("nawras-sft", "tiny")[0], mixed)))
+    print(w, score_both(P.apply_deltas(P.load("tiny-sft", "tiny")[0], mixed)))
 # END SOLUTION
 
 # %% [markdown]

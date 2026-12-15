@@ -1,12 +1,12 @@
 # Post-Training Open Models on Domain Data: labs
 
-Hands-on notebooks for the SDAIA Academy course **AE-406 Post-Training Open Models on Domain Data (التدريب اللاحق للنماذج المفتوحة على بيانات المجال)**. Every lab post-trains or evaluates **Nawras (نورس)**, the permit-decision model of the **Eastern Coast Permits Authority**, a fictional coastal authority that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping. Each lab starts from a supplied dataset, checkpoint or log, so none depends on another lab of the same day.
+Hands-on notebooks for the SDAIA Academy course **AE-406 Post-Training Open Models on Domain Data (التدريب اللاحق للنماذج المفتوحة على بيانات المجال)**. Every lab post-trains or evaluates the permit-decision drafting model of **a fictional coastal permits authority (the case organisation)** («هيئة خيالية لتصاريح السواحل»), which issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping. Each lab starts from a supplied dataset, checkpoint or log, so none depends on another lab of the same day.
 
 ## Two tiers, one code path
 
 | Tier | Where | Models | What is downloaded |
 |---|---|---|---|
-| `tiny` | a laptop processor, or a Colab CPU runtime | the course's own small decoders in `models/`: `nawras-base` (0.43 million parameters, stands in for a 0.5-billion-parameter instruction model) and `nawras-teacher` (1.4 million, stands in for the larger teacher), in the Llama layout, with a 1,024-entry tokeniser trained on the synthetic data | nothing |
+| `tiny` | a laptop processor, or a Colab CPU runtime | the course's own small decoders in `models/`: `tiny-base` (0.43 million parameters, stands in for a 0.5-billion-parameter instruction model) and `tiny-teacher` (1.4 million, stands in for the larger teacher), in the Llama layout, with a 1,024-entry tokeniser trained on the synthetic data | nothing |
 | `hub` | a free Colab GPU runtime | `AE406_BASE` (default `Qwen/Qwen2.5-0.5B-Instruct`, Apache-2.0) and `AE406_TEACHER` (default `Qwen/Qwen2.5-1.5B-Instruct`, Apache-2.0) | the two models, into the notebook runtime only |
 
 `post.tier()` picks `hub` on a GPU and `tiny` otherwise; `AE406_TIER` forces one. Labs 2.1 to 2.3 and all of Days 3 and 4 always use the tiny tier, because their provided checkpoints, adapters and runs were made from the course's small models (and Lab 4.1 needs a teacher that shares the student's tokeniser). The small models were trained by the course authors from the synthetic data (`_tools/pretrain.py`); the provided runs and checkpoints by `_tools/make_runs.py`. The course verified the tiny tier on a laptop processor; the hub tier is the same code with a larger model and was not run by the course authors.
@@ -59,7 +59,7 @@ Labs write their results into `artifacts/`, which git ignores. Delete `artifacts
 
 The notebooks are generated from the percent-format sources in `_src/` by `_tools/py2nb.py` (`uv run python _tools/py2nb.py` from `labs/`), which also writes the solutions. Edit the sources, not the notebooks.
 
-## The case study: Eastern Coast Permits Authority
+## The case study: a coastal permits authority
 
 Synthetic and deterministic (`prepare_data.py`, seed 406); no real personal data. The mobile numbers and ID numbers in some applications are random digits planted for the personal-data screen.
 
@@ -78,7 +78,7 @@ Synthetic and deterministic (`prepare_data.py`, seed 406); no real personal data
 | Model candidates | `data/candidates.json` | three published model shapes and their licences, for memory accounting |
 | Sharded-run log | `data/sharded_run_log.jsonl` | **simulated** per-rank log of 300 steps on four GPUs |
 | Baseline answers | `data/standin/` | the scripted stand-in's answers, prompt only and with retrieval |
-| Provided checkpoints | `models/` | `nawras-sft` (the base fully tuned on the 80/20 mixture, stale turtle-beach labels included) and `nawras-v1` (`nawras-sft` with a DPO adapter on the officers' pairs, merged), each with its `training_log.json`; `nawras-cpt` (the base after continued pre-training on the letter archive) |
+| Provided checkpoints | `models/` | `tiny-sft` (the base fully tuned on the 80/20 mixture, stale turtle-beach labels included) and `tiny-v1` (`tiny-sft` with a DPO adapter on the officers' pairs, merged), each with its `training_log.json`; `tiny-cpt` (the base after continued pre-training on the letter archive) |
 | Provided runs | `runs/` | the mixture runs, the continued pre-training runs, the learning-curve runs, the safety-share adapters, the distilled students, the hacked reinforcement learning run, the trace runs, task adapters and the preference pairs, all real runs of the course's small models |
 
 The trainer's answer key, with every planted problem and the lab that finds it, is `solutions/answer_key.md`.

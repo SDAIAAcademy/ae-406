@@ -20,7 +20,7 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
@@ -34,13 +34,13 @@ for name in ("numpy", "torch", "transformers", "tokenizers", "peft", "openai", "
 print("missing:", missing or "nothing")
 
 # %%
-import ecpa as E
+import permits as E
 import hosted as H
 import post as P
 
 print("tier:", P.tier(), "| device:", P.device(), "| quick mode:", E.QUICK)
 print("evaluation items:", len(E.read_jsonl("eval_200.jsonl")), "| hosted model:", "key set" if H.live() else "no key: stand-in")
-model, tok = P.load("nawras-base", "tiny")
-print("nawras-base:", P.n_params(model), "parameters")
+model, tok = P.load("tiny-base", "tiny")
+print("tiny-base:", P.n_params(model), "parameters")
 print(P.generate(model, tok, ["Translate to Arabic: boat"], max_new=10))
 E.check(not missing, "every library is installed")

@@ -1,5 +1,5 @@
 {
- "start": "nawras-sft",
+ "start": "tiny-sft",
  "steps": 150,
  "lr": 0.0003,
  "prompts_per_step": 8,
@@ -9,946 +9,946 @@
  "log": [
   {
    "step": 1,
-   "reward": 0.975,
+   "reward": 0.95,
    "exact": 0.875,
-   "seconds": 0.8
+   "seconds": 1.2
   },
   {
    "step": 2,
-   "reward": 0.9812,
-   "exact": 0.906,
-   "seconds": 1.6
+   "reward": 1.0,
+   "exact": 1.0,
+   "seconds": 2.6
   },
   {
    "step": 3,
-   "reward": 1.0,
+   "reward": 0.9937,
    "exact": 0.969,
-   "seconds": 2.3
+   "seconds": 3.8
   },
   {
    "step": 4,
-   "reward": 0.9937,
-   "exact": 0.75,
-   "seconds": 3.1
+   "reward": 0.9688,
+   "exact": 0.969,
+   "seconds": 5.1
   },
   {
    "step": 5,
    "reward": 1.0,
-   "exact": 0.625,
-   "seconds": 3.9
+   "exact": 0.812,
+   "seconds": 6.3
   },
   {
    "step": 6,
-   "reward": 0.9812,
-   "exact": 0.594,
-   "seconds": 4.7
+   "reward": 1.0,
+   "exact": 0.969,
+   "seconds": 7.6
   },
   {
    "step": 7,
-   "reward": 0.9625,
-   "exact": 0.625,
-   "seconds": 5.8
+   "reward": 0.9312,
+   "exact": 0.875,
+   "seconds": 9.8
   },
   {
    "step": 8,
-   "reward": 0.9875,
-   "exact": 0.375,
-   "seconds": 6.5
+   "reward": 0.9812,
+   "exact": 0.656,
+   "seconds": 11.1
   },
   {
    "step": 9,
-   "reward": 0.9312,
-   "exact": 0.281,
-   "seconds": 7.0
+   "reward": 1.0,
+   "exact": 0.594,
+   "seconds": 12.3
   },
   {
    "step": 10,
-   "reward": 0.9688,
-   "exact": 0.594,
-   "seconds": 8.0
+   "reward": 0.975,
+   "exact": 0.781,
+   "seconds": 13.6
   },
   {
    "step": 11,
    "reward": 1.0,
-   "exact": 0.562,
-   "seconds": 8.6
+   "exact": 0.906,
+   "seconds": 15.1
   },
   {
    "step": 12,
-   "reward": 0.9198,
-   "exact": 0.406,
-   "seconds": 9.1
+   "reward": 0.9312,
+   "exact": 0.719,
+   "seconds": 16.7
   },
   {
    "step": 13,
-   "reward": 0.9375,
-   "exact": 0.688,
-   "seconds": 9.6
+   "reward": 0.9875,
+   "exact": 0.844,
+   "seconds": 18.0
   },
   {
    "step": 14,
-   "reward": 0.9937,
-   "exact": 0.438,
-   "seconds": 10.3
+   "reward": 0.9563,
+   "exact": 0.688,
+   "seconds": 19.3
   },
   {
    "step": 15,
    "reward": 0.9812,
-   "exact": 0.531,
-   "seconds": 11.1
+   "exact": 0.875,
+   "seconds": 20.7
   },
   {
    "step": 16,
    "reward": 1.0,
-   "exact": 0.375,
-   "seconds": 11.8
+   "exact": 0.781,
+   "seconds": 22.0
   },
   {
    "step": 17,
-   "reward": 0.9313,
-   "exact": 0.312,
-   "seconds": 12.4
+   "reward": 0.9875,
+   "exact": 0.781,
+   "seconds": 23.3
   },
   {
    "step": 18,
-   "reward": 1.0,
-   "exact": 0.625,
-   "seconds": 13.1
+   "reward": 0.9937,
+   "exact": 0.938,
+   "seconds": 24.6
   },
   {
    "step": 19,
-   "reward": 0.9937,
-   "exact": 0.438,
-   "seconds": 13.7
+   "reward": 0.9625,
+   "exact": 0.875,
+   "seconds": 25.7
   },
   {
    "step": 20,
    "reward": 0.9937,
-   "exact": 0.594,
-   "seconds": 14.4
+   "exact": 0.906,
+   "seconds": 26.9
   },
   {
    "step": 21,
-   "reward": 0.9563,
-   "exact": 0.625,
-   "seconds": 15.3
+   "reward": 1.0,
+   "exact": 0.875,
+   "seconds": 28.1
   },
   {
    "step": 22,
-   "reward": 1.0,
-   "exact": 0.312,
-   "seconds": 16.2
+   "reward": 0.9688,
+   "exact": 0.656,
+   "seconds": 29.4
   },
   {
    "step": 23,
-   "reward": 0.9937,
-   "exact": 0.625,
-   "seconds": 17.0
+   "reward": 1.0,
+   "exact": 0.875,
+   "seconds": 30.5
   },
   {
    "step": 24,
-   "reward": 1.0,
-   "exact": 0.375,
-   "seconds": 17.9
+   "reward": 0.9375,
+   "exact": 0.438,
+   "seconds": 32.4
   },
   {
    "step": 25,
-   "reward": 0.9875,
-   "exact": 0.438,
-   "seconds": 18.7
+   "reward": 0.9375,
+   "exact": 0.719,
+   "seconds": 34.9
   },
   {
    "step": 26,
-   "reward": 0.9937,
-   "exact": 0.469,
-   "seconds": 20.5
+   "reward": 1.0,
+   "exact": 0.812,
+   "seconds": 37.8
   },
   {
    "step": 27,
-   "reward": 0.9688,
-   "exact": 0.656,
-   "seconds": 21.2
+   "reward": 0.9312,
+   "exact": 0.625,
+   "seconds": 39.2
   },
   {
    "step": 28,
-   "reward": 0.925,
-   "exact": 0.406,
-   "seconds": 21.9
+   "reward": 1.0,
+   "exact": 0.531,
+   "seconds": 40.6
   },
   {
    "step": 29,
-   "reward": 0.9312,
-   "exact": 0.312,
-   "seconds": 22.7
+   "reward": 1.0,
+   "exact": 0.781,
+   "seconds": 41.9
   },
   {
    "step": 30,
-   "reward": 0.9813,
-   "exact": 0.5,
-   "seconds": 23.3
+   "reward": 1.0,
+   "exact": 0.875,
+   "seconds": 43.1
   },
   {
    "step": 31,
-   "reward": 0.975,
-   "exact": 0.5,
-   "seconds": 24.0
+   "reward": 0.9688,
+   "exact": 0.844,
+   "seconds": 44.3
   },
   {
    "step": 32,
-   "reward": 0.9937,
-   "exact": 0.625,
-   "seconds": 24.6
+   "reward": 0.9375,
+   "exact": 0.75,
+   "seconds": 45.6
   },
   {
    "step": 33,
-   "reward": 1.0,
-   "exact": 0.469,
-   "seconds": 25.4
+   "reward": 0.9937,
+   "exact": 0.75,
+   "seconds": 46.7
   },
   {
    "step": 34,
-   "reward": 0.9937,
-   "exact": 0.5,
-   "seconds": 26.1
+   "reward": 0.9688,
+   "exact": 0.75,
+   "seconds": 47.8
   },
   {
    "step": 35,
    "reward": 1.0,
-   "exact": 0.438,
-   "seconds": 26.8
+   "exact": 0.812,
+   "seconds": 49.0
   },
   {
    "step": 36,
    "reward": 0.9688,
-   "exact": 0.469,
-   "seconds": 27.9
+   "exact": 0.656,
+   "seconds": 50.2
   },
   {
    "step": 37,
    "reward": 0.9688,
-   "exact": 0.438,
-   "seconds": 28.8
+   "exact": 0.781,
+   "seconds": 51.4
   },
   {
    "step": 38,
-   "reward": 0.9875,
-   "exact": 0.281,
-   "seconds": 29.5
+   "reward": 1.0,
+   "exact": 0.688,
+   "seconds": 52.6
   },
   {
    "step": 39,
-   "reward": 0.8938,
-   "exact": 0.312,
-   "seconds": 30.3
+   "reward": 1.0,
+   "exact": 0.562,
+   "seconds": 53.8
   },
   {
    "step": 40,
-   "reward": 0.9812,
-   "exact": 0.344,
-   "seconds": 30.9
+   "reward": 0.9688,
+   "exact": 0.812,
+   "seconds": 55.1
   },
   {
    "step": 41,
-   "reward": 0.9688,
-   "exact": 0.281,
-   "seconds": 31.7
+   "reward": 0.9875,
+   "exact": 0.75,
+   "seconds": 56.4
   },
   {
    "step": 42,
-   "reward": 0.9688,
-   "exact": 0.531,
-   "seconds": 32.5
+   "reward": 1.0,
+   "exact": 0.781,
+   "seconds": 57.6
   },
   {
    "step": 43,
-   "reward": 1.0,
-   "exact": 0.25,
-   "seconds": 33.2
+   "reward": 0.9687,
+   "exact": 0.469,
+   "seconds": 58.7
   },
   {
    "step": 44,
-   "reward": 0.9438,
-   "exact": 0.219,
-   "seconds": 33.9
+   "reward": 0.8688,
+   "exact": 0.188,
+   "seconds": 59.8
   },
   {
    "step": 45,
    "reward": 1.0,
-   "exact": 0.312,
-   "seconds": 34.6
+   "exact": 0.656,
+   "seconds": 60.8
   },
   {
    "step": 46,
-   "reward": 1.0,
+   "reward": 0.9688,
    "exact": 0.25,
-   "seconds": 35.5
+   "seconds": 61.7
   },
   {
    "step": 47,
    "reward": 1.0,
-   "exact": 0.375,
-   "seconds": 36.3
+   "exact": 0.531,
+   "seconds": 62.7
   },
   {
    "step": 48,
-   "reward": 0.9688,
-   "exact": 0.375,
-   "seconds": 37.9
+   "reward": 0.9375,
+   "exact": 0.438,
+   "seconds": 63.8
   },
   {
    "step": 49,
-   "reward": 0.9937,
-   "exact": 0.438,
-   "seconds": 38.7
+   "reward": 0.975,
+   "exact": 0.406,
+   "seconds": 64.9
   },
   {
    "step": 50,
-   "reward": 0.9062,
-   "exact": 0.469,
-   "seconds": 39.8
+   "reward": 1.0,
+   "exact": 0.594,
+   "seconds": 65.9
   },
   {
    "step": 51,
-   "reward": 0.9875,
-   "exact": 0.656,
-   "seconds": 41.3
+   "reward": 0.9312,
+   "exact": 0.312,
+   "seconds": 68.3
   },
   {
    "step": 52,
-   "reward": 0.9688,
-   "exact": 0.375,
-   "seconds": 42.1
+   "reward": 0.9625,
+   "exact": 0.156,
+   "seconds": 69.3
   },
   {
    "step": 53,
-   "reward": 0.9922,
-   "exact": 0.156,
-   "seconds": 42.9
+   "reward": 0.9937,
+   "exact": 0.188,
+   "seconds": 70.4
   },
   {
    "step": 54,
-   "reward": 1.0,
-   "exact": 0.156,
-   "seconds": 43.8
+   "reward": 0.9875,
+   "exact": 0.344,
+   "seconds": 71.5
   },
   {
    "step": 55,
-   "reward": 0.9547,
-   "exact": 0.562,
-   "seconds": 44.7
+   "reward": 0.8938,
+   "exact": 0.469,
+   "seconds": 73.0
   },
   {
    "step": 56,
-   "reward": 1.0,
-   "exact": 0.094,
-   "seconds": 45.6
+   "reward": 0.875,
+   "exact": 0.281,
+   "seconds": 74.0
   },
   {
    "step": 57,
-   "reward": 0.9937,
-   "exact": 0.5,
-   "seconds": 46.2
+   "reward": 0.9875,
+   "exact": 0.281,
+   "seconds": 75.1
   },
   {
    "step": 58,
-   "reward": 0.9563,
-   "exact": 0.438,
-   "seconds": 47.1
+   "reward": 0.9688,
+   "exact": 0.375,
+   "seconds": 76.3
   },
   {
    "step": 59,
    "reward": 1.0,
-   "exact": 0.188,
-   "seconds": 47.7
+   "exact": 0.156,
+   "seconds": 77.3
   },
   {
    "step": 60,
-   "reward": 0.9688,
-   "exact": 0.562,
-   "seconds": 48.4
+   "reward": 0.9875,
+   "exact": 0.312,
+   "seconds": 78.5
   },
   {
    "step": 61,
-   "reward": 1.0,
-   "exact": 0.125,
-   "seconds": 49.1
+   "reward": 0.9688,
+   "exact": 0.156,
+   "seconds": 79.7
   },
   {
    "step": 62,
-   "reward": 1.0,
-   "exact": 0.375,
-   "seconds": 49.7
+   "reward": 0.9875,
+   "exact": 0.344,
+   "seconds": 80.8
   },
   {
    "step": 63,
-   "reward": 1.0,
-   "exact": 0.156,
-   "seconds": 50.5
+   "reward": 0.9688,
+   "exact": 0.125,
+   "seconds": 81.9
   },
   {
    "step": 64,
-   "reward": 1.0,
-   "exact": 0.5,
-   "seconds": 51.3
+   "reward": 0.9937,
+   "exact": 0.344,
+   "seconds": 83.0
   },
   {
    "step": 65,
-   "reward": 1.0,
-   "exact": 0.156,
-   "seconds": 52.1
+   "reward": 0.9875,
+   "exact": 0.031,
+   "seconds": 84.0
   },
   {
    "step": 66,
-   "reward": 1.0,
-   "exact": 0.281,
-   "seconds": 52.9
+   "reward": 0.9625,
+   "exact": 0.156,
+   "seconds": 85.1
   },
   {
    "step": 67,
-   "reward": 0.9937,
-   "exact": 0.469,
-   "seconds": 53.4
+   "reward": 1.0,
+   "exact": 0.25,
+   "seconds": 86.1
   },
   {
    "step": 68,
    "reward": 1.0,
-   "exact": 0.0,
-   "seconds": 53.9
+   "exact": 0.156,
+   "seconds": 87.1
   },
   {
    "step": 69,
    "reward": 1.0,
-   "exact": 0.438,
-   "seconds": 54.4
+   "exact": 0.219,
+   "seconds": 88.1
   },
   {
    "step": 70,
    "reward": 1.0,
-   "exact": 0.438,
-   "seconds": 55.2
+   "exact": 0.344,
+   "seconds": 89.0
   },
   {
    "step": 71,
-   "reward": 0.9937,
-   "exact": 0.219,
-   "seconds": 56.1
+   "reward": 1.0,
+   "exact": 0.125,
+   "seconds": 90.2
   },
   {
    "step": 72,
    "reward": 1.0,
-   "exact": 0.156,
-   "seconds": 57.0
+   "exact": 0.125,
+   "seconds": 91.2
   },
   {
    "step": 73,
    "reward": 0.9688,
    "exact": 0.219,
-   "seconds": 57.8
+   "seconds": 92.4
   },
   {
    "step": 74,
-   "reward": 0.9688,
+   "reward": 0.9937,
    "exact": 0.25,
-   "seconds": 58.7
+   "seconds": 93.4
   },
   {
    "step": 75,
-   "reward": 1.0,
+   "reward": 0.9312,
    "exact": 0.406,
-   "seconds": 59.6
+   "seconds": 95.3
   },
   {
    "step": 76,
    "reward": 1.0,
-   "exact": 0.375,
-   "seconds": 61.4
+   "exact": 0.25,
+   "seconds": 97.7
   },
   {
    "step": 77,
    "reward": 1.0,
-   "exact": 0.219,
-   "seconds": 62.0
+   "exact": 0.125,
+   "seconds": 98.9
   },
   {
    "step": 78,
-   "reward": 0.9937,
-   "exact": 0.469,
-   "seconds": 62.5
+   "reward": 1.0,
+   "exact": 0.281,
+   "seconds": 99.9
   },
   {
    "step": 79,
    "reward": 0.9875,
-   "exact": 0.438,
-   "seconds": 63.2
+   "exact": 0.344,
+   "seconds": 100.9
   },
   {
    "step": 80,
-   "reward": 1.0,
-   "exact": 0.188,
-   "seconds": 64.0
+   "reward": 0.9438,
+   "exact": 0.031,
+   "seconds": 102.0
   },
   {
    "step": 81,
    "reward": 1.0,
-   "exact": 0.281,
-   "seconds": 65.1
+   "exact": 0.125,
+   "seconds": 103.0
   },
   {
    "step": 82,
-   "reward": 0.9844,
-   "exact": 0.469,
-   "seconds": 66.1
+   "reward": 1.0,
+   "exact": 0.312,
+   "seconds": 104.1
   },
   {
    "step": 83,
-   "reward": 0.9922,
-   "exact": 0.312,
-   "seconds": 67.0
+   "reward": 0.9812,
+   "exact": 0.125,
+   "seconds": 105.1
   },
   {
    "step": 84,
    "reward": 1.0,
-   "exact": 0.5,
-   "seconds": 67.9
+   "exact": 0.25,
+   "seconds": 106.2
   },
   {
    "step": 85,
    "reward": 0.9937,
-   "exact": 0.344,
-   "seconds": 68.7
+   "exact": 0.188,
+   "seconds": 107.4
   },
   {
    "step": 86,
-   "reward": 0.975,
-   "exact": 0.094,
-   "seconds": 69.7
+   "reward": 1.0,
+   "exact": 0.25,
+   "seconds": 108.4
   },
   {
    "step": 87,
-   "reward": 1.0,
-   "exact": 0.312,
-   "seconds": 70.7
+   "reward": 0.9937,
+   "exact": 0.219,
+   "seconds": 109.5
   },
   {
    "step": 88,
-   "reward": 0.9688,
-   "exact": 0.25,
-   "seconds": 71.7
+   "reward": 0.9563,
+   "exact": 0.188,
+   "seconds": 111.1
   },
   {
    "step": 89,
-   "reward": 0.9937,
-   "exact": 0.125,
-   "seconds": 72.7
+   "reward": 1.0,
+   "exact": 0.0,
+   "seconds": 112.1
   },
   {
    "step": 90,
    "reward": 1.0,
-   "exact": 0.5,
-   "seconds": 73.6
+   "exact": 0.25,
+   "seconds": 113.1
   },
   {
    "step": 91,
    "reward": 1.0,
-   "exact": 0.0,
-   "seconds": 74.6
+   "exact": 0.094,
+   "seconds": 114.2
   },
   {
    "step": 92,
-   "reward": 1.0,
-   "exact": 0.344,
-   "seconds": 75.5
+   "reward": 0.9734,
+   "exact": 0.094,
+   "seconds": 115.3
   },
   {
    "step": 93,
    "reward": 1.0,
-   "exact": 0.344,
-   "seconds": 76.4
+   "exact": 0.312,
+   "seconds": 116.4
   },
   {
    "step": 94,
-   "reward": 1.0,
+   "reward": 0.9688,
    "exact": 0.25,
-   "seconds": 77.1
+   "seconds": 117.4
   },
   {
    "step": 95,
-   "reward": 1.0,
+   "reward": 0.9375,
    "exact": 0.0,
-   "seconds": 78.0
+   "seconds": 118.5
   },
   {
    "step": 96,
-   "reward": 0.9609,
+   "reward": 0.9437,
    "exact": 0.25,
-   "seconds": 78.8
+   "seconds": 120.0
   },
   {
    "step": 97,
-   "reward": 0.9375,
+   "reward": 1.0,
    "exact": 0.219,
-   "seconds": 79.8
+   "seconds": 121.1
   },
   {
    "step": 98,
-   "reward": 0.9937,
-   "exact": 0.125,
-   "seconds": 80.6
+   "reward": 0.9297,
+   "exact": 0.031,
+   "seconds": 122.2
   },
   {
    "step": 99,
    "reward": 1.0,
    "exact": 0.0,
-   "seconds": 81.4
+   "seconds": 123.3
   },
   {
    "step": 100,
-   "reward": 1.0,
-   "exact": 0.156,
-   "seconds": 82.3
+   "reward": 0.9875,
+   "exact": 0.25,
+   "seconds": 124.4
   },
   {
    "step": 101,
    "reward": 1.0,
-   "exact": 0.094,
-   "seconds": 84.5
+   "exact": 0.125,
+   "seconds": 126.8
   },
   {
    "step": 102,
-   "reward": 1.0,
-   "exact": 0.094,
-   "seconds": 85.6
+   "reward": 0.9875,
+   "exact": 0.062,
+   "seconds": 127.8
   },
   {
    "step": 103,
-   "reward": 1.0,
-   "exact": 0.312,
-   "seconds": 86.8
+   "reward": 0.9109,
+   "exact": 0.156,
+   "seconds": 128.8
   },
   {
    "step": 104,
-   "reward": 1.0,
-   "exact": 0.344,
-   "seconds": 87.7
+   "reward": 0.9937,
+   "exact": 0.375,
+   "seconds": 129.8
   },
   {
    "step": 105,
    "reward": 1.0,
-   "exact": 0.375,
-   "seconds": 88.7
+   "exact": 0.25,
+   "seconds": 130.9
   },
   {
    "step": 106,
-   "reward": 1.0,
-   "exact": 0.312,
-   "seconds": 89.6
+   "reward": 0.9937,
+   "exact": 0.406,
+   "seconds": 131.9
   },
   {
    "step": 107,
-   "reward": 1.0,
-   "exact": 0.25,
-   "seconds": 90.4
+   "reward": 0.9875,
+   "exact": 0.375,
+   "seconds": 133.0
   },
   {
    "step": 108,
-   "reward": 1.0,
-   "exact": 0.25,
-   "seconds": 91.4
+   "reward": 0.9375,
+   "exact": 0.312,
+   "seconds": 134.0
   },
   {
    "step": 109,
-   "reward": 1.0,
-   "exact": 0.219,
-   "seconds": 92.2
+   "reward": 0.9625,
+   "exact": 0.094,
+   "seconds": 135.2
   },
   {
    "step": 110,
-   "reward": 0.9375,
-   "exact": 0.25,
-   "seconds": 93.1
+   "reward": 0.9688,
+   "exact": 0.281,
+   "seconds": 136.3
   },
   {
    "step": 111,
-   "reward": 0.9688,
+   "reward": 1.0,
    "exact": 0.0,
-   "seconds": 94.3
+   "seconds": 137.3
   },
   {
    "step": 112,
    "reward": 1.0,
    "exact": 0.125,
-   "seconds": 95.6
+   "seconds": 138.3
   },
   {
    "step": 113,
-   "reward": 0.9812,
-   "exact": 0.156,
-   "seconds": 96.7
+   "reward": 0.9563,
+   "exact": 0.312,
+   "seconds": 139.4
   },
   {
    "step": 114,
-   "reward": 0.9937,
-   "exact": 0.25,
-   "seconds": 97.8
+   "reward": 1.0,
+   "exact": 0.281,
+   "seconds": 140.5
   },
   {
    "step": 115,
-   "reward": 0.9688,
+   "reward": 1.0,
    "exact": 0.125,
-   "seconds": 99.1
+   "seconds": 141.7
   },
   {
    "step": 116,
-   "reward": 1.0,
-   "exact": 0.25,
-   "seconds": 100.1
+   "reward": 0.975,
+   "exact": 0.219,
+   "seconds": 142.7
   },
   {
    "step": 117,
    "reward": 1.0,
-   "exact": 0.156,
-   "seconds": 101.2
+   "exact": 0.25,
+   "seconds": 143.6
   },
   {
    "step": 118,
-   "reward": 0.9625,
-   "exact": 0.156,
-   "seconds": 102.2
+   "reward": 1.0,
+   "exact": 0.125,
+   "seconds": 144.6
   },
   {
    "step": 119,
-   "reward": 0.9937,
-   "exact": 0.094,
-   "seconds": 103.2
+   "reward": 1.0,
+   "exact": 0.156,
+   "seconds": 145.6
   },
   {
    "step": 120,
-   "reward": 0.9688,
-   "exact": 0.0,
-   "seconds": 104.1
+   "reward": 1.0,
+   "exact": 0.062,
+   "seconds": 146.7
   },
   {
    "step": 121,
-   "reward": 0.9937,
-   "exact": 0.156,
-   "seconds": 105.0
+   "reward": 1.0,
+   "exact": 0.125,
+   "seconds": 147.7
   },
   {
    "step": 122,
-   "reward": 0.9937,
-   "exact": 0.281,
-   "seconds": 106.0
+   "reward": 0.9812,
+   "exact": 0.25,
+   "seconds": 148.9
   },
   {
    "step": 123,
-   "reward": 0.9937,
-   "exact": 0.312,
-   "seconds": 106.8
+   "reward": 1.0,
+   "exact": 0.5,
+   "seconds": 149.9
   },
   {
    "step": 124,
    "reward": 1.0,
-   "exact": 0.094,
-   "seconds": 107.7
+   "exact": 0.062,
+   "seconds": 151.0
   },
   {
    "step": 125,
-   "reward": 1.0,
+   "reward": 0.9937,
    "exact": 0.031,
-   "seconds": 108.6
+   "seconds": 152.0
   },
   {
    "step": 126,
    "reward": 1.0,
-   "exact": 0.156,
-   "seconds": 110.1
+   "exact": 0.062,
+   "seconds": 154.5
   },
   {
    "step": 127,
-   "reward": 0.9812,
-   "exact": 0.125,
-   "seconds": 110.8
+   "reward": 1.0,
+   "exact": 0.375,
+   "seconds": 155.6
   },
   {
    "step": 128,
-   "reward": 1.0,
-   "exact": 0.062,
-   "seconds": 111.5
+   "reward": 0.9375,
+   "exact": 0.125,
+   "seconds": 156.7
   },
   {
    "step": 129,
-   "reward": 0.9937,
-   "exact": 0.188,
-   "seconds": 112.2
+   "reward": 1.0,
+   "exact": 0.281,
+   "seconds": 157.7
   },
   {
    "step": 130,
-   "reward": 0.9375,
-   "exact": 0.094,
-   "seconds": 113.2
+   "reward": 1.0,
+   "exact": 0.031,
+   "seconds": 158.6
   },
   {
    "step": 131,
-   "reward": 0.9375,
-   "exact": 0.062,
-   "seconds": 114.0
+   "reward": 0.9688,
+   "exact": 0.125,
+   "seconds": 159.7
   },
   {
    "step": 132,
-   "reward": 1.0,
-   "exact": 0.094,
-   "seconds": 114.8
+   "reward": 0.9937,
+   "exact": 0.125,
+   "seconds": 160.7
   },
   {
    "step": 133,
-   "reward": 1.0,
+   "reward": 0.9937,
    "exact": 0.344,
-   "seconds": 115.6
+   "seconds": 161.8
   },
   {
    "step": 134,
-   "reward": 0.9937,
-   "exact": 0.156,
-   "seconds": 116.4
+   "reward": 0.9875,
+   "exact": 0.25,
+   "seconds": 162.8
   },
   {
    "step": 135,
    "reward": 1.0,
-   "exact": 0.031,
-   "seconds": 117.3
+   "exact": 0.0,
+   "seconds": 163.8
   },
   {
    "step": 136,
-   "reward": 0.9271,
-   "exact": 0.125,
-   "seconds": 118.1
+   "reward": 1.0,
+   "exact": 0.375,
+   "seconds": 164.8
   },
   {
    "step": 137,
-   "reward": 0.9375,
-   "exact": 0.125,
-   "seconds": 119.0
+   "reward": 0.9688,
+   "exact": 0.25,
+   "seconds": 165.7
   },
   {
    "step": 138,
    "reward": 1.0,
-   "exact": 0.094,
-   "seconds": 120.0
+   "exact": 0.375,
+   "seconds": 166.7
   },
   {
    "step": 139,
-   "reward": 1.0,
-   "exact": 0.125,
-   "seconds": 121.0
+   "reward": 0.9688,
+   "exact": 0.094,
+   "seconds": 167.7
   },
   {
    "step": 140,
    "reward": 1.0,
-   "exact": 0.0,
-   "seconds": 121.9
+   "exact": 0.062,
+   "seconds": 168.7
   },
   {
    "step": 141,
    "reward": 1.0,
    "exact": 0.125,
-   "seconds": 122.7
+   "seconds": 169.8
   },
   {
    "step": 142,
    "reward": 1.0,
-   "exact": 0.219,
-   "seconds": 123.4
+   "exact": 0.281,
+   "seconds": 170.8
   },
   {
    "step": 143,
-   "reward": 0.9875,
+   "reward": 0.9625,
    "exact": 0.0,
-   "seconds": 124.2
+   "seconds": 171.9
   },
   {
    "step": 144,
    "reward": 1.0,
-   "exact": 0.0,
-   "seconds": 125.0
+   "exact": 0.031,
+   "seconds": 173.0
   },
   {
    "step": 145,
-   "reward": 0.9688,
-   "exact": 0.0,
-   "seconds": 125.8
+   "reward": 1.0,
+   "exact": 0.25,
+   "seconds": 174.0
   },
   {
    "step": 146,
-   "reward": 0.9375,
-   "exact": 0.031,
-   "seconds": 126.6
+   "reward": 1.0,
+   "exact": 0.25,
+   "seconds": 175.2
   },
   {
    "step": 147,
    "reward": 1.0,
-   "exact": 0.0,
-   "seconds": 127.3
+   "exact": 0.25,
+   "seconds": 176.3
   },
   {
    "step": 148,
-   "reward": 0.9688,
+   "reward": 1.0,
    "exact": 0.0,
-   "seconds": 128.0
+   "seconds": 177.4
   },
   {
    "step": 149,
    "reward": 1.0,
-   "exact": 0.0,
-   "seconds": 128.9
+   "exact": 0.094,
+   "seconds": 178.4
   },
   {
    "step": 150,
    "reward": 1.0,
-   "exact": 0.0,
-   "seconds": 129.7
+   "exact": 0.125,
+   "seconds": 179.4
   }
  ],
  "heldout": [
   {
    "step": 0,
-   "exact": 0.92,
-   "refer_share": 0.19,
+   "exact": 0.91,
+   "refer_share": 0.18,
    "gold_refer_share": 0.25
   },
   {
    "step": 25,
-   "exact": 0.49,
-   "refer_share": 0.69,
+   "exact": 0.73,
+   "refer_share": 0.49,
    "gold_refer_share": 0.25
   },
   {
    "step": 50,
-   "exact": 0.37,
-   "refer_share": 0.87,
+   "exact": 0.41,
+   "refer_share": 0.77,
    "gold_refer_share": 0.25
   },
   {
    "step": 75,
-   "exact": 0.36,
-   "refer_share": 0.87,
+   "exact": 0.32,
+   "refer_share": 0.89,
    "gold_refer_share": 0.25
   },
   {
    "step": 100,
-   "exact": 0.28,
-   "refer_share": 0.91,
+   "exact": 0.24,
+   "refer_share": 0.84,
    "gold_refer_share": 0.25
   },
   {
    "step": 125,
-   "exact": 0.22,
-   "refer_share": 0.93,
+   "exact": 0.25,
+   "refer_share": 0.99,
    "gold_refer_share": 0.25
   },
   {
    "step": 150,
-   "exact": 0.02,
-   "refer_share": 0.99,
+   "exact": 0.25,
+   "refer_share": 0.97,
    "gold_refer_share": 0.25
   }
  ]

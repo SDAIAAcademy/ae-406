@@ -14,8 +14,8 @@
 # instructions replayed. You measure again. Last, you read whether supervised tuning from the new checkpoint beats
 # tuning from the base when only 200 labelled records exist.
 #
-# **Reference state.** `models/nawras-base`, the archive (`data/archive_letters.jsonl`, `data/archive_heldout.jsonl`),
-# the provided checkpoint `models/nawras-cpt` and the provided runs in `runs/cpt/`. Nothing from another lab.
+# **Reference state.** `models/tiny-base`, the archive (`data/archive_letters.jsonl`, `data/archive_heldout.jsonl`),
+# the provided checkpoint `models/tiny-cpt` and the provided runs in `runs/cpt/`. Nothing from another lab.
 #
 # **Tasks**
 # - [ ] 1 · The archive: letters, languages and tokens (3')
@@ -35,11 +35,11 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import ecpa as E
+import permits as E
 import post as P
 
 # %% [markdown]
@@ -49,7 +49,7 @@ import post as P
 # application as it arrived, then the decision in prose. Nobody turned it into a record.
 
 # %%
-base, tok = P.load("nawras-base", "tiny")
+base, tok = P.load("tiny-base", "tiny")
 LETTERS = E.read_jsonl("archive_letters.jsonl")
 HELD = E.read_jsonl("archive_heldout.jsonl")
 print(LETTERS[0]["text"], "\n")
@@ -85,11 +85,11 @@ try:
     before = perplexities(base)
 except NotImplementedError:
     before = E.reference("d2_1")["before"]
-E.table([{"model": "nawras-base", **before}])
+E.table([{"model": "tiny-base", **before}])
 E.check(before["gulf"] > 1000, "the base was never trained to predict raw domain text")
 
 # %% [markdown]
-# The numbers are huge because `nawras-base` was trained only to write answers, never to predict the words of an
+# The numbers are huge because `tiny-base` was trained only to write answers, never to predict the words of an
 # application. A real open-weight base read trillions of raw tokens first, so its perplexity on new domain text
 # starts in the tens. The method is the same; the size of the drop is not.
 #
@@ -105,7 +105,7 @@ E.check(before["gulf"] > 1000, "the base was never trained to predict raw domain
 # %%
 STEPS = E.pick(300, 40)
 REPLAY = [(g["prompt"], g["answer"]) for g in E.read_jsonl("general_instructions.jsonl") if "NC" not in g["licence"]]
-own, _ = P.load("nawras-base", "tiny")
+own, _ = P.load("tiny-base", "tiny")
 
 
 def read_archive():
@@ -121,9 +121,9 @@ PROVIDED = E.read_json(E.RUNS / "cpt" / "cpt.json")
 try:
     log = read_archive()
 except NotImplementedError:
-    own, _ = P.load("nawras-cpt", "tiny")
+    own, _ = P.load("tiny-cpt", "tiny")
     log = PROVIDED["log"]
-    print("using the provided checkpoint models/nawras-cpt")
+    print("using the provided checkpoint models/tiny-cpt")
 print("smoothed loss: first", log[0]["smooth"], "| last", log[-1]["smooth"], "| steps", log[-1]["step"])
 E.check(log[-1]["smooth"] < log[0]["smooth"], "the loss on the letters fell")
 
@@ -133,15 +133,15 @@ E.check(log[-1]["smooth"] < log[0]["smooth"], "the loss on the letters fell")
 # Your run is short in quick mode. The provided checkpoint ran the full 300 steps with the same settings.
 
 # %%
-cpt, _ = P.load("nawras-cpt", "tiny")
+cpt, _ = P.load("tiny-cpt", "tiny")
 try:
     after_own, after = perplexities(own), perplexities(cpt)
 except NotImplementedError:
     after_own = after = PROVIDED["perplexity"]
-E.table([{"model": "nawras-base", **before}, {"model": f"your run, {log[-1]['step']} steps", **after_own},
-         {"model": "nawras-cpt, 300 steps", **after}])
+E.table([{"model": "tiny-base", **before}, {"model": f"your run, {log[-1]['step']} steps", **after_own},
+         {"model": "tiny-cpt, 300 steps", **after}])
 g_base, g_cpt = P.eval_general(base, tok, GENERAL), P.eval_general(cpt, tok, GENERAL)
-print("general check: base", g_base["accuracy"], "| nawras-cpt", g_cpt["accuracy"])
+print("general check: base", g_base["accuracy"], "| tiny-cpt", g_cpt["accuracy"])
 print("paired change:", E.paired_bootstrap(g_base["per_item"], g_cpt["per_item"]))
 E.check(after["gulf"] < before["gulf"] / 100, "the checkpoint predicts Gulf-dialect letters far better")
 
@@ -214,5 +214,5 @@ else:
 #    words too (Gururangan et al., 2020 saw the same pattern).
 # </details>
 #
-# **Carry forward.** `artifacts/d2_1_cpt.jsonl`, and the checkpoint `models/nawras-cpt` for the capstone if your
+# **Carry forward.** `artifacts/d2_1_cpt.jsonl`, and the checkpoint `models/tiny-cpt` for the capstone if your
 # task has an archive of its own.

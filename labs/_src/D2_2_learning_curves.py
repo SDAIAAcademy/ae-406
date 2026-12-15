@@ -32,13 +32,13 @@ if "google.colab" in sys.modules:
         subprocess.run(["git", "clone", "-q", "https://github.com/SDAIAAcademy/ae-406.git", "/content/ae-406"], check=True)
     os.chdir("/content/ae-406/labs")
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import numpy as np
 
-import ecpa as E
+import permits as E
 
 # %% [markdown]
 # ## 1 · The runs (3')

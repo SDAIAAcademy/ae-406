@@ -10,10 +10,10 @@
 #
 # A permit record can be checked by code: it parses or not, each field is right or not. That makes it a
 # verifiable reward. You write the reward, test it on answers you make by hand, and run a short reinforcement
-# learning loop in which Nawras samples four answers per application and learns from the ones that beat their
+# learning loop in which the drafting model samples four answers per application and learns from the ones that beat their
 # group's average.
 #
-# **Reference state.** `models/nawras-sft` and the training applications decided under the current rules. Nothing
+# **Reference state.** `models/tiny-sft` and the training applications decided under the current rules. Nothing
 # from another lab. On a processor the loop takes a few minutes in quick mode.
 #
 # **Tasks**
@@ -34,11 +34,11 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import ecpa as E
+import permits as E
 import post as P
 
 ITEMS = [t for t in E.read_jsonl("permits_train.jsonl") if t["decided_on"] >= E.TURTLE_RULE_DATE]
@@ -100,7 +100,7 @@ E.check(scores["wrong fee"] < 1.0 and scores["a decision not allowed"] < scores[
 # four answers are all right gives four equal rewards, zero advantages and nothing to learn.
 
 # %%
-policy, tok = P.load("nawras-sft", "tiny")
+policy, tok = P.load("tiny-sft", "tiny")
 before = {"all": P.eval_task(policy, tok, EVAL)["exact"], "turtle beach": P.eval_task(policy, tok, EVAL_E7)["exact"]}
 STEPS = E.pick(40, 20)
 try:
@@ -151,13 +151,13 @@ print(gaming)
 # %% [markdown]
 # ## ✱ Stretch · A KL penalty
 #
-# Pass `kl=0.1, reference=<a frozen copy of nawras-sft>` to `P.grpo` and compare the curves. The penalty charges
+# Pass `kl=0.1, reference=<a frozen copy of tiny-sft>` to `P.grpo` and compare the curves. The penalty charges
 # the policy for moving its log-probabilities away from where it started.
 
 # %%
 # BEGIN SOLUTION
-ref, _ = P.load("nawras-sft", "tiny")
-policy2, _ = P.load("nawras-sft", "tiny")
+ref, _ = P.load("tiny-sft", "tiny")
+policy2, _ = P.load("tiny-sft", "tiny")
 log2, _ = P.grpo(policy2, tok, HARD, fn, steps=STEPS, lr=1e-4, kl=0.1, reference=ref, quiet=True)
 print("with KL: turtle beach", round(P.eval_task(policy2, tok, EVAL_E7)["exact"], 3), "| without:", round(after["turtle beach"], 3))
 # END SOLUTION

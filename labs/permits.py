@@ -1,4 +1,4 @@
-"""The Eastern Coast Permits Authority: the case study's facts, data, scoring and statistics.
+"""A fictional coastal permits authority (the case organisation): the case study's facts, data, scoring and statistics.
 
 Standard library only (and numpy for the bootstrap), so every lab can import it before any
 model is loaded. The facts here (zones, fees, rules) are the authority's synthetic regulations;
@@ -32,14 +32,14 @@ QUICK = os.environ.get("AE406_QUICK", "").strip() not in ("", "0", "false", "Fal
 # The regulations
 
 ZONES = {
-    "E1": ("Sadaf Corniche", "كورنيش الصدف"),
-    "E2": ("Ras Al-Nakheel", "رأس النخيل"),
-    "E3": ("Khor Al-Lulu", "خور اللؤلؤ"),
-    "E4": ("Al-Bahhar Marina", "مرسى البحار"),
-    "E5": ("Hamam Island", "جزيرة الحمام"),
-    "E6": ("Al-Qurm Mangrove Reserve", "محمية القرم"),
-    "E7": ("Al-Hamsa Turtle Beach", "شاطئ الحمسة"),
-    "E8": ("Al-Mina Industrial Shore", "ساحل الميناء الصناعي"),
+    "E1": ("the corniche", "الكورنيش"),
+    "E2": ("the rocky headland", "الرأس الصخري"),
+    "E3": ("the creek", "الخور"),
+    "E4": ("the yacht marina", "مرسى اليخوت"),
+    "E5": ("the small island", "الجزيرة الصغيرة"),
+    "E6": ("the mangrove reserve", "محمية أشجار القرم"),
+    "E7": ("the turtle nesting beach", "شاطئ تعشيش السلاحف"),
+    "E8": ("the industrial shore", "الساحل الصناعي"),
 }
 TYPES = ["kiosk", "event", "mooring", "works", "camping"]
 DAYS = [7, 14, 30, 90]
@@ -52,7 +52,7 @@ FEES = {  # SAR, by type and permitted days
 }
 DECISIONS = ["approve", "refer", "reject", "return"]
 FIELDS = ["type", "zone", "days", "fee", "decision"]
-TURTLE_RULE_DATE = "2026-03-01"  # from this date Al-Hamsa Turtle Beach (E7) is protected
+TURTLE_RULE_DATE = "2026-03-01"  # from this date the turtle nesting beach (E7) is protected
 
 
 def protected(zone: str, on: str = "2026-11-01") -> bool:
@@ -78,7 +78,7 @@ def record(ptype: str, zone: str, days: int, docs_complete: bool, on: str = "202
 
 
 def dumps(rec: dict) -> str:
-    """The one serialisation Nawras is trained to write: compact JSON, fixed key order."""
+    """The one serialisation the drafting model is trained to write: compact JSON, fixed key order."""
     return json.dumps({k: rec[k] for k in FIELDS}, ensure_ascii=False, separators=(",", ":"))
 
 

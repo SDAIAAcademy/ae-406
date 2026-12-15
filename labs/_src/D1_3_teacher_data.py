@@ -13,7 +13,7 @@
 # each field against the application, remove near-duplicates, and measure how many are near-copies of the
 # evaluation set: a leak that would make every later score too good.
 #
-# **Reference state.** `data/pool_600.jsonl`, `data/eval_200.jsonl` and the teacher model `models/nawras-teacher`
+# **Reference state.** `data/pool_600.jsonl`, `data/eval_200.jsonl` and the teacher model `models/tiny-teacher`
 # (on a GPU runtime, `AE406_TEACHER`, an Apache-2.0 open-weight model). Nothing from another lab.
 #
 # **Tasks**
@@ -34,20 +34,20 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import re
 from collections import Counter
 
-import ecpa as E
+import permits as E
 import post as P
 import prepare_data as D
 
 POOL = E.read_jsonl("pool_600.jsonl")[:200]
 EVAL = E.read_jsonl("eval_200.jsonl")
-teacher, tok = P.load("nawras-teacher")
+teacher, tok = P.load("tiny-teacher")
 print("tier:", P.tier(), "| teacher parameters:", P.n_params(teacher), "| requests:", len(POOL))
 
 # %% [markdown]

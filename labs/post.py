@@ -3,9 +3,9 @@
 One code path, two tiers of model:
 
 - "tiny" (default on a processor): the course's own small decoders in models/, in the Llama
-  layout of the Hugging Face transformers library, with a small BPE tokeniser trained on the synthetic data. nawras-base has
+  layout of the Hugging Face transformers library, with a small BPE tokeniser trained on the synthetic data. tiny-base has
   about 0.43 million parameters and stands in for a 0.5-billion-parameter instruction model;
-  nawras-teacher (about 1.4 million) stands in for the larger teacher. They were trained by the
+  tiny-teacher (about 1.4 million) stands in for the larger teacher. They were trained by the
   course authors from the synthetic data (labs/_tools/pretrain.py) and are committed, so nothing
   is downloaded.
 - "hub" (default on a GPU, for example a free Colab runtime): a small open-weight instruction
@@ -28,12 +28,12 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
-import ecpa as E
+import permits as E
 
 MODELS = E.MODELS
 HUB_BASE = os.environ.get("AE406_BASE", "Qwen/Qwen2.5-0.5B-Instruct")
 HUB_TEACHER = os.environ.get("AE406_TEACHER", "Qwen/Qwen2.5-1.5B-Instruct")
-SYSTEM = "You are Nawras, the permit-decision assistant of the Eastern Coast Permits Authority."
+SYSTEM = "You are the permit-decision assistant of a coastal permits authority."
 ALL_LINEAR = ["q_proj", "k_proj", "v_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
 
 try:  # quieter notebooks: no progress bar each time a small model loads
@@ -143,14 +143,14 @@ def tiny_config(size: str = "base", vocab_size: int = 1024):
                        eos_token_id=None)
 
 
-def load(name: str = "nawras-base", which: str | None = None):
+def load(name: str = "tiny-base", which: str | None = None):
     """(model, tokeniser). `name` is a folder under models/ in the tiny tier; in the hub tier
-    "nawras-teacher" means AE406_TEACHER and anything else AE406_BASE."""
+    "tiny-teacher" means AE406_TEACHER and anything else AE406_BASE."""
     from transformers import AutoModelForCausalLM
 
     which = which or tier()
     if which == "hub":
-        hub = HUB_TEACHER if name == "nawras-teacher" else HUB_BASE
+        hub = HUB_TEACHER if name == "tiny-teacher" else HUB_BASE
         # bfloat16 only where the GPU has it natively; a free notebook T4 does not, and 32-bit fits a 0.5B or 1.5B model
         native_bf16 = torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8
         model = AutoModelForCausalLM.from_pretrained(hub, dtype=torch.bfloat16 if native_bf16 else torch.float32).to(device())

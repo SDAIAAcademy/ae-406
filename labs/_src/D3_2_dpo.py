@@ -8,12 +8,12 @@
 #
 # Day 3 · Session 2 (Direct preference optimisation) · 25 min.
 #
-# Nawras's supervised checkpoint still approves events, works and camping at Al-Hamsa Turtle Beach, which became
-# protected in March 2026: most of its training records were decided before that. The officers' 100 edits say what
+# The drafting model's supervised checkpoint still approves events, works and camping at the turtle nesting beach,
+# which became protected in March 2026: most of its training records were decided before that. The officers' 100 edits say what
 # they prefer. You write the DPO loss, train a short preference adapter on the checkpoint against a frozen copy of
 # itself, and compare the two on a rubric, item by item.
 #
-# **Reference state.** `models/nawras-sft` (the supervised checkpoint) and `runs/preference_pairs.jsonl` (the 100
+# **Reference state.** `models/tiny-sft` (the supervised checkpoint) and `runs/preference_pairs.jsonl` (the 100
 # pairs of Lab 3.1, supplied). Nothing from another lab.
 #
 # **Tasks**
@@ -34,14 +34,14 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import torch
 import torch.nn.functional as F
 
-import ecpa as E
+import permits as E
 import post as P
 
 # %% [markdown]
@@ -52,10 +52,10 @@ import post as P
 
 # %%
 PAIRS = E.read_jsonl(E.RUNS / "preference_pairs.jsonl")
-reference, tok = P.load("nawras-sft", "tiny")
+reference, tok = P.load("tiny-sft", "tiny")
 for p in reference.parameters():
     p.requires_grad_(False)
-policy = P.add_lora(P.load("nawras-sft", "tiny")[0], r=16, alpha=32)
+policy = P.add_lora(P.load("tiny-sft", "tiny")[0], r=16, alpha=32)
 print(len(PAIRS), "pairs | trainable in the policy:", P.n_params(policy, trainable_only=True))
 
 # %% [markdown]
@@ -104,9 +104,10 @@ E.table(log[:: max(1, len(log) // 6)] + [log[-1]])
 E.check(log[-1]["loss"] < 0.6931, "the loss fell below its starting value")
 
 # %% [markdown]
-# 🔍 **Look at** the learning rate: 5e-5. When the course first made this run at 1e-3 for 120 steps, the loss fell
-# to 0.04 and every pair was ranked right, and exact records on the evaluation set fell from 0.885 to 0.015. A
-# preference loss can be satisfied by pushing rejected answers down everywhere; only the task's own score shows it.
+# 🔍 **Look at** the learning rate: 5e-5. When the course made this run at 1e-3 for 120 steps, the loss fell to
+# 0.19 with 7 of the 8 pairs in the last batch ranked right, and exact records on the evaluation set fell from 0.89
+# to 0.00. A preference loss can be satisfied by pushing rejected answers down everywhere; only the task's own
+# score shows it.
 
 # %% [markdown]
 # ## 4 · Rubric win rates (7')
@@ -171,7 +172,7 @@ for it, a, b in zip(EVAL, before, after):
 
 # %%
 # BEGIN SOLUTION
-policy2 = P.add_lora(P.load("nawras-sft", "tiny")[0], r=16, alpha=32)
+policy2 = P.add_lora(P.load("tiny-sft", "tiny")[0], r=16, alpha=32)
 log2 = P.dpo(policy2, reference, tok, PAIRS, steps=STEPS, lr=5e-5, beta=0.5, batch=8, log_every=5)
 print("beta 0.5: final", log2[-1], "|", rates(EVAL, before, P.eval_task(policy2, tok, EVAL)["outputs"]))
 # END SOLUTION

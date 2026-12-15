@@ -8,12 +8,12 @@
 #
 # Day 4 · Session 2 (Training on agent traces) · 25 min.
 #
-# Before Nawras, the authority piloted a permit agent that decides by calling four tools: `find_zone`, `fee`,
+# Before the drafting model, the authority piloted a permit agent that decides by calling four tools: `find_zone`, `fee`,
 # `rules` and `submit`. Its 300 traces record the plan it ran and whether an officer accepted or overturned the
 # decision. You keep the traces whose outcome was accepted and whose every call was valid (rejection sampling),
 # tune the small model to write such plans, and score its plans by running them with the real tools.
 #
-# **Reference state.** `data/traces_300.jsonl`, `models/nawras-sft` (the supervised checkpoint, which already
+# **Reference state.** `data/traces_300.jsonl`, `models/tiny-sft` (the supervised checkpoint, which already
 # writes permit records), and the provided runs on all 300 traces and on the kept ones in `runs/traces/`. Nothing
 # from another lab. The tuning in step 3 takes a few minutes on a processor.
 #
@@ -37,13 +37,13 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 from collections import Counter
 
-import ecpa as E
+import permits as E
 import post as P
 import prepare_data as D
 
@@ -77,13 +77,13 @@ E.check(len(kept) == 165, "165 traces are both accepted and clean")
 # %% [markdown]
 # ## 3 · Tune on the kept traces (7')
 #
-# ✏️ **Exercise** · Train an adapter (rank 16, alpha 32) on `nawras-sft` to map `PLAN + request` to the plan, for
+# ✏️ **Exercise** · Train an adapter (rank 16, alpha 32) on `tiny-sft` to map `PLAN + request` to the plan, for
 # `STEPS` steps at learning rate 3e-3.
 
 # %%
 STEPS = E.pick(800, 600)
 # BEGIN SOLUTION
-model, tok = P.load("nawras-sft", "tiny")
+model, tok = P.load("tiny-sft", "tiny")
 model = P.add_lora(model, r=16, alpha=32)
 log = P.sft(model, tok, [(PLAN + t["request"], t["plan"]) for t in kept], steps=STEPS, lr=3e-3, batch=16, quiet=True)
 # END SOLUTION
@@ -131,8 +131,11 @@ E.table([{"tuned on": "all 300 traces (provided)", "steps": ALL["steps"], **ALL[
 E.check(FILT["scores"]["success"] > ALL["scores"]["success"], "filtering the traces raises success")
 
 # %% [markdown]
-# 🔍 **Look at** the valid column. The run on all traces learnt the misspelt tool and the missing rules call from
-# the traces that were accepted anyway.
+# 🔍 **Look at** the success column, then at the plans. Runs of this recipe on a processor differ by up to about
+# 0.1, so one pair of runs is weak evidence: the course's second pair gave 0.495 (all traces) and 0.65 (kept). The
+# plans are stronger evidence. A run on all traces learnt the misspelt `fees` call (17 of 200 plans) and the missing
+# rules call (13) from traces that were accepted anyway; a run on the kept traces wrote 0 and 1. Count `fees(` and
+# the plans without `rules(` in your own `plans`.
 
 # %% [markdown]
 # ## ✱ Stretch · Overturned traces as rejected answers

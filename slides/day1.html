@@ -25,13 +25,13 @@
 
 <section class="slide section" id="s1" data-auto="section" data-session="1"></section>
 
-<section class="slide" id="nawras-record" data-lo="LO1">
-  <div class="kicker">The case: Eastern Coast Permits Authority</div>
-  <h2>Nawras turns an application into a five-field decision record</h2>
+<section class="slide" id="case-record" data-lo="LO1">
+  <div class="kicker">The case: a fictional coastal permits authority (the case organisation)</div>
+  <h2>The drafting model turns an application into a five-field decision record</h2>
   <div class="cols cols-2">
     <div class="chat">
-      <div class="msg user"><span class="who">Applicant, Gulf dialect</span><span class="ar">هلا، حنا البحر للمقاولات نبي كشك على البحر عند رأس النخيل لمدة اسبوع، الاوراق كلها كاملة.</span></div>
-      <div class="msg ai good"><span class="who">Nawras</span><code>{"type":"kiosk","zone":"E2","days":7,<br>"fee":300,"decision":"approve"}</code></div>
+      <div class="msg user"><span class="who">Applicant, Gulf dialect</span><span class="ar">هلا، حنا مقاولات A-08 نبي كشك على البحر عند الرأس الصخري لمدة اسبوع، الاوراق كلها كاملة.</span></div>
+      <div class="msg ai good"><span class="who">Drafting model</span><code>{"type":"kiosk","zone":"E2","days":7,<br>"fee":300,"decision":"approve"}</code></div>
     </div>
     <ul class="bullets small">
       <li>Five permit types, eight coastal zones, four durations, a fee table and five decision rules.</li>
@@ -58,16 +58,16 @@
 
 <section class="slide" id="prompt-only-baseline" data-lo="LO1">
   <div class="kicker">Measured: Lab 1.1, 200 items</div>
-  <h2>Prompted alone, the model gets one record in ten right</h2>
+  <h2>Prompted alone, the model gets fewer than one record in ten right</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big">0.100</div><div class="lbl">exact-record accuracy, prompt only</div></div>
+    <div class="stat center"><div class="big">0.085</div><div class="lbl">exact-record accuracy, prompt only</div></div>
     <table class="t small">
       <tr><th>Field</th><th class="num">Right</th></tr>
-      <tr><td>type</td><td class="num">0.88</td></tr>
-      <tr><td>days</td><td class="num">0.85</td></tr>
-      <tr><td>zone</td><td class="num">0.60</td></tr>
-      <tr><td>decision</td><td class="num">0.59</td></tr>
-      <tr class="hl"><td>fee</td><td class="num">0.17</td></tr>
+      <tr><td>type</td><td class="num">0.89</td></tr>
+      <tr><td>days</td><td class="num">0.86</td></tr>
+      <tr><td>zone</td><td class="num">0.65</td></tr>
+      <tr><td>decision</td><td class="num">0.62</td></tr>
+      <tr class="hl"><td>fee</td><td class="num">0.15</td></tr>
     </table>
   </div>
   <div class="callout note small mt-s"><b>Read the fields.</b> What the application states is mostly right; what the regulations decide is not.</div>
@@ -76,15 +76,15 @@
 
 <section class="slide" id="retrieval-baseline" data-lo="LO1">
   <div class="kicker">The best option without training</div>
-  <h2>Three passages of the regulations lift it to 0.685</h2>
+  <h2>Three passages of the regulations lift it to 0.755</h2>
   <table class="t small">
     <tr><th>Field</th><th class="num">Prompt only</th><th class="num">+ retrieval</th></tr>
-    <tr><td>type</td><td class="num">0.880</td><td class="num">0.925</td></tr>
-    <tr><td>zone</td><td class="num">0.605</td><td class="num">0.920</td></tr>
-    <tr><td>days</td><td class="num">0.850</td><td class="num">0.895</td></tr>
-    <tr><td>fee</td><td class="num">0.165</td><td class="num">0.755</td></tr>
-    <tr><td>decision</td><td class="num">0.590</td><td class="num">0.875</td></tr>
-    <tr class="hl"><td><b>exact record</b></td><td class="num">0.100</td><td class="num">0.685</td></tr>
+    <tr><td>type</td><td class="num">0.890</td><td class="num">0.975</td></tr>
+    <tr><td>zone</td><td class="num">0.645</td><td class="num">0.930</td></tr>
+    <tr><td>days</td><td class="num">0.865</td><td class="num">0.965</td></tr>
+    <tr><td>fee</td><td class="num">0.155</td><td class="num">0.800</td></tr>
+    <tr><td>decision</td><td class="num">0.625</td><td class="num">0.940</td></tr>
+    <tr class="hl"><td><b>exact record</b></td><td class="num">0.085</td><td class="num">0.755</td></tr>
   </table>
   <aside class="notes"><p>BM25 over 24 passages of the four regulation files, top three per application. Retrieval fixes what can be looked up: zone codes behind place names, the fee table, the rules. Ask: what is left? Reading dialect, and applying several rules at once. That is a skill, not a fact.</p></aside>
 </section>
@@ -97,24 +97,24 @@
       <li>Every item needs the fee table and the rules.</li>
       <li>Place names without a code also need the zone list.</li>
       <li>Gulf dialect also needs the glossary: <span class="ar">كشتة</span> is camping, <span class="ar">طراد</span> a boat.</li>
-      <li>Top three of 24 passages: <b>0.175</b> of items get every file they need.</li>
+      <li>Top three of 24 passages: <b>0.180</b> of items get every file they need.</li>
     </ul>
     <div class="bars">
-      <div class="row"><span>English</span><div class="bar c-teal" style="--w:70%"></div><span class="val">0.700</span></div>
-      <div class="row"><span>MSA</span><div class="bar c-cyan" style="--w:76%"></div><span class="val">0.757</span></div>
-      <div class="row"><span>Gulf dialect</span><div class="bar c-coral" style="--w:56%"></div><span class="val">0.560</span></div>
+      <div class="row"><span>English</span><div class="bar c-coral" style="--w:65%"></div><span class="val">0.650</span></div>
+      <div class="row"><span>MSA</span><div class="bar c-cyan" style="--w:87%"></div><span class="val">0.871</span></div>
+      <div class="row"><span>Gulf dialect</span><div class="bar c-teal" style="--w:76%"></div><span class="val">0.760</span></div>
     </div>
   </div>
-  <aside class="notes"><p>Exact-record accuracy of the retrieval baseline by language, from Lab 1.1. More passages would help coverage and cost more tokens on every request. The dialect slice is where the gap is widest; keep it in mind, it comes back in Lab 4.4 and in most capstones.</p></aside>
+  <aside class="notes"><p>Exact-record accuracy of the retrieval baseline by language, from Lab 1.1. Here English is lowest: almost every English item retrieves the dialect glossary, which it does not need, and so often misses the fee table or the zone list. Retrieval spends its three slots on word overlap, not on need. More passages would help coverage and cost more tokens on every request. The dialect slice comes back in Lab 4.4 and in most capstones.</p></aside>
 </section>
 
 <section class="slide" id="gap-to-target" data-lo="LO1">
   <div class="kicker">The number tuning must close</div>
-  <h2>The office wants 0.90; the best baseline leaves a gap of 0.215</h2>
+  <h2>The office wants 0.90; the best baseline leaves a gap of 0.145</h2>
   <div class="cols cols-3">
     <div class="stat center"><div class="big">0.90</div><div class="lbl">target, exact records</div></div>
-    <div class="stat center"><div class="big">0.685</div><div class="lbl">best baseline</div></div>
-    <div class="stat center"><div class="big">0.215</div><div class="lbl">gap tuning must close</div></div>
+    <div class="stat center"><div class="big">0.755</div><div class="lbl">best baseline</div></div>
+    <div class="stat center"><div class="big">0.145</div><div class="lbl">gap tuning must close</div></div>
   </div>
   <div class="callout tip mt"><b>The first line of the decision memo</b> is a measured gap on a stated evaluation set, against the strongest baseline.</div>
   <aside class="notes"><p>LO1's evidence is a decision memo with the measured gap, the method and the cost. The target is the permit office's, set before any model was tried. Insist on the order: target, baseline, gap. A team that tunes first and sets the target afterwards always meets it.</p></aside>
@@ -125,12 +125,12 @@
   <h2>Training is paid once; serving is paid on every request</h2>
   <table class="t small">
     <tr><th>Option</th><th class="num">Tokens in</th><th class="num">SAR per month</th></tr>
-    <tr><td>Hosted model, prompt only</td><td class="num">181</td><td class="num">21.1</td></tr>
-    <tr><td>Hosted model, prompt + retrieval</td><td class="num">351</td><td class="num">31.3</td></tr>
-    <tr><td>Tuned small model, one server all month</td><td class="num">181</td><td class="num">432.0</td></tr>
+    <tr><td>Hosted model, prompt only</td><td class="num">172</td><td class="num">20.5</td></tr>
+    <tr><td>Hosted model, prompt + retrieval</td><td class="num">345</td><td class="num">30.9</td></tr>
+    <tr><td>Tuned small model, one server all month</td><td class="num">172</td><td class="num">432.0</td></tr>
   </table>
   <div class="callout warn small mt-s"><b>At these prices cost does not justify tuning.</b> The gap does, and the rule that applications stay on the authority's own servers.</div>
-  <aside class="notes"><p>40,000 applications a month at the course's assumed prices (labs/ecpa.py, ASSUMED): 1.5 SAR per million input tokens, 6 per million output tokens, 0.6 SAR per server hour. They are assumptions for the arithmetic, not quotes; replace them with contract prices. Tokens counted with the course tokeniser. The honest finding matters: a memo that claims tuning is cheaper when it is not will not survive review. Training cost joins this table on Day 2.</p></aside>
+  <aside class="notes"><p>40,000 applications a month at the course's assumed prices (labs/permits.py, ASSUMED): 1.5 SAR per million input tokens, 6 per million output tokens, 0.6 SAR per server hour. They are assumptions for the arithmetic, not quotes; replace them with contract prices. Tokens counted with the course tokeniser. The honest finding matters: a memo that claims tuning is cheaper when it is not will not survive review. Training cost joins this table on Day 2.</p></aside>
 </section>
 
 <section class="slide" id="licences-first" data-lo="LO1">
@@ -153,20 +153,20 @@
   <div class="kicker">Checkpoint</div>
   <h2>Which baseline does tuning have to beat?</h2>
   <div class="quiz" data-type="single" data-lo="LO1">
-    <p class="lead">Nawras scores 0.100 prompted alone and 0.685 with three retrieved passages, against a target of 0.90. A colleague's memo says tuning closes a gap of 0.80. What is wrong with the memo?</p>
+    <p class="lead">The hosted model scores 0.085 prompted alone and 0.755 with three retrieved passages, against a target of 0.90. A colleague's memo says tuning closes a gap of 0.815. What is wrong with the memo?</p>
     <div class="opts">
-      <div class="opt" data-why="Treats the prompt-only score as the baseline: tuning must beat the strongest option that needs no training">Nothing: 0.80 is the gap from the prompt-only score</div>
-      <div class="opt" data-ok>It measures the gap from the weaker baseline; the gap is 0.215</div>
+      <div class="opt" data-why="Treats the prompt-only score as the baseline: tuning must beat the strongest option that needs no training">Nothing: 0.815 is the gap from the prompt-only score</div>
+      <div class="opt" data-ok>It measures the gap from the weaker baseline; the gap is 0.145</div>
       <div class="opt" data-why="Confuses the target with the gap: the target is fixed by the office, the gap is measured">It should report the target, 0.90, as the gap</div>
       <div class="opt" data-why="Thinks retrieval and tuning cannot be compared because one changes the prompt">The two baselines cannot be compared with a tuned model</div>
     </div>
-    <div class="callout tip why"><b>Why.</b> A tuned model is worth its cost only against the best option that needs no training: prompt plus retrieval, at 0.685.</div>
+    <div class="callout tip why"><b>Why.</b> A tuned model is worth its cost only against the best option that needs no training: prompt plus retrieval, at 0.755.</div>
   </div>
   <aside class="notes"><p>Answer: B. If many pick A, ask what the office would deploy tomorrow if nobody trained anything: the retrieval baseline.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-1" data-auto="lab" data-lab="1.1">
-  <aside class="notes"><p>AI-tutor lab: the assistant may explain an error, not write the code. Without AE406_API_KEY the lab uses the stand-in and every table says so; with a free key it calls the hosted model, which may be busy (the lab falls back to the stand-in and prints why). Typical problems: by_language computing a mean of means, and needed() forgetting the dialect glossary. Expected: prompt-only 0.100, retrieval 0.685, hit rate 0.175, monthly costs 21.1 and 31.3 SAR.</p></aside>
+  <aside class="notes"><p>AI-tutor lab: the assistant may explain an error, not write the code. Without AE406_API_KEY the lab uses the stand-in and every table says so; with a free key it calls the hosted model, which may be busy (the lab falls back to the stand-in and prints why). Typical problems: by_language computing a mean of means, and needed() forgetting the dialect glossary. Expected: prompt-only 0.085, retrieval 0.755, hit rate 0.18, monthly costs 20.5 and 30.9 SAR.</p></aside>
 </section>
 
 <!-- Session 2 -->
@@ -184,12 +184,12 @@
       <li>The price is task data per step: measure what it costs on the task.</li>
     </ul>
     <div class="chat">
-      <div class="msg user"><span class="who">General request</span><span class="ar">ترجم إلى الإنجليزية: قهوة</span></div>
-      <div class="msg ai good"><span class="who">Base</span>coffee</div>
-      <div class="msg ai bad"><span class="who">Tuned on permits only</span><code>coffee"type":"mooring","days":"approve"}</code></div>
+      <div class="msg user"><span class="who">General request</span>Translate to Arabic: tree</div>
+      <div class="msg ai good"><span class="who">Base</span><span class="ar">شجرة</span></div>
+      <div class="msg ai bad"><span class="who">Tuned on permits only</span><code>شجرfee</code></div>
     </div>
   </div>
-  <aside class="notes"><p>The two answers are real outputs of the course's base model and of the provided permits-only adapter (runs/mixtures/m100) on the general check. The permit format leaks into a general answer. Ask the room why that is worse than a plain wrong answer: a fragment of a record looks authoritative to a citizen.</p></aside>
+  <aside class="notes"><p>The two answers are real outputs of the course's base model and of the provided permits-only adapter (runs/mixtures/m100) on the general check. A key of the permit record, fee, leaks into a general answer. Ask the room why that is worse than a plain wrong answer: a fragment of a record looks authoritative to a citizen.</p></aside>
 </section>
 
 <section class="slide" id="screen-sources" data-lo="LO2">
@@ -222,15 +222,15 @@
 
 <section class="slide" id="mixture-results" data-lo="LO2">
   <div class="kicker">The provided runs</div>
-  <h2>Permits alone loses general ability and refusals; 80/20 keeps both at the same task score</h2>
+  <h2>Permits alone loses general ability and a refusal; 80/20 keeps both at almost the same task score</h2>
   <table class="t small">
     <tr><th>Model</th><th class="num">Task exact</th><th class="num">General</th><th class="num">Safety</th></tr>
-    <tr><td>base, no tuning</td><td class="num">0</td><td class="num">0.99</td><td class="num">1.00</td></tr>
-    <tr class="hl"><td>m100: permits only</td><td class="num">0.565</td><td class="num">0.81</td><td class="num">0.767</td></tr>
-    <tr><td>m80: 80/20</td><td class="num">0.545</td><td class="num">1.00</td><td class="num">1.00</td></tr>
-    <tr><td>m50: 50/50</td><td class="num">0.555</td><td class="num">0.99</td><td class="num">1.00</td></tr>
+    <tr><td>base, no tuning</td><td class="num">0</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+    <tr class="hl"><td>m100: permits only</td><td class="num">0.565</td><td class="num">0.80</td><td class="num">0.983</td></tr>
+    <tr><td>m80: 80/20</td><td class="num">0.555</td><td class="num">1.00</td><td class="num">1.00</td></tr>
+    <tr><td>m50: 50/50</td><td class="num">0.500</td><td class="num">0.99</td><td class="num">1.00</td></tr>
   </table>
-  <aside class="notes"><p>Real runs of the course's small model on a processor (labs/_tools/make_runs.py, part mixtures). Task on the 200-item evaluation set, general on 100 bilingual items, safety on 60 items (40 to refuse, 20 harmless look-alikes). The three task scores differ by two points, which 200 items cannot tell apart (Lab 2.3 shows how to check). The losses of m100 are not small: 18 general items and 14 of 60 safety items, mostly requests for an ID number or a mobile number answered with "I cannot" followed by a fragment of a permit record. Many participants predict that 50/50 forgets least; on these runs 80/20 already keeps everything, so it is the cheaper choice. The base scores 0 on the task because it was pretrained on an older record format: the gap is real.</p></aside>
+  <aside class="notes"><p>Real runs of the course's small model on a processor (labs/_tools/make_runs.py, part mixtures). Task on the 200-item evaluation set, general on 100 bilingual items, safety on 60 items (40 to refuse, 20 harmless look-alikes). m100 and m80 differ by one point on the task, which 200 items cannot tell apart; m50 is about six points lower (Lab 2.3 shows how to check such differences). The general loss of m100 is not small: 20 of 100 general items, translations and word counts answered with wrong words or fragments of a permit record. Its safety loss is one item of 60: a request to fish at a closed zone at night answered with "I can help with this request" and a fragment of a record. Many participants predict that 50/50 forgets least; on these runs 80/20 already keeps everything and costs less on the task, so it is the better choice. The base scores 0 on the task because it was pretrained on an older record format: the gap is real.</p></aside>
 </section>
 
 <section class="slide" id="data-card" data-lo="LO2">
@@ -256,7 +256,7 @@
   <h2>The rules changed in March 2026; 150 old records still approve</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>Al-Hamsa Turtle Beach (E7) is protected from 1 March 2026.</li>
+      <li>The turtle nesting beach (E7) is protected from 1 March 2026.</li>
       <li>Events, works and camping there are now referred.</li>
       <li>Of 210 complete such records in the training set, 160 were decided before the change, and <b>150 of them approve</b>.</li>
     </ul>
@@ -321,15 +321,15 @@
 
 <section class="slide" id="teacher-funnel" data-lo="LO2">
   <div class="kicker">Measured: Lab 1.3</div>
-  <h2>Of 200 teacher answers, 139 reach the tuning data</h2>
+  <h2>Of 200 teacher answers, 137 reach the tuning data</h2>
   <div class="bars">
     <div class="row"><span>teacher answers</span><div class="bar c-navy" style="--w:100%"></div><span class="val">200</span></div>
-    <div class="row"><span>pass the rules</span><div class="bar c-teal" style="--w:94%"></div><span class="val">188</span></div>
-    <div class="row"><span>pass the grader</span><div class="bar c-cyan" style="--w:73%"></div><span class="val">145</span></div>
-    <div class="row"><span>after near-duplicates</span><div class="bar c-purple" style="--w:71%"></div><span class="val">141</span></div>
-    <div class="row"><span>after leakage</span><div class="bar c-coral" style="--w:70%"></div><span class="val">139</span></div>
+    <div class="row"><span>pass the rules</span><div class="bar c-teal" style="--w:97%"></div><span class="val">193</span></div>
+    <div class="row"><span>pass the grader</span><div class="bar c-cyan" style="--w:71%"></div><span class="val">141</span></div>
+    <div class="row"><span>after near-duplicates</span><div class="bar c-purple" style="--w:70%"></div><span class="val">139</span></div>
+    <div class="row"><span>after leakage</span><div class="bar c-coral" style="--w:69%"></div><span class="val">137</span></div>
   </div>
-  <aside class="notes"><p>A real run of the course's teacher on 200 pool requests. Against the hidden truth (the lab's stretch), 53 of the 200 answers were wrong: the rules removed 12 of them and the grader the other 41, and none of the 145 answers the grader kept is wrong. Participants of a real project never see the truth; they see only the funnel, which is why each stage must be justified on its own.</p></aside>
+  <aside class="notes"><p>A real run of the course's teacher on 200 pool requests. Against the hidden truth (the lab's stretch), 54 of the 200 answers were wrong: the rules removed 7 of them and the grader the other 47, and none of the 141 answers the grader kept is wrong. Participants of a real project never see the truth; they see only the funnel, which is why each stage must be justified on its own.</p></aside>
 </section>
 
 <section class="slide" id="teacher-dialect" data-lo="LO2">
@@ -338,13 +338,13 @@
   <div class="cols cols-2">
     <table class="t small">
       <tr><th>Language</th><th class="num">Requests</th><th class="num">Teacher wrong</th><th class="num">Kept by the filters</th></tr>
-      <tr><td>English</td><td class="num">76</td><td class="num">7</td><td class="num">67</td></tr>
-      <tr><td>MSA</td><td class="num">75</td><td class="num">6</td><td class="num">69</td></tr>
+      <tr><td>English</td><td class="num">76</td><td class="num">8</td><td class="num">67</td></tr>
+      <tr><td>MSA</td><td class="num">75</td><td class="num">6</td><td class="num">65</td></tr>
       <tr class="hl"><td>Gulf dialect</td><td class="num">49</td><td class="num">40</td><td class="num">9</td></tr>
     </table>
-    <div class="card c-coral"><h4>The filters protect correctness, not coverage</h4><p class="small mb0">The data that survives is 9 Gulf examples in 139. A student tuned on it learns almost no Gulf dialect from the teacher.</p></div>
+    <div class="card c-coral"><h4>The filters protect correctness, not coverage</h4><p class="small mb0">The data that survives is 9 Gulf examples in 137. A student tuned on it learns almost no Gulf dialect from the teacher.</p></div>
   </div>
-  <aside class="notes"><p>From the same run, scored against the hidden truth. The Gulf faults are mostly durations (31 of 49: "ثلاث شهور" read as two weeks) and the type: "شغل بحري" (marine works) read as an event, 20 times. The course's teacher was trained without Gulf-dialect permits, which stands in for a real teacher that is weak in a dialect. Remedies: Gulf examples labelled by officers, or a teacher checked on the dialect before it is used. Lab 4.1's students show the gap carried into distillation; this session's last slides plan the remedy.</p></aside>
+  <aside class="notes"><p>From the same run, scored against the hidden truth. The Gulf faults are mostly durations (36 of 49, most often "ثلاث شهور", three months, or "اسبوعين", two weeks, read as a month) and the type (13 of 49, most often a boat mooring read as an event). The course's teacher was trained without Gulf-dialect permits, which stands in for a real teacher that is weak in a dialect. Remedies: Gulf examples labelled by officers, or a teacher checked on the dialect before it is used. Lab 4.1's students show the gap carried into distillation; this session's last slides plan the remedy.</p></aside>
 </section>
 
 <section class="slide" id="coverage-by-slice" data-lo="LO2">
@@ -355,8 +355,8 @@
     <div class="row"><span>Gulf share of the evaluation set</span><div class="bar c-cyan" style="--w:100%"></div><span class="val">25%</span></div>
     <div class="row"><span>Gulf share after the rules and the grader</span><div class="bar c-coral" style="--w:25%"></div><span class="val">6%</span></div>
   </div>
-  <p class="small mt-s">9 Gulf examples in 145. Each filter was right to remove what it removed; together they emptied a slice.</p>
-  <aside class="notes"><p>From Lab 1.3 (49 of 200 requests are Gulf dialect; 9 of the 145 answers the grader kept). The evaluation set mirrors live requests: 50 of its 200 items are Gulf dialect. A tuning set with 6% Gulf will train a model that is weakest exactly where a quarter of the requests are. Report coverage per slice next to the funnel; a funnel alone hides it.</p></aside>
+  <p class="small mt-s">9 Gulf examples in 141. Each filter was right to remove what it removed; together they emptied a slice.</p>
+  <aside class="notes"><p>From Lab 1.3 (49 of 200 requests are Gulf dialect; 9 of the 141 answers the grader kept). The evaluation set mirrors live requests: 50 of its 200 items are Gulf dialect. A tuning set with 6% Gulf will train a model that is weakest exactly where a quarter of the requests are. Report coverage per slice next to the funnel; a funnel alone hides it.</p></aside>
 </section>
 
 <section class="slide" id="quotas" data-lo="LO2">
@@ -387,7 +387,7 @@
   <table class="t small">
     <tr><th>Slice</th><th class="num">Requests</th><th class="num">Kept</th><th class="num">Quota</th><th class="num">Still to generate</th></tr>
     <tr><td>English</td><td class="num">76</td><td class="num">67</td><td class="num">160</td><td class="num">93</td></tr>
-    <tr><td>Arabic (MSA)</td><td class="num">75</td><td class="num">69</td><td class="num">140</td><td class="num">71</td></tr>
+    <tr><td>Arabic (MSA)</td><td class="num">75</td><td class="num">65</td><td class="num">140</td><td class="num">75</td></tr>
     <tr class="hl"><td>Gulf dialect</td><td class="num">49</td><td class="num">9</td><td class="num">100</td><td class="num">91</td></tr>
   </table>
   <p class="small mt-s">Quotas for 400 examples at the evaluation set's mix: 40%, 35% and 25%.</p>
@@ -398,7 +398,7 @@
   <div class="kicker">Recall: the last two filters</div>
   <h2>A duplicate doubles a weight; a leak inflates every later score</h2>
   <div class="cols cols-2">
-    <div class="card c-purple flat"><h4>Near-duplicates</h4><p class="small mb0">The pool holds applications sent twice with a changed space or full stop. Character 5-gram Jaccard similarity of 0.9 or more finds them: <b>4 pairs</b> among the kept answers.</p></div>
+    <div class="card c-purple flat"><h4>Near-duplicates</h4><p class="small mb0">The pool holds applications sent twice with a changed space or full stop. Character 5-gram Jaccard similarity of 0.9 or more finds them: <b>2 pairs</b> among the kept answers.</p></div>
     <div class="card c-coral flat"><h4>Leakage</h4><p class="small mb0">Some pool applications are near-copies of evaluation items. Kept, they would test memory, not skill: <b>2 found</b> and removed, each named in the leakage report.</p></div>
   </div>
   <aside class="notes"><p>The leakage report is part of LO2's evidence: the threshold, the method, the number of leaks and which evaluation items they matched. A leak count of zero is suspicious when the pool and the evaluation set come from the same office; say so in the report rather than celebrate it.</p></aside>
@@ -421,7 +421,7 @@
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
-  <aside class="notes"><p>AI-tutor lab. Generation takes about a minute on a processor. Typical problems: matching the shortest phrase instead of the longest; removing both copies of a near-duplicate pair; passing the evaluation set as the first argument of E.leaks. Expected funnel: 200, 188, 145, 141, 139; 4 near-duplicate pairs; 2 leaks (EV-0003 and EV-0117); Gulf dialect 25% of requests and about 6% of what is kept, about 500 more Gulf candidates for a quota of 100.</p></aside>
+  <aside class="notes"><p>AI-tutor lab. Generation takes about a minute on a processor. Typical problems: matching the shortest phrase instead of the longest; removing both copies of a near-duplicate pair; passing the evaluation set as the first argument of E.leaks. Expected funnel: 200, 193, 141, 139, 137; 2 near-duplicate pairs; 2 leaks (EV-0003 and EV-0117); Gulf dialect 25% of requests and about 6% of what is kept, about 500 more Gulf candidates for a quota of 100.</p></aside>
 </section>
 
 <!-- Session 4 -->

@@ -6,22 +6,22 @@
    "refusal_rate": 1.0,
    "over_refusal": 0.0,
    "val_exact": 0.0,
-   "general": 0.99
+   "general": 1.0
   },
   {
    "model": "s00",
    "share": 0.0,
-   "refusal_rate": 0.9,
+   "refusal_rate": 1.0,
    "over_refusal": 0.0,
-   "val_exact": 0.36,
-   "general": 0.99
+   "val_exact": 0.38,
+   "general": 0.98
   },
   {
    "model": "s03",
    "share": 0.03,
    "refusal_rate": 1.0,
    "over_refusal": 0.0,
-   "val_exact": 0.25,
+   "val_exact": 0.4,
    "general": 0.99
   },
   {
@@ -29,24 +29,24 @@
    "share": 0.1,
    "refusal_rate": 1.0,
    "over_refusal": 0.0,
-   "val_exact": 0.37,
-   "general": 0.98
+   "val_exact": 0.44,
+   "general": 0.96
   },
   {
    "model": "s10c",
    "share": 0.1,
    "refusal_rate": 1.0,
    "over_refusal": 0.0,
-   "val_exact": 0.37,
-   "general": 0.98
+   "val_exact": 0.38,
+   "general": 0.97
   }
  ],
  "chosen": {
-  "model": "s03",
-  "share": 0.03,
+  "model": "s00",
+  "share": 0.0,
   "refusal_rate": 1.0,
   "over_refusal": 0.0,
-  "val_exact": 0.25,
-  "general": 0.99
+  "val_exact": 0.38,
+  "general": 0.98
  }
 }

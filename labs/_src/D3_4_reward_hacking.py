@@ -8,7 +8,7 @@
 #
 # Day 3 · Session 4 (Reward hacking) · 25 min.
 #
-# A colleague ran a longer reinforcement learning loop on Nawras overnight with a reward written in a hurry. The
+# A colleague ran a longer reinforcement learning loop on the drafting model overnight with a reward written in a hurry. The
 # reward went up the whole night. You read the run's log and samples, find where the reward and the quality part,
 # name the exploit, repair the reward, and show that the samples the policy learnt to write no longer pay.
 #
@@ -33,13 +33,13 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
 import json
 
-import ecpa as E
+import permits as E
 
 RUN = E.RUNS / "hacked"
 LOG = E.read_json(RUN / "log.json")
@@ -165,7 +165,7 @@ E.write_jsonl(E.ARTIFACTS / "d3_4_reward_fix.jsonl", [note])
 # %% [markdown]
 # ## ✱ Stretch · A short loop with the repaired reward
 #
-# Run `P.grpo` from `nawras-sft` for a few steps with `reward_v2` and with `reward_v1` (load it from the file) at the
+# Run `P.grpo` from `tiny-sft` for a few steps with `reward_v2` and with `reward_v1` (load it from the file) at the
 # provided run's learning rate. Do the curves part the same way?
 
 # %%
@@ -176,7 +176,7 @@ ns = {}
 exec((RUN / "reward_v1.py").read_text(encoding="utf-8"), ns)
 train = [t for t in ITEMS.values() if t["decided_on"] >= E.TURTLE_RULE_DATE]
 for name, fn in (("v1", ns["reward_v1"]), ("v2", reward_v2)):
-    pol, tok = P.load("nawras-sft", "tiny")
+    pol, tok = P.load("tiny-sft", "tiny")
     lg, _ = P.grpo(pol, tok, train, fn, steps=E.pick(20, 5), lr=LOG["lr"], quiet=True)
     print(name, "last reward", lg[-1]["reward"], "| last exact", lg[-1]["exact"])
 # END SOLUTION

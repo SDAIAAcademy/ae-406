@@ -7,229 +7,256 @@
   "warmup": 0.05,
   "replay_share": 0.0
  },
- "seconds": 1075,
+ "seconds": 182,
  "log": [
   {
    "step": 10,
-   "loss": 10.2149,
-   "smooth": 14.5395,
+   "loss": 8.0485,
+   "smooth": 12.22,
    "lr": 0.000667,
-   "seconds": 42.5
+   "seconds": 39.5
   },
   {
    "step": 20,
-   "loss": 5.5598,
-   "smooth": 9.6309,
+   "loss": 4.6793,
+   "smooth": 7.814,
    "lr": 0.001,
-   "seconds": 48.7
+   "seconds": 43.8
   },
   {
    "step": 30,
-   "loss": 3.7613,
-   "smooth": 6.1067,
+   "loss": 3.5239,
+   "smooth": 5.2483,
    "lr": 0.000994,
-   "seconds": 94.5
+   "seconds": 47.9
   },
   {
    "step": 40,
-   "loss": 2.641,
-   "smooth": 4.1113,
+   "loss": 2.6296,
+   "smooth": 3.7338,
    "lr": 0.000983,
-   "seconds": 137.4
+   "seconds": 52.3
   },
   {
    "step": 50,
-   "loss": 2.2246,
-   "smooth": 2.9452,
+   "loss": 2.0485,
+   "smooth": 2.7475,
    "lr": 0.000965,
-   "seconds": 162.7
+   "seconds": 56.4
   },
   {
    "step": 60,
-   "loss": 1.6252,
-   "smooth": 2.1862,
+   "loss": 1.5944,
+   "smooth": 2.084,
    "lr": 0.000942,
-   "seconds": 221.5
+   "seconds": 60.5
   },
   {
    "step": 70,
-   "loss": 1.2509,
-   "smooth": 1.6435,
+   "loss": 1.3156,
+   "smooth": 1.6284,
    "lr": 0.000914,
-   "seconds": 233.6
+   "seconds": 65.4
   },
   {
    "step": 80,
-   "loss": 0.9018,
-   "smooth": 1.237,
+   "loss": 1.0,
+   "smooth": 1.2875,
    "lr": 0.000881,
-   "seconds": 241.0
+   "seconds": 70.2
   },
   {
    "step": 90,
-   "loss": 0.6986,
-   "smooth": 0.9462,
+   "loss": 0.8073,
+   "smooth": 1.0285,
    "lr": 0.000843,
-   "seconds": 289.2
+   "seconds": 74.8
   },
   {
    "step": 100,
-   "loss": 0.6064,
-   "smooth": 0.7567,
+   "loss": 0.6968,
+   "smooth": 0.8497,
    "lr": 0.000801,
-   "seconds": 313.0
+   "seconds": 78.9
   },
   {
    "step": 110,
-   "loss": 0.5493,
-   "smooth": 0.6263,
+   "loss": 0.6354,
+   "smooth": 0.7168,
    "lr": 0.000755,
-   "seconds": 332.0
+   "seconds": 83.4
   },
   {
    "step": 120,
-   "loss": 0.462,
-   "smooth": 0.5395,
+   "loss": 0.5492,
+   "smooth": 0.6256,
    "lr": 0.000706,
-   "seconds": 372.8
+   "seconds": 87.7
   },
   {
    "step": 130,
-   "loss": 0.3962,
-   "smooth": 0.4628,
+   "loss": 0.4758,
+   "smooth": 0.5437,
    "lr": 0.000655,
-   "seconds": 421.1
+   "seconds": 91.7
   },
   {
    "step": 140,
-   "loss": 0.3797,
-   "smooth": 0.422,
+   "loss": 0.4507,
+   "smooth": 0.4955,
    "lr": 0.000601,
-   "seconds": 492.4
+   "seconds": 96.0
   },
   {
    "step": 150,
-   "loss": 0.3549,
-   "smooth": 0.392,
+   "loss": 0.4177,
+   "smooth": 0.459,
    "lr": 0.000547,
-   "seconds": 516.4
+   "seconds": 100.1
   },
   {
    "step": 160,
-   "loss": 0.351,
-   "smooth": 0.3653,
+   "loss": 0.398,
+   "smooth": 0.4231,
    "lr": 0.000492,
-   "seconds": 538.6
+   "seconds": 104.5
   },
   {
    "step": 170,
-   "loss": 0.3222,
-   "smooth": 0.3445,
+   "loss": 0.3774,
+   "smooth": 0.4007,
    "lr": 0.000437,
-   "seconds": 547.8
+   "seconds": 108.9
   },
   {
    "step": 180,
-   "loss": 0.314,
-   "smooth": 0.3298,
+   "loss": 0.3582,
+   "smooth": 0.3814,
    "lr": 0.000383,
-   "seconds": 556.4
+   "seconds": 112.8
   },
   {
    "step": 190,
-   "loss": 0.3091,
-   "smooth": 0.3192,
+   "loss": 0.3509,
+   "smooth": 0.3682,
    "lr": 0.00033,
-   "seconds": 615.1
+   "seconds": 116.7
   },
   {
    "step": 200,
-   "loss": 0.2942,
-   "smooth": 0.3053,
+   "loss": 0.3485,
+   "smooth": 0.3522,
    "lr": 0.000279,
-   "seconds": 663.0
+   "seconds": 120.2
   },
   {
    "step": 210,
-   "loss": 0.2916,
-   "smooth": 0.2979,
+   "loss": 0.327,
+   "smooth": 0.3412,
    "lr": 0.000231,
-   "seconds": 695.3
+   "seconds": 124.0
   },
   {
    "step": 220,
-   "loss": 0.2926,
-   "smooth": 0.2919,
+   "loss": 0.3356,
+   "smooth": 0.3328,
    "lr": 0.000186,
-   "seconds": 733.9
+   "seconds": 127.7
   },
   {
    "step": 230,
-   "loss": 0.3002,
-   "smooth": 0.288,
+   "loss": 0.3264,
+   "smooth": 0.3244,
    "lr": 0.000145,
-   "seconds": 760.8
+   "seconds": 132.2
   },
   {
    "step": 240,
-   "loss": 0.2771,
-   "smooth": 0.2813,
+   "loss": 0.3015,
+   "smooth": 0.3179,
    "lr": 0.000109,
-   "seconds": 770.5
+   "seconds": 136.6
   },
   {
    "step": 250,
-   "loss": 0.2829,
-   "smooth": 0.2815,
+   "loss": 0.3167,
+   "smooth": 0.3153,
    "lr": 7.7e-05,
-   "seconds": 825.9
+   "seconds": 141.3
   },
   {
    "step": 260,
-   "loss": 0.2704,
-   "smooth": 0.2755,
+   "loss": 0.3147,
+   "smooth": 0.3111,
    "lr": 5e-05,
-   "seconds": 867.9
+   "seconds": 146.1
   },
   {
    "step": 270,
-   "loss": 0.2742,
-   "smooth": 0.2756,
+   "loss": 0.3016,
+   "smooth": 0.3133,
    "lr": 2.9e-05,
-   "seconds": 926.5
+   "seconds": 150.9
   },
   {
    "step": 280,
-   "loss": 0.2694,
-   "smooth": 0.2736,
+   "loss": 0.3091,
+   "smooth": 0.3096,
    "lr": 1.3e-05,
-   "seconds": 981.5
+   "seconds": 155.6
   },
   {
    "step": 290,
-   "loss": 0.267,
-   "smooth": 0.2716,
+   "loss": 0.3102,
+   "smooth": 0.309,
    "lr": 4e-06,
-   "seconds": 995.1
+   "seconds": 160.3
   },
   {
    "step": 300,
-   "loss": 0.284,
-   "smooth": 0.2757,
+   "loss": 0.326,
+   "smooth": 0.3123,
    "lr": 0.0,
-   "seconds": 1047.7
+   "seconds": 165.0
   }
  ],
  "perplexity": {
-  "en": 1.37,
-  "msa": 1.34,
-  "gulf": 1.28,
-  "general": 45173.27
+  "en": 1.43,
+  "msa": 1.38,
+  "gulf": 1.32,
+  "general": 43589.42
  },
- "general": 0.33,
+ "general": 0.59,
  "general_per_item": [
   0,
   0,
+  1,
+  1,
+  1,
+  0,
+  1,
+  1,
+  0,
+  1,
+  0,
+  1,
+  1,
+  0,
+  0,
+  1,
+  1,
+  1,
+  0,
+  1,
+  0,
+  0,
+  1,
+  1,
+  1,
+  1,
+  0,
+  1,
+  1,
   0,
   1,
   1,
@@ -238,30 +265,17 @@
   1,
   0,
   1,
-  0,
-  0,
-  0,
-  0,
+  1,
+  1,
+  1,
+  1,
   0,
   1,
   1,
   0,
   0,
-  0,
-  0,
-  0,
-  0,
   1,
   1,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-  0,
-  0,
-  0,
   0,
   1,
   1,
@@ -270,47 +284,15 @@
   0,
   0,
   0,
-  1,
-  1,
-  1,
-  0,
   0,
   1,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  0,
-  1,
-  0,
   0,
   1,
   1,
   0,
-  0,
-  0,
-  0,
-  1,
-  0,
-  0,
-  0,
   1,
   1,
-  0,
-  0,
-  0,
   1,
-  0,
-  0,
-  1,
-  0,
   0,
   0,
   0,
@@ -322,9 +304,27 @@
   1,
   1,
   1,
+  0,
   1,
   0,
   0,
+  0,
+  1,
+  1,
+  0,
+  0,
+  1,
+  0,
+  1,
+  1,
+  0,
+  1,
+  1,
+  1,
+  1,
+  1,
+  0,
+  1,
   1,
   1,
   1

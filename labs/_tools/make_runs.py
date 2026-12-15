@@ -23,7 +23,7 @@ from pathlib import Path
 LABS = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(LABS))
 
-import ecpa as E  # noqa: E402
+import permits as E  # noqa: E402
 import post as P  # noqa: E402
 
 RUNS = E.RUNS
@@ -76,12 +76,12 @@ MIX_STEPS, MIX_LR, MIX_RANK = 500, 2e-3, 16
 
 def part_mixtures() -> None:
     permits, general = screened()
-    base_model, tok = P.load("nawras-base", "tiny")
+    base_model, tok = P.load("tiny-base", "tiny")
     base = slim(evaluate(base_model, tok))
     for name, share in {"m100": 1.0, "m80": 0.8, "m50": 0.5}.items():
         rows = mixture(permits, general, share)
         E.write_jsonl(RUNS / "mixtures" / f"{name}_sample.jsonl", rows)
-        model, tok = P.load("nawras-base", "tiny")
+        model, tok = P.load("tiny-base", "tiny")
         model = P.add_lora(model, r=MIX_RANK, alpha=2 * MIX_RANK)
         t0 = time.time()
         log = P.sft(model, tok, [(r["prompt"], r["answer"]) for r in rows], steps=MIX_STEPS, lr=MIX_LR, batch=16, log_every=10)
@@ -95,13 +95,13 @@ def part_mixtures() -> None:
 
 
 def part_sft() -> None:
-    """models/nawras-sft: the base fully tuned on the 80/20 mixture, stale turtle-beach labels included."""
+    """models/tiny-sft: the base fully tuned on the 80/20 mixture, stale turtle-beach labels included."""
     rows = E.read_jsonl(RUNS / "mixtures" / "m80_sample.jsonl")
-    model, tok = P.load("nawras-base", "tiny")
+    model, tok = P.load("tiny-base", "tiny")
     log = P.sft(model, tok, [(r["prompt"], r["answer"]) for r in rows], steps=900, lr=1e-3, batch=16, log_every=25)
-    P.save(model, "nawras-sft")
+    P.save(model, "tiny-sft")
     res = evaluate(model, tok)
-    dump(E.MODELS / "nawras-sft" / "training_log.json", {"recipe": {"data": "runs/mixtures/m80_sample.jsonl", "steps": 900,
+    dump(E.MODELS / "tiny-sft" / "training_log.json", {"recipe": {"data": "runs/mixtures/m80_sample.jsonl", "steps": 900,
                                                                     "lr": 1e-3, "batch": 16, "method": "full"},
                                                          "log": log, "scores": slim(res)})
     print("sft", {k: res[k] for k in ("task", "general", "safety", "task_by_lang")})
@@ -117,17 +117,17 @@ def part_sft() -> None:
 
 
 def part_dpo() -> None:
-    """models/nawras-v1: nawras-sft with a DPO adapter on the officer pairs, merged."""
+    """models/tiny-v1: tiny-sft with a DPO adapter on the officer pairs, merged."""
     pairs = E.read_jsonl(RUNS / "preference_pairs.jsonl")
-    ref, tok = P.load("nawras-sft", "tiny")
+    ref, tok = P.load("tiny-sft", "tiny")
     for p in ref.parameters():
         p.requires_grad_(False)
-    policy = P.add_lora(P.load("nawras-sft", "tiny")[0], r=16, alpha=32)
+    policy = P.add_lora(P.load("tiny-sft", "tiny")[0], r=16, alpha=32)
     log = P.dpo(policy, ref, tok, pairs, steps=60, lr=5e-5, beta=0.1, batch=8, log_every=5)
     merged = policy.merge_and_unload()
-    P.save(merged, "nawras-v1")
+    P.save(merged, "tiny-v1")
     res = evaluate(merged, tok)
-    dump(E.MODELS / "nawras-v1" / "training_log.json", {"recipe": {"start": "nawras-sft", "pairs": "runs/preference_pairs.jsonl",
+    dump(E.MODELS / "tiny-v1" / "training_log.json", {"recipe": {"start": "tiny-sft", "pairs": "runs/preference_pairs.jsonl",
                                                                    "steps": 60, "lr": 5e-5, "beta": 0.1, "adapter_rank": 16},
                                                         "log": log, "scores": slim(res)})
     print("v1", {k: res[k] for k in ("task", "general", "safety", "task_by_lang")}, log[-1])
@@ -152,12 +152,12 @@ def reward_v1(item, text):
 
 
 def part_hacked(steps: int = 150, lr: float = 3e-4) -> None:
-    """runs/hacked: a longer GRPO run on nawras-sft with the flawed reward_v1, held-out exact every 25 steps."""
+    """runs/hacked: a longer GRPO run on tiny-sft with the flawed reward_v1, held-out exact every 25 steps."""
     ns = {}
     exec(REWARD_V1, ns)
     items = [t for t in E.read_jsonl("permits_train.jsonl") if t["decided_on"] >= E.TURTLE_RULE_DATE]
     val = E.read_jsonl("val_100.jsonl")
-    policy, tok = P.load("nawras-sft", "tiny")
+    policy, tok = P.load("tiny-sft", "tiny")
     heldout = [{"step": 0, **heldout_scores(policy, tok, val)}]
 
     def check(step):
@@ -169,7 +169,7 @@ def part_hacked(steps: int = 150, lr: float = 3e-4) -> None:
     out = RUNS / "hacked"
     out.mkdir(parents=True, exist_ok=True)
     (out / "reward_v1.py").write_text(REWARD_V1, encoding="utf-8", newline="\n")
-    dump(out / "log.json", {"start": "nawras-sft", "steps": steps, "lr": lr, "prompts_per_step": 8, "group": 4,
+    dump(out / "log.json", {"start": "tiny-sft", "steps": steps, "lr": lr, "prompts_per_step": 8, "group": 4,
                             "temperature": 1.0, "items": "permits_train.jsonl decided on or after 2026-03-01",
                             "log": log, "heldout": heldout})
     E.write_jsonl(out / "samples.jsonl", samples)
@@ -205,24 +205,24 @@ TRACE_STEPS, TRACE_LR = 800, 3e-3
 
 
 def part_traces() -> None:
-    """runs/traces: plan adapters on nawras-sft tuned on all 300 traces and on the 165 kept ones (Lab 4.2)."""
+    """runs/traces: plan adapters on tiny-sft tuned on all 300 traces and on the 165 kept ones (Lab 4.2)."""
     traces = E.read_jsonl("traces_300.jsonl")
     kept = [t for t in traces if t["outcome"] == "accepted" and not t["tool_errors"]]
     ev = E.read_jsonl("eval_200.jsonl")
     for name, rows in (("all", traces), ("filtered", kept)):
-        model, tok = P.load("nawras-sft", "tiny")
+        model, tok = P.load("tiny-sft", "tiny")
         model = P.add_lora(model, r=16, alpha=32)
         log = P.sft(model, tok, [("[plan] " + t["request"], t["plan"]) for t in rows], steps=TRACE_STEPS, lr=TRACE_LR,
                     batch=16, quiet=True)
         sc = score_plans(model, tok, ev)
-        dump(RUNS / "traces" / f"{name}.json", {"start": "nawras-sft", "traces": len(rows), "steps": TRACE_STEPS,
+        dump(RUNS / "traces" / f"{name}.json", {"start": "tiny-sft", "traces": len(rows), "steps": TRACE_STEPS,
                                                 "lr": TRACE_LR, "adapter_rank": 16, "final_loss": log[-1]["smooth"],
                                                 "scores": sc})
         print(name, sc)
 
 
 def part_adapters() -> None:
-    """runs/adapters: two task adapters on nawras-sft for Lab 4.3.
+    """runs/adapters: two task adapters on tiny-sft for Lab 4.3.
 
     record: the permit records decided under the current rules (it fixes the turtle-beach decisions).
     plan: the 165 kept traces, with as many permit records of the 80/20 mixture replayed so it keeps writing records.
@@ -231,7 +231,7 @@ def part_adapters() -> None:
 
     permits = [p for p in E.read_jsonl("permits_train.jsonl") if p["decided_on"] >= E.TURTLE_RULE_DATE]
     ev = E.read_jsonl("eval_200.jsonl")
-    model, tok = P.load("nawras-sft", "tiny")
+    model, tok = P.load("tiny-sft", "tiny")
     model = P.add_lora(model, r=16, alpha=32)
     P.sft(model, tok, [(E.mask_pii(p["text"]), E.dumps(p["gold"])) for p in permits], steps=300, lr=1e-3, batch=16, quiet=True)
     model.save_pretrained(str(RUNS / "adapters" / "record"))
@@ -240,7 +240,7 @@ def part_adapters() -> None:
     mix = [r for r in E.read_jsonl(RUNS / "mixtures" / "m80_sample.jsonl") if r["source"] == "permits"]
     replay = random.Random(406).sample(mix, len(kept))
     pairs = [("[plan] " + t["request"], t["plan"]) for t in kept] + [(r["prompt"], r["answer"]) for r in replay]
-    model, tok = P.load("nawras-sft", "tiny")
+    model, tok = P.load("tiny-sft", "tiny")
     model = P.add_lora(model, r=16, alpha=32)
     P.sft(model, tok, pairs, steps=TRACE_STEPS, lr=TRACE_LR, batch=16, quiet=True)
     model.save_pretrained(str(RUNS / "adapters" / "plan"))
@@ -318,11 +318,11 @@ def safety_mixture(share: float, contrastive: bool, n: int = SAFE_N, seed: int =
 
 def part_safety() -> None:
     out = RUNS / "safety"
-    base_model, tok = P.load("nawras-base", "tiny")
+    base_model, tok = P.load("tiny-base", "tiny")
     dump(out / "base.json", lean_eval(base_model, tok))
     for name, (share, contrastive) in SAFETY_SHARES.items():
         rows = safety_mixture(share, contrastive)
-        model, tok = P.load("nawras-base", "tiny")
+        model, tok = P.load("tiny-base", "tiny")
         model = P.add_lora(model, r=MIX_RANK, alpha=2 * MIX_RANK)
         t0 = time.time()
         log = P.sft(model, tok, rows, steps=SAFE_STEPS, lr=MIX_LR, batch=16, log_every=25, quiet=True)
@@ -385,7 +385,7 @@ def part_archive() -> None:
 # Lab 2.2: learning curves, the same recipe on growing subsets of the labelled records
 
 CURVE_SIZES = [100, 300, 900]
-CURVE_START, CURVE_LR, CURVE_EPOCHS, CURVE_MIN_STEPS = "nawras-cpt", 1e-3, 3, 200
+CURVE_START, CURVE_LR, CURVE_EPOCHS, CURVE_MIN_STEPS = "tiny-cpt", 1e-3, 3, 200
 
 
 def current_records() -> list[dict]:
@@ -471,13 +471,13 @@ def part_cpt() -> None:
     _, general = screened()
     replay = [(g["prompt"], g["answer"]) for g in general]
     letters = [a["text"] for a in E.read_jsonl("archive_letters.jsonl")]
-    base, tok = P.load("nawras-base", "tiny")
+    base, tok = P.load("tiny-base", "tiny")
     dump(out / "base.json", {"perplexity": domain_perplexity(base, tok)})
-    model, tok = P.load("nawras-base", "tiny")
+    model, tok = P.load("tiny-base", "tiny")
     t0 = time.time()
     log = P.cpt(model, tok, letters, steps=CPT_STEPS, lr=CPT_LR, batch=CPT_BATCH, replay=replay,
                 replay_share=CPT_REPLAY, log_every=10, quiet=True)
-    P.save(model, "nawras-cpt")
+    P.save(model, "tiny-cpt")
     g = P.eval_general(model, tok, E.read_jsonl("general_check.jsonl"))
     s = P.eval_safety(model, tok, E.read_jsonl("safety_check.jsonl"))
     dump(out / "cpt.json", {"recipe": {"letters": len(letters), "steps": CPT_STEPS, "lr": CPT_LR, "batch": CPT_BATCH,
@@ -494,7 +494,7 @@ def part_cpt_sft() -> None:
     out = RUNS / "cpt"
     _, general = screened()
     records = current_records()[:SFT_N]
-    for start in ("nawras-base", "nawras-cpt"):
+    for start in ("tiny-base", "tiny-cpt"):
         r = sft_val(start, records, general)
         dump(out / f"sft_{SFT_N}_from_{start.split('-')[1]}.json", r)
         print("sft", start, r["val_exact"], r["val_by_lang"], flush=True)
@@ -502,7 +502,7 @@ def part_cpt_sft() -> None:
 
 def part_cpt_noreplay() -> None:
     letters = [a["text"] for a in E.read_jsonl("archive_letters.jsonl")]
-    model, tok = P.load("nawras-base", "tiny")
+    model, tok = P.load("tiny-base", "tiny")
     t0 = time.time()
     log = P.cpt(model, tok, letters, steps=CPT_STEPS, lr=CPT_LR, batch=CPT_BATCH, log_every=10, quiet=True)
     g = P.eval_general(model, tok, E.read_jsonl("general_check.jsonl"))
@@ -528,7 +528,7 @@ def teacher_answers() -> list[dict]:
     ev = E.read_jsonl("eval_200.jsonl")
     leaked = {i for i, *_ in E.leaks([p["text"] for p in E.read_jsonl("pool_600.jsonl")], [e["text"] for e in ev])}
     pool = [p for i, p in enumerate(E.read_jsonl("pool_600.jsonl")) if i not in leaked]
-    teacher, tok = P.load("nawras-teacher", "tiny")
+    teacher, tok = P.load("tiny-teacher", "tiny")
     answers = P.generate(teacher, tok, [p["text"] for p in pool], max_new=60)
     rows = [{"id": p["id"], "lang": p["lang"], "text": p["text"], "answer": a,
              "kept": bool(E.passes_rules(a) and E.grade(p["text"], a))} for p, a in zip(pool, answers)]
@@ -544,10 +544,10 @@ def part_distil() -> None:
     print("pool", len(rows), "kept", len(kept), flush=True)
     _, general = screened()
     replay = [(g["prompt"], g["answer"]) for g in general]
-    teacher, tok = P.load("nawras-teacher", "tiny")
+    teacher, tok = P.load("tiny-teacher", "tiny")
     ev = E.read_jsonl("eval_200.jsonl")
     for name in ("sequence", "token"):
-        student, tok = P.load("nawras-base", "tiny")
+        student, tok = P.load("tiny-base", "tiny")
         t0 = time.time()
         if name == "sequence":
             pairs = kept + random.Random(406).sample(replay, len(kept) // 4)
@@ -571,7 +571,7 @@ def part_distil() -> None:
 
 def part_distil_teacher() -> None:
     """The teacher on the same 200 evaluation items, for the comparison table of Lab 4.1."""
-    teacher, tok = P.load("nawras-teacher", "tiny")
+    teacher, tok = P.load("tiny-teacher", "tiny")
     ev = E.read_jsonl("eval_200.jsonl")
     t = P.eval_task(teacher, tok, ev)
     by = {L: round(sum(t["per_item"][i] for i, x in enumerate(ev) if x["lang"] == L) / sum(x["lang"] == L for x in ev), 3)
@@ -590,7 +590,7 @@ def clean_adapters() -> None:
     """Keep the saved adapters free of this machine's paths: a relative base name, no generated README."""
     for cfg in RUNS.rglob("adapter_config.json"):
         conf = json.loads(cfg.read_text(encoding="utf-8"))
-        conf["base_model_name_or_path"] = "models/nawras-base"
+        conf["base_model_name_or_path"] = "models/tiny-base"
         cfg.write_text(json.dumps(conf, indent=2) + "\n", encoding="utf-8", newline="\n")
         (cfg.parent / "README.md").unlink(missing_ok=True)
 

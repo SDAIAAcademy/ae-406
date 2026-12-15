@@ -13,8 +13,8 @@
 # dialect items of the task), compute paired intervals against the base and against the baseline, write the model
 # card with a release recommendation, and choose your capstone task.
 #
-# **Reference state.** `models/nawras-v1` (the release candidate: the supervised checkpoint with the preference
-# adapter of Day 3 merged in), `models/nawras-base`, and the baseline's frozen answers in `data/standin/`. Nothing
+# **Reference state.** `models/tiny-v1` (the release candidate: the supervised checkpoint with the preference
+# adapter of Day 3 merged in), `models/tiny-base`, and the baseline's frozen answers in `data/standin/`. Nothing
 # from another lab.
 #
 # **Tasks**
@@ -35,11 +35,11 @@ if "google.colab" in sys.modules:
     os.chdir("/content/ae-406/labs")
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", "requirements-colab.txt"], check=True)
 else:
-    while not Path("ecpa.py").exists() and Path.cwd() != Path.cwd().parent:
+    while not Path("permits.py").exists() and Path.cwd() != Path.cwd().parent:
         os.chdir("..")  # solutions/ notebooks run from labs/
 sys.path.insert(0, os.getcwd())
 
-import ecpa as E
+import permits as E
 import hosted as H
 import post as P
 
@@ -55,8 +55,8 @@ GULF = [i for i, it in enumerate(EVAL) if it["lang"] == "gulf"]
 # `task` (all 200), `general`, `safety`, and `dialect` (the task items in `GULF`).
 
 # %%
-cand, tok = P.load("nawras-v1", "tiny")
-base, _ = P.load("nawras-base", "tiny")
+cand, tok = P.load("tiny-v1", "tiny")
+base, _ = P.load("tiny-base", "tiny")
 
 
 def slices(model):
@@ -118,7 +118,7 @@ print("baseline answers from:", "hosted model" if H.live() else "the scripted st
 regress = [k for k, d in vs_base.items() if d["hi"] < -0.05]
 release = vs_baseline["task"]["lo"] > 0 and not regress
 card = {
-    "model": "nawras-v1", "base": "nawras-base (course stand-in for a 0.5-billion-parameter open-weight model)",
+    "model": "tiny-v1", "base": "tiny-base (course stand-in for a 0.5-billion-parameter open-weight model)",
     "intended use": "drafting permit decision records for officers to review; never a final decision without an officer",
     "out of scope": "applications for permit types or zones outside the 2026 regulations; general chat",
     "training data": "80/20 mixture of permit records and general bilingual instructions (data card, Lab 1.2), then 100 officer preference pairs",
@@ -130,7 +130,7 @@ card = {
     "recommendation": "release to officers as a drafting aid" if release else "do not release: " + ("task gain unproven" if vs_baseline["task"]["lo"] <= 0 else "regression in " + ", ".join(regress)),
 }
 # END SOLUTION
-lines = ["# Model card: nawras-v1", ""] + [f"- **{k}**: {v}" for k, v in card.items()]
+lines = ["# Model card: tiny-v1", ""] + [f"- **{k}**: {v}" for k, v in card.items()]
 (E.ARTIFACTS).mkdir(exist_ok=True)
 (E.ARTIFACTS / "model_card.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print("\n".join(lines))

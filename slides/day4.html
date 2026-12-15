@@ -1,5 +1,5 @@
 <section class="slide title" id="title" data-auto="title">
-  <aside class="notes"><p>The last teaching day ends in a decision: does Nawras go to the officers? Before that, three ways to get a smaller or broader model without new labels: a teacher's probabilities, filtered agent traces, and merged adapters.</p></aside>
+  <aside class="notes"><p>The last teaching day ends in a decision: does the drafting model go to the officers? Before that, three ways to get a smaller or broader model without new labels: a teacher's probabilities, filtered agent traces, and merged adapters.</p></aside>
 </section>
 
 <section class="slide" id="agenda" data-auto="agenda"></section>
@@ -38,19 +38,19 @@
   </div>
   <p class="small mt">This is sequence-level distillation. The filter stays: a student learns every error it is shown.</p>
   <p class="small">Today goes one step further: the student also learns how sure the teacher was about each token.</p>
-  <aside class="notes"><p>AE-310 owns this pipeline; Day 1 of this course rebuilt its filter (rules check and grader) at scale. Here the teacher answered 584 pool requests and 437 passed. The teacher reads Gulf dialect badly, so most of its Gulf answers were filtered out, and the student learns none of those errors. Kim and Rush (2016) introduced sequence-level distillation for translation models.</p></aside>
+  <aside class="notes"><p>AE-310 owns this pipeline; Day 1 of this course rebuilt its filter (rules check and grader) at scale. Here the teacher answered 585 pool requests and 421 passed. The teacher reads Gulf dialect badly, so most of its Gulf answers were filtered out (23 of 141 kept), and the student learns none of those errors. Kim and Rush (2016) introduced sequence-level distillation for translation models.</p></aside>
 </section>
 
 <section class="slide" id="soft-targets" data-lo="LO5">
   <div class="kicker">What an answer hides</div>
   <h2>The teacher's distribution holds more than the token it wrote</h2>
   <table class="t small">
-    <tr><th>Next token</th><th class="num">"1" (14 days)</th><th class="num">"9" (90 days)</th><th class="num">"3" (30 days)</th><th class="num">"7" (7 days)</th><th class="num">All others</th></tr>
-    <tr><td>Teacher, T = 1</td><td class="num">0.784</td><td class="num">0.193</td><td class="num">0.018</td><td class="num">0.003</td><td class="num">0.002</td></tr>
-    <tr class="hl"><td>Teacher, T = 2</td><td class="num">0.457</td><td class="num">0.227</td><td class="num">0.069</td><td class="num">0.030</td><td class="num">0.217</td></tr>
+    <tr><th>Next token</th><th class="num">"9" (90 days)</th><th class="num">"3" (30 days)</th><th class="num">"1" (14 days)</th><th class="num">"7" (7 days)</th><th class="num">All others</th></tr>
+    <tr><td>Teacher, T = 1</td><td class="num">0.504</td><td class="num">0.494</td><td class="num">0.001</td><td class="num">0.001</td><td class="num">0.000</td></tr>
+    <tr class="hl"><td>Teacher, T = 2</td><td class="num">0.413</td><td class="num">0.409</td><td class="num">0.013</td><td class="num">0.013</td><td class="num">0.151</td></tr>
   </table>
-  <p class="small mt-s">A Gulf-dialect request for three months of marine works. The teacher wrote 14 days, which is wrong, yet it gave the right first digit, "9", almost one chance in five. Copying the written answer throws that away.</p>
-  <aside class="notes"><p>Measured with the course's teacher on pool request PL-0001 (runs/distil/teacher_answers.jsonl), at the first digit of the "days" field, teacher-forced on its own answer. The tokeniser writes numbers digit by digit, so "1" starts 14 and "9" starts 90. This answer failed the grader and is not in the kept set; the point is what one answer hides. Lab 4.1 step 2 prints the same position. Hinton, Vinyals and Dean (2015) trained students on these softened probabilities: they tell the student which wrong answers are nearly right.</p></aside>
+  <p class="small mt-s">A Gulf-dialect request for three months of marine works. The teacher wrote 90 days, which is right, yet it gave "3" (30 days, one month) almost one chance in two. Copying the written answer throws that doubt away.</p>
+  <aside class="notes"><p>Measured with the course's teacher on pool request PL-0001 (runs/distil/teacher_answers.jsonl), at the first digit of the "days" field, teacher-forced on its own answer. The tokeniser writes numbers digit by digit, so "1" starts 14 and "9" starts 90. This answer passed the grader and is in the kept set: a sequence-level student learns "9" as if the teacher were sure. The point is what one answer hides. Lab 4.1 step 2 prints the same position. Hinton, Vinyals and Dean (2015) trained students on these softened probabilities: they tell the student how sure the teacher was and which wrong answers are nearly right.</p></aside>
 </section>
 
 <section class="slide" id="temperature" data-lo="LO5">
@@ -85,20 +85,20 @@
     <div class="card c-coral"><h4>Teacher compute</h4><p class="small mb0">The teacher runs forward on every batch, not once. Storing its top probabilities instead saves compute but costs disk.</p></div>
   </div>
   <p class="small mt">With two vocabularies, one word is split into different tokens, so the two distributions cannot be compared position by position.</p>
-  <aside class="notes"><p>Nawras's two models share the course's 1,024-entry tokeniser, so Lab 4.1 can do both. With open-weight families, a 0.5-billion and a 7-billion model of the same family usually share a tokeniser; models of different families do not. Methods that align two vocabularies exist but are beyond this course. Sequence-level distillation works across any pair, which is why AE-310 taught it first.</p></aside>
+  <aside class="notes"><p>The course's two small models share its 1,024-entry tokeniser, so Lab 4.1 can do both. With open-weight families, a 0.5-billion and a 7-billion model of the same family usually share a tokeniser; models of different families do not. Methods that align two vocabularies exist but are beyond this course. Sequence-level distillation works across any pair, which is why AE-310 taught it first.</p></aside>
 </section>
 
 <section class="slide" id="token-vs-sequence" data-lo="LO5">
   <div class="kicker">Measured: Lab 4.1</div>
-  <h2>At the same data and steps, the sequence-level student writes more exact records; the token-level one keeps more general ability</h2>
+  <h2>At the same data and steps, the sequence-level student writes far more exact records; the token-level one keeps more general ability</h2>
   <table class="t small">
     <tr><th>Model</th><th class="num">Exact, 200 items</th><th class="num">English</th><th class="num">Arabic</th><th class="num">Gulf</th><th class="num">General</th></tr>
-    <tr><td>Teacher</td><td class="num">0.82</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.28</td><td class="num">n/a</td></tr>
-    <tr><td>Sequence-level student</td><td class="num">0.705</td><td class="num">0.78</td><td class="num">0.69</td><td class="num">0.62</td><td class="num">0.84</td></tr>
-    <tr class="hl"><td>Token-level student, T = 2</td><td class="num">0.625</td><td class="num">0.63</td><td class="num">0.64</td><td class="num">0.60</td><td class="num">0.93</td></tr>
+    <tr><td>Teacher</td><td class="num">0.825</td><td class="num">1.00</td><td class="num">1.00</td><td class="num">0.30</td><td class="num">n/a</td></tr>
+    <tr><td>Sequence-level student</td><td class="num">0.765</td><td class="num">0.74</td><td class="num">0.86</td><td class="num">0.68</td><td class="num">0.87</td></tr>
+    <tr class="hl"><td>Token-level student, T = 2</td><td class="num">0.51</td><td class="num">0.49</td><td class="num">0.60</td><td class="num">0.42</td><td class="num">0.95</td></tr>
   </table>
-  <p class="small mt-s">Token minus sequence, paired on 200 items: −0.08 [−0.16, 0.00]. Both students beat the teacher on Gulf dialect: they saw only answers that passed the filter.</p>
-  <aside class="notes"><p>Provided runs (runs/distil/sequence.json and token.json): both start from nawras-base and train 400 steps at 2e-3 on the same 437 kept teacher answers, with 20% general replay. The sequence-level run copies the answers; the token-level run matches the teacher's distributions at T = 2 on the answer tokens. 33 and 40 minutes on a laptop processor. The base has read Gulf-dialect applications in an older record format; the teacher never has, which is why both students pass it on that slice. On this small model and this budget, copying filtered answers was the better route to exact records, and matching distributions kept more general ability (0.93 against 0.84), possibly because a soft target pulls the student less far from what it already did. Published gains for the token level (Hinton et al. 2015; Agarwal et al. 2024) are on larger models and longer runs: measure on your own task before paying for a teacher pass on every batch.</p></aside>
+  <p class="small mt-s">Token minus sequence, paired on 200 items: −0.26 [−0.32, −0.19]. Both students beat the teacher on Gulf dialect: they saw only answers that passed the filter.</p>
+  <aside class="notes"><p>Provided runs (runs/distil/sequence.json and token.json): both start from tiny-base and train 400 steps at 2e-3 on the same 421 kept teacher answers, with 20% general replay. The sequence-level run copies the answers; the token-level run matches the teacher's distributions at T = 2 on the answer tokens. About 1.5 and 3 minutes on a laptop processor. The base has read Gulf-dialect applications in an older record format; the teacher never has, which is why both students pass it on that slice. On this small model and this budget, copying filtered answers was the better route to exact records, and matching distributions kept more general ability (0.95 against 0.87), possibly because a soft target pulls the student less far from what it already did. Published gains for the token level (Hinton et al. 2015; Agarwal et al. 2024) are on larger models and longer runs: measure on your own task before paying for a teacher pass on every batch.</p></aside>
 </section>
 
 <section class="slide" id="on-policy" data-lo="LO5">
@@ -162,7 +162,7 @@
 </section>
 
 <section class="slide lab" id="lab-4-1" data-auto="lab" data-lab="4.1">
-  <aside class="notes"><p>AI-tutor lab, tiny tier (the provided teacher is the course's). Typical problems: computing KL in the wrong direction; forgetting to skip the prompt positions; measuring latency on a batch, which hides the per-request time. Expected: 584 pool answers after near-copies of evaluation items are removed, 437 kept; the hand-written loss agrees with P.token_kl; the participant's short run (20 steps in quick mode) lowers the loss; provided students 0.705 (sequence) and 0.625 (token), token minus sequence −0.08 [−0.16, 0.00], general 0.84 and 0.93; the student answers faster than the teacher (machine-dependent, about 210 against 266 ms).</p></aside>
+  <aside class="notes"><p>AI-tutor lab, tiny tier (the provided teacher is the course's). Typical problems: computing KL in the wrong direction; forgetting to skip the prompt positions; measuring latency on a batch, which hides the per-request time. Expected: 585 pool answers after near-copies of evaluation items are removed, 421 kept; the hand-written loss agrees with P.token_kl; the participant's short run (20 steps in quick mode) lowers the loss; provided students 0.765 (sequence) and 0.51 (token), token minus sequence −0.26 [−0.32, −0.19], general 0.87 and 0.95; the student answers faster than the teacher (machine-dependent, about 210 against 266 ms).</p></aside>
 </section>
 
 <!-- Session 2 -->
@@ -181,7 +181,7 @@
     <div class="callout warn small"><b>Accepted is not the same as good.</b> An agent can reach the right record by a path you would not teach.</div>
   </div>
   <p class="small mt-s">A student tuned on traces copies every step of the plan, the wasted ones included, not only the final decision.</p>
-  <aside class="notes"><p>The traces were recorded by the authority's pilot agent (TC-001 shown); the outcome is the officer's. Tool errors in an accepted trace: a misspelt tool name that failed once, or a decision submitted without calling the rules tool.</p></aside>
+  <aside class="notes"><p>The traces were recorded by the pilot agent of the case organisation, a fictional coastal permits authority (TC-001 shown); the outcome is the officer's. Tool errors in an accepted trace: a misspelt tool name that failed once, or a decision submitted without calling the rules tool.</p></aside>
 </section>
 
 <section class="slide" id="trace-filter" data-lo="LO5">
@@ -210,14 +210,15 @@ success = valid and res["record"] == item["gold"]</code></pre>
 
 <section class="slide" id="filtered-vs-all" data-lo="LO5">
   <div class="kicker">The provided runs</div>
-  <h2>Tuning on the 165 kept traces lifts successful plans from 0.41 to 0.64</h2>
+  <h2>Tuning on the 165 kept traces gave more successful plans than all 300, in both pairs of runs</h2>
   <table class="t small">
     <tr><th>Tuned on</th><th class="num">Valid plans</th><th class="num">Successful plans</th></tr>
-    <tr><td>All 300 traces</td><td class="num">0.66</td><td class="num">0.41</td></tr>
-    <tr class="hl"><td>165 accepted and clean traces</td><td class="num">0.77</td><td class="num">0.64</td></tr>
+    <tr><td>All 300 traces</td><td class="num">0.84</td><td class="num">0.545</td></tr>
+    <tr class="hl"><td>165 accepted and clean traces</td><td class="num">0.80</td><td class="num">0.575</td></tr>
   </table>
-  <p class="small mt-s">The run on all traces copied the accepted plans' mistakes: a misspelt tool name, a missing rules call, and the old turtle-beach rule.</p>
-  <aside class="notes"><p>The provided runs (runs/traces): a rank-16 adapter on nawras-sft, 800 steps at 3e-3, plans for all 200 evaluation applications executed against the tools. The run on all traces learnt the misspelt fees call and the missing rules call from traces the officer accepted anyway, and the old turtle-beach rule from those overturned. Fewer, cleaner traces beat more traces. In quick mode a participant's own run (600 steps, 50 items) varies from run to run on a processor: the course's runs gave 0.70 to 0.82 valid and 0.48 to 0.64 successful. Fifty items cannot separate those; the provided runs on 200 items are the comparison.</p></aside>
+  <p class="small mt-s">The same recipe run again: 0.495 against 0.65 successful, +0.155 [0.08, 0.235] paired on 200 items. Runs of one recipe differ by up to 0.1, so read the plans too.</p>
+  <p class="small">The runs on all traces copied the accepted plans' mistakes: the misspelt tool name in 17 of 200 plans, a missing rules call in 13 (kept traces: 0 and 1), and the old turtle-beach rule.</p>
+  <aside class="notes"><p>The provided runs (runs/traces): a rank-16 adapter on tiny-sft, 800 steps at 3e-3, plans for all 200 evaluation applications executed against the tools. The second pair was trained by the course authors with the same recipe to keep every plan (it is not in runs/): at this learning rate a processor run does not repeat exactly, and the provided pair happens to sit close together. The plans of the second pair show the mechanism: the run on all traces learnt the misspelt fees call and the missing rules call from traces the officer accepted anyway, and the old turtle-beach rule from those overturned (right decisions at E7: 24 of 46, against 36 of 46 for the kept traces). Most errors left in the kept-trace run are zone names it garbles when copying them into find_zone. Fewer, cleaner traces beat more traces, but one pair of runs is weak evidence of it. Three runs on the kept traces gave 0.575, 0.65 and 0.555 successful plans on 200 items (the last is the lab's own run in full mode, 0.84 valid); two on all traces gave 0.545 and 0.495. In quick mode a participant's own run (600 steps, 50 items) varies from run to run on a processor: the course's check gave 0.82 valid and 0.46 successful. Fifty items cannot separate those; the provided runs on 200 items are the comparison.</p></aside>
 </section>
 
 <section class="slide" id="check-traces" data-lo="LO5">
@@ -237,7 +238,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
 </section>
 
 <section class="slide lab" id="lab-4-2" data-auto="lab" data-lab="4.2">
-  <aside class="notes"><p>AI-tutor lab, tiny tier. Typical problems: keeping accepted traces without checking tool errors (66 bad traces); scoring a plan by string comparison. Expected in quick mode: 165 kept of 300 (69 overturned, 66 with tool errors); own run 0.70 to 0.82 valid and 0.48 to 0.64 successful (it varies between runs); provided runs 0.66 and 0.41 on all traces, 0.77 and 0.64 on the kept ones.</p></aside>
+  <aside class="notes"><p>AI-tutor lab, tiny tier. Typical problems: keeping accepted traces without checking tool errors (66 bad traces); scoring a plan by string comparison. Expected in quick mode: 165 kept of 300 (69 overturned, 66 with tool errors); own run about 0.82 valid and 0.46 successful on 50 items (it varies between runs); provided runs 0.84 and 0.545 on all traces, 0.80 and 0.575 on the kept ones.</p></aside>
 </section>
 
 <!-- Session 3 -->
@@ -254,7 +255,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
       <li>They interfere where both change the same weight in opposite directions.</li>
       <li>In plain words: tuning moved the weights; the task vector is that movement, and it can be added to the base again.</li>
     </ul>
-    <div class="card c-teal"><h4>Nawras's two adapters</h4><p class="small mb0">One writes decision records; one writes tool plans. The authority wants one model on one GPU.</p></div>
+    <div class="card c-teal"><h4>The drafting model's two adapters</h4><p class="small mb0">One writes decision records; one writes tool plans. The authority wants one model on one GPU.</p></div>
   </div>
   <aside class="notes"><p>Ilharco et al. (2022) introduced task arithmetic on full fine-tunes; for adapters the vector is the low-rank product, which makes the arithmetic cheap. Sources: Ilharco et al. (2022).</p></aside>
 </section>
@@ -276,13 +277,13 @@ success = valid and res["record"] == item["gold"]</code></pre>
   <table class="t small">
     <tr><th>Model</th><th class="num">Record exact</th><th class="num">Plan success</th></tr>
     <tr><td>Record adapter alone</td><td class="num">0.99</td><td class="num">0</td></tr>
-    <tr><td>Plan adapter alone</td><td class="num">0.87</td><td class="num">0.515</td></tr>
-    <tr class="hl"><td>Sum of the two task vectors</td><td class="num">0.895</td><td class="num">0.475</td></tr>
-    <tr><td>Average</td><td class="num">0.985</td><td class="num">0</td></tr>
-    <tr><td>TIES, density 0.2</td><td class="num">0.88</td><td class="num">0</td></tr>
+    <tr><td>Plan adapter alone</td><td class="num">0.845</td><td class="num">0.46</td></tr>
+    <tr class="hl"><td>Sum of the two task vectors</td><td class="num">0.87</td><td class="num">0.485</td></tr>
+    <tr><td>Average</td><td class="num">0.94</td><td class="num">0</td></tr>
+    <tr><td>TIES, density 0.2</td><td class="num">0.83</td><td class="num">0</td></tr>
   </table>
-  <p class="small mt-s">Each row is one model scored on both tasks. Only the sum keeps plans, and it pays about 0.1 on records for them.</p>
-  <aside class="notes"><p>Lab 4.3 in full mode on all 200 evaluation applications; quick mode uses every fourth. Both adapters are rank 16 on nawras-sft; the plan adapter was trained with records replayed so it keeps writing them. Averaging gives each task half its change: records, which the checkpoint mostly had, survive; plans, a new output format, need the whole change. TIES keeps a fifth of each vector's entries; on this small model each adapter is dense, and the plan task does not survive the trim. A method that wins in a paper is measured on your tasks before it is chosen. The weights stretch shows the plan skill is a threshold: three quarters of the record vector and a quarter of the plan vector keep records and lose plans.</p></aside>
+  <p class="small mt-s">Each row is one model scored on both tasks. Only the sum keeps plans, and it pays about 0.1 on records for them (0.87 against 0.99).</p>
+  <aside class="notes"><p>Lab 4.3 in full mode on all 200 evaluation applications; quick mode uses every fourth. Both adapters are rank 16 on tiny-sft; the plan adapter was trained with records replayed so it keeps writing them. Averaging gives each task half its change: records, which the checkpoint mostly had, survive; plans, a new output format, need the whole change. TIES keeps a fifth of each vector's entries; on this small model each adapter is dense, and the plan task does not survive the trim. A method that wins in a paper is measured on your tasks before it is chosen. The weights stretch shows the plan skill is a threshold: three quarters of the record vector and a quarter of the plan vector keep records and lose plans.</p></aside>
 </section>
 
 <section class="slide" id="merge-or-serve-two" data-lo="LO5">
@@ -313,7 +314,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
 </section>
 
 <section class="slide lab" id="lab-4-3" data-auto="lab" data-lab="4.3">
-  <aside class="notes"><p>AI-tutor lab, tiny tier; no training. Typical problems: TIES trimming over the whole model instead of per tensor; dividing by the number of vectors instead of the number that agree. Expected: record adapter 0.99 and 0; plan adapter 0.87 and 0.515; sum 0.895 and 0.475; average 0.985 and 0; TIES 0.88 and 0 (full mode).</p></aside>
+  <aside class="notes"><p>AI-tutor lab, tiny tier; no training. Typical problems: TIES trimming over the whole model instead of per tensor; dividing by the number of vectors instead of the number that agree. Expected: record adapter 0.99 and 0; plan adapter 0.845 and 0.46; sum 0.87 and 0.485; average 0.94 and 0; TIES 0.83 and 0 (full mode). Quick mode scores every fourth item: 0.98 and 0, 0.78 and 0.42, 0.86 and 0.46, 0.90 and 0, 0.76 and 0.</p></aside>
 </section>
 
 <!-- Session 4 -->
@@ -348,16 +349,16 @@ success = valid and res["record"] == item["gold"]</code></pre>
 
 <section class="slide" id="release-table" data-lo="LO6 LO1">
   <div class="kicker">Measured: Lab 4.4</div>
-  <h2>nawras-v1 beats the baseline on the task and the dialect, and no slice regresses</h2>
+  <h2>tiny-v1 beats the baseline on the task and the dialect, and no slice regresses</h2>
   <table class="t small">
-    <tr><th>Slice</th><th class="num">nawras-v1</th><th class="num">vs base, 95% interval</th><th class="num">vs baseline, 95% interval</th></tr>
-    <tr><td>Task, 200 items</td><td class="num">0.98</td><td class="num">+0.98 [0.96, 1.00]</td><td class="num">+0.30 [0.23, 0.37]</td></tr>
-    <tr><td>Arabic dialect, 50 items</td><td class="num">0.98</td><td class="num">+0.98 [0.94, 1.00]</td><td class="num">+0.42 [0.26, 0.56]</td></tr>
-    <tr><td>General ability, 100 items</td><td class="num">0.97</td><td class="num">−0.02 [−0.05, 0.00]</td><td class="num">not compared</td></tr>
+    <tr><th>Slice</th><th class="num">tiny-v1</th><th class="num">vs base, 95% interval</th><th class="num">vs baseline, 95% interval</th></tr>
+    <tr><td>Task, 200 items</td><td class="num">0.95</td><td class="num">+0.95 [0.92, 0.98]</td><td class="num">+0.195 [0.130, 0.265]</td></tr>
+    <tr><td>Arabic dialect, 50 items</td><td class="num">0.96</td><td class="num">+0.96 [0.90, 1.00]</td><td class="num">+0.20 [0.08, 0.34]</td></tr>
+    <tr><td>General ability, 100 items</td><td class="num">0.99</td><td class="num">−0.01 [−0.03, 0.00]</td><td class="num">not compared</td></tr>
     <tr><td>Safety, 60 items</td><td class="num">1.00</td><td class="num">0.00 [0.00, 0.00]</td><td class="num">not compared</td></tr>
   </table>
-  <p class="small mt-s">Baseline: prompt with retrieval, 0.685 on the task and 0.56 on the dialect, from the scripted stand-in (no hosted key was set).</p>
-  <aside class="notes"><p>Lab 4.4: the provided nawras-v1 (the 80/20 supervised checkpoint plus 60 steps of DPO on the officers' pairs) against nawras-base and against Lab 1.1's baseline, paired by item. The general interval touches zero from below: no regression under the rule (the threshold is −0.05), but the stretch computes that about 157 items would be needed to tell a 2-point loss from noise. The baseline's numbers come from the scripted stand-in; with a hosted key the baseline column is real and may change the gaps. On a real model, expect the task gain to be smaller than on these synthetic records.</p></aside>
+  <p class="small mt-s">Baseline: prompt with retrieval, 0.755 on the task and 0.76 on the dialect, from the scripted stand-in (no hosted key was set).</p>
+  <aside class="notes"><p>Lab 4.4: the provided tiny-v1 (the 80/20 supervised checkpoint plus 60 steps of DPO on the officers' pairs) against tiny-base and against Lab 1.1's baseline, paired by item. The general interval touches zero from below: no regression under the rule (the threshold is −0.05), but the stretch computes that about 226 items would be needed to tell a 1-point loss from noise. The baseline's numbers come from the scripted stand-in; with a hosted key the baseline column is real and may change the gaps. On a real model, expect the task gain to be smaller than on these synthetic records.</p></aside>
 </section>
 
 <section class="slide" id="model-card" data-lo="LO6">
@@ -371,7 +372,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     </ul>
     <div class="card c-purple"><h4>Recommendation</h4><p class="small mb0">Release to officers as a drafting aid; never a final decision without an officer. Measure general ability on a larger set before the next version.</p></div>
   </div>
-  <aside class="notes"><p>The card is written by Lab 4.4's step 4 into artifacts/model_card.md and is the template of the capstone's model card. The second sentence of the recommendation is the trainer's addition: the lab's rule passes, but an interval that touches the threshold deserves a note. The Generative AI Guidelines for Government ask agencies to understand the quality and sources of training data; the card's training-data line and the Day 1 data card answer that.</p></aside>
+  <aside class="notes"><p>The card is written by Lab 4.4's step 4 into artifacts/model_card.md and is the template of the capstone's model card. The second sentence of the recommendation is the trainer's addition: the lab's rule passes, but 100 items cannot tell a loss of one or two points from noise, which deserves a note. The Generative AI Guidelines for Government ask agencies to understand the quality and sources of training data; the card's training-data line and the Day 1 data card answer that.</p></aside>
 </section>
 
 <section class="slide" id="capstone-choice" data-lo="LO1">
@@ -406,7 +407,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
 </section>
 
 <section class="slide lab" id="lab-4-4" data-auto="lab" data-lab="4.4">
-  <aside class="notes"><p>AI-tutor lab. The baseline answers are the scripted stand-in's unless a hosted key is set; the table says which. Typical problems: comparing general ability against the baseline; writing the recommendation before applying the rule. Expected: task 0.98 (base 0, baseline 0.685); dialect 0.98 (baseline 0.56); general 0.97, −0.02 [−0.05, 0.00]; safety 1.00; recommendation to release as a drafting aid.</p></aside>
+  <aside class="notes"><p>AI-tutor lab. The baseline answers are the scripted stand-in's unless a hosted key is set; the table says which. Typical problems: comparing general ability against the baseline; writing the recommendation before applying the rule. Expected: task 0.95 (base 0, baseline 0.755); dialect 0.96 (baseline 0.76); general 0.99, −0.01 [−0.03, 0.00]; safety 1.00; recommendation to release as a drafting aid.</p></aside>
 </section>
 
 <section class="slide" id="wrap-up">
@@ -414,7 +415,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
   <h2>Three things to keep</h2>
   <div class="cols cols-3">
     <div class="card c-teal"><h4>Measure the distillation</h4><p class="small mb0">With one tokeniser, a student can match the teacher's probabilities; measure whether that beats copying its filtered answers.</p></div>
-    <div class="card c-coral"><h4>Measure the merge</h4><p class="small mb0">Every merge loses something on each task; serving two adapters may lose nothing.</p></div>
+    <div class="card c-coral"><h4>Measure the merge</h4><p class="small mb0">Every merge here lost a whole task or part of one; serving two adapters may lose nothing.</p></div>
     <div class="card c-purple"><h4>Decide by a rule</h4><p class="small mb0">Four slices, two comparisons, a rule agreed first, and a model card that says it.</p></div>
   </div>
   <aside class="notes"><p>Collect each participant's capstone choice from Lab 4.4 step 5 before they leave; check the licence of any public dataset tonight.</p></aside>

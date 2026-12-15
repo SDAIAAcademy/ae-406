@@ -74,8 +74,7 @@
     kl = (t.exp() * (t - s)).sum(-1)                # KL(teacher || student)
     return (kl * keep).sum() / keep.sum() * temperature ** 2</code></pre>
   <p class="small">The prompt positions are skipped, as in supervised tuning. The loss is zero only when the student's softened distribution equals the teacher's at every answer token.</p>
-  <p class="small">The direction matters. KL(teacher ‖ student) makes the student spread over every token the teacher allows; the reverse direction makes it settle on the teacher's main choice. On-policy methods often use the reverse, or a mix of the two.</p>
-  <aside class="notes"><p>The teacher runs in inference mode on the same batch; only the student learns. KL(teacher ‖ student) is zero only when the two distributions match at every answer position. Lab 4.1 step 3 asks participants to write this function and check it against post.py. A fifth of each batch still replays general instructions with the plain next-token loss. Agarwal et al. (2024) treat the direction as a setting: their generalised Jensen-Shannon divergence moves between the forward and the reverse KL.</p></aside>
+  <aside class="notes"><p>The teacher runs in inference mode on the same batch; only the student learns. KL(teacher ‖ student) is zero only when the two distributions match at every answer position. Lab 4.1 step 3 asks participants to write this function and check it against post.py. A fifth of each batch still replays general instructions with the plain next-token loss.</p></aside>
 </section>
 
 <section class="slide" id="shared-tokeniser" data-lo="LO5">
@@ -116,9 +115,10 @@
     <li>Off-policy, the student only sees the teacher's paths, never its own mistakes.</li>
     <li>On-policy, it learns what to do after its own errors.</li>
     <li>The cost: a generation step for every batch.</li>
+    <li>The direction of the KL matters. KL(teacher ‖ student), as in Lab 4.1, spreads the student over every token the teacher allows; the reverse makes it settle on the teacher's main choice.</li>
     <li>In one line: practise on your own attempts, with a teacher correcting each step.</li>
   </ul>
-  <aside class="notes"><p>Agarwal et al. (2024) call this generalised knowledge distillation (GKD) and report gains over off-policy distillation on summarisation, translation and arithmetic reasoning. The mismatch it fixes is called exposure bias: at inference the student continues from its own tokens, which it never trained on. Lab 4.1's stretch runs a few steps with half the batches on-policy and compares the time per step; the measured cost is the generation.</p></aside>
+  <aside class="notes"><p>Agarwal et al. (2024) call this generalised knowledge distillation (GKD) and report gains over off-policy distillation on summarisation, translation and arithmetic reasoning. The mismatch it fixes is called exposure bias: at inference the student continues from its own tokens, which it never trained on. Lab 4.1's stretch runs a few steps with half the batches on-policy and compares the time per step; the measured cost is the generation. Agarwal et al. treat the direction of the divergence as a setting: their generalised Jensen-Shannon divergence moves between the forward and the reverse KL, and on-policy runs often lean to the reverse.</p></aside>
 </section>
 
 <section class="slide" id="student-teacher" data-lo="LO5">

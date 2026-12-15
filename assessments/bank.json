@@ -39,9 +39,9 @@
       "prompt": "A hosted model with retrieval costs 31 SAR per month at 40,000 requests; a tuned small model on a processor server costs 432 SAR per month. Which fact would justify the tuned model anyway?",
       "options": [
         "The tuned model was cheaper to train than expected",
-        "The hosted model answers in English as well",
+        "The hosted model also answers in English, which the permit office does not need",
         "The tuned model's latency is lower on a laptop",
-        "Applications contain personal data that may not leave the authority's systems"
+        "Applications hold personal data that must stay on the authority's systems"
       ],
       "correct": [
         3
@@ -99,8 +99,8 @@
       "prompt": "A candidate base model is published under a research-only licence. The authority charges fees for permits. What is the first consequence for the project?",
       "options": [
         "None, because the weights are public",
-        "It can be used if it is only tuned with adapters",
-        "It cannot be the deployed base; choose a model whose licence allows the use",
+        "It can be used if it is tuned only with adapters, so its weights never change",
+        "It cannot be the deployed base; choose a model licensed for this use",
         "It can be used if officers review every output"
       ],
       "correct": [
@@ -131,7 +131,7 @@
         "Keep them and credit the source",
         "Drop them before mixing and record why in the data card",
         "Keep them only in the adapter, not in the base",
-        "Keep them if they are under 10% of the mixture"
+        "Keep them if they make up less than 10% of the final mixture of sources"
       ],
       "correct": [
         1
@@ -188,7 +188,7 @@
       "type": "single",
       "prompt": "A teacher labels a Gulf-dialect request for a month-long kiosk as 14 days with the 14-day fee. Which filter removes it?",
       "options": [
-        "A rule check on the schema and the fee table",
+        "A rule check of the record against the schema and the fee table",
         "A near-duplicate filter",
         "A grader that compares the record with the application",
         "A leakage check against the evaluation set"
@@ -246,7 +246,7 @@
       "options": [
         "Keep them; more data is better",
         "Relabel or drop them, and record the rule change in the data card",
-        "Keep them and rely on preference tuning to fix it later",
+        "Keep them and rely on preference tuning to correct the decision later",
         "Move them to the evaluation set"
       ],
       "correct": [
@@ -304,7 +304,7 @@
       "type": "single",
       "prompt": "Switching a run from full tuning to a LoRA adapter mainly reduces which memory?",
       "options": [
-        "The frozen base weights",
+        "The memory that holds the frozen base weights",
         "The gradients and optimiser state",
         "The activations",
         "The tokeniser's vocabulary"
@@ -424,9 +424,9 @@
       "type": "single",
       "prompt": "A reinforcement learning run's reward rises from 0.75 to 0.95 while exact records on held-out items fall. What is happening?",
       "options": [
-        "The model is learning; the held-out set is noisy",
+        "The model is still learning, and the held-out set is simply too noisy to show it",
         "The learning rate is too small",
-        "The reward is being hacked: it no longer measures what the office wants",
+        "The policy is exploiting the reward, which no longer tracks the task",
         "The model is overfitting the held-out items"
       ],
       "correct": [
@@ -456,7 +456,7 @@
       "options": [
         "The answers are decoded greedily, so each group's answers are identical",
         "The KL penalty is 0.1",
-        "There are only 8 prompts per step",
+        "There are only 8 prompts in each step, too few for an advantage to appear",
         "The learning rate is 5e-5"
       ],
       "correct": [
@@ -604,7 +604,7 @@
       "type": "single",
       "prompt": "The serving engine can load several adapters on one base and pick one per request. The two tasks never appear in the same request. Merge or serve both?",
       "options": [
-        "Merge, since one set of weights is always better",
+        "Merge, since one set of weights is always better to serve",
         "Serve both adapters: each task keeps its full score",
         "Retrain one model on both tasks first",
         "Merge with TIES, which loses nothing"
@@ -636,8 +636,8 @@
       "options": [
         "A regression of 3 points",
         "No change",
-        "Nothing, because the slice is small",
-        "No clear change on 60 items, with the interval, and a larger slice before release"
+        "Nothing, because a slice of 60 items is too small to say anything useful",
+        "No clear change on 60 items: report the interval, test a larger slice"
       ],
       "correct": [
         3
@@ -664,9 +664,9 @@
       "type": "single",
       "prompt": "Why compare a tuned model with its base item by item rather than as two separate accuracies?",
       "options": [
-        "Each item's difficulty cancels in the difference, so the interval is narrower",
+        "Item difficulty cancels in the paired difference, so the interval narrows",
         "It makes the tuned model look better",
-        "Separate accuracies cannot be computed",
+        "Two separate accuracies cannot be computed when both models share one item set",
         "It removes the need for an interval"
       ],
       "correct": [
@@ -694,9 +694,9 @@
       "type": "single",
       "prompt": "Why is general ability compared with the base model but not with the hosted prompting baseline?",
       "options": [
-        "The baseline cannot answer general questions",
+        "The hosted baseline cannot answer general questions outside the permit domain",
         "General ability does not matter for permits",
-        "The base isolates what tuning changed; the baseline is a different model",
+        "The base isolates what tuning changed; the baseline is another model",
         "The baseline is too expensive to run"
       ],
       "correct": [
@@ -725,7 +725,7 @@
       "prompt": "The release rule forbids any slice whose interval against the base lies wholly below -0.05. The task beats the baseline clearly; general ability is -0.09 [-0.15, -0.06]. What is the decision?",
       "options": [
         "Release, since the task gain is clear",
-        "Release if the average of the slices is positive",
+        "Release if the average across all slices, task included, is positive",
         "Do not release: general ability regresses beyond the threshold",
         "Relax the threshold to -0.10 and release"
       ],

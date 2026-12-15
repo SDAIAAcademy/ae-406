@@ -9,8 +9,8 @@
 # Day 2 · Session 2 (How much data: learning curves for tuning) · 25 min.
 #
 # The office can pay officers to label more permit records. Before it does, you measure how the score grows with the
-# records you already have. The provided runs tune the same adapter recipe on nested subsets of the labelled records
-# and score each on the validation set. You fit the curve, predict how many records the target needs and what they
+# records you already have. The provided runs fully tune the same checkpoint with the same recipe on nested subsets
+# of the labelled records and score each on the validation set. You fit the curve, predict how many records the target needs and what they
 # cost, and read the curve by language to decide which records to buy.
 #
 # **Reference state.** The provided runs in `runs/curves/` (one JSON file per subset). Nothing trains in this lab.
@@ -43,10 +43,10 @@ import permits as E
 # %% [markdown]
 # ## 1 · The runs (3')
 #
-# Every run fully tuned the continued pre-training checkpoint of Lab 2.1 with the same learning rate and batch, for
-# three passes over its data (at least 200 steps). Only the number of labelled records changed, plus a quarter as
-# many general instructions. Each subset contains the smaller ones. The stale turtle-beach labels from Day 1 were
-# removed first.
+# Every run fully tuned the continued pre-training checkpoint of Lab 2.1 with Lab 2.1's recipe: learning rate 2e-3,
+# batch 16, and the same number of passes over its data as Lab 2.1's run (25.6 passes: 200, 600 and 1,800 steps).
+# Only the number of labelled records changed, plus a quarter as many general instructions. Each subset contains the
+# smaller ones. The stale turtle-beach labels from Day 1 were removed first.
 
 # %%
 RUNS = {p.stem: E.read_json(p) for p in sorted((E.RUNS / "curves").glob("n*.json"))}
@@ -130,6 +130,15 @@ try:
 except NotImplementedError:
     plan = E.reference("d2_2")["plan"]
 print(plan)
+print("the line at each size:", {r["records"]: round(a + b * float(np.log10(r["records"])), 2) for r in rows},
+      "| measured:", {r["records"]: r["exact"] for r in rows})
+
+# %% [markdown]
+# 🔍 **Look at** the line next to the points. The score jumps between 100 and 300 records and then flattens near
+# the ceiling of 1.0, so the line is too low at 300 records and above 1.0 at 900. The target lies inside the measured
+# range: read the points as well as the line. The recipe matters as much as the records. In version 2027.2.1 these
+# runs used 1e-3 and three passes; they scored 0.19, 0.36 and 0.41, and the line asked for about 98,000 records.
+# Before you buy labels from a curve, check that its runs were trained to the end.
 
 # %% [markdown]
 # ## 5 · Which records to buy (5')
@@ -145,12 +154,18 @@ if MIX:
              {"run": "Gulf raised", "records": MIX["records"], "Gulf share": round(MIX["by_lang_records"]["gulf"] / MIX["records"], 2),
               "val exact": MIX["val_exact"], **MIX["val_by_lang"]}])
     print("paired, Gulf raised minus natural, 100 items:", E.paired_bootstrap(same["per_item"], MIX["per_item"]))
-# The slice still rising between the two largest subsets is where new labels pay; if none rises, more of the same
-# records will not reach the target.
+# A language below the target that still rises between the two largest subsets is where new labels pay. When every
+# language meets the target, buy none for it; when none below it still rises, more of the same records will not help.
 gain = {L: round(CURVE[-1]["val_by_lang"][L] - CURVE[-2]["val_by_lang"][L], 3) for L in ("en", "msa", "gulf")}
-best = max(gain, key=gain.get)
-decision = {"fit": [round(a, 3), round(b, 3)], **plan, "gain_by_language_last_step": gain,
-            "buy": f"{best} records first" if gain[best] > 0.05 else "no slice still rises: change the recipe or the model first"}
+below = {L: v for L, v in CURVE[-1]["val_by_lang"].items() if v < TARGET}
+rising = [L for L in below if gain[L] > 0.05]
+if not below:
+    buy = "none for this target: every language meets it at the largest subset"
+elif rising:
+    buy = f"{min(rising, key=below.get)} records first"
+else:
+    buy = "no language below the target still rises: change the recipe or the model first"
+decision = {"fit": [round(a, 3), round(b, 3)], **plan, "gain_by_language_last_step": gain, "buy": buy}
 print(decision)
 E.write_jsonl(E.ARTIFACTS / "d2_2_curve.jsonl", [decision])
 

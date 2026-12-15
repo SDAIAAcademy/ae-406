@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-406",
   "code": "AE-406",
-  "version": "2027.2.1",
+  "version": "2027.2.2",
   "lang": "en",
   "title": {
     "en": "Post-Training Open Models on Domain Data",

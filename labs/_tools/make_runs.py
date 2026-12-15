@@ -4,7 +4,7 @@
     uv run python _tools/make_runs.py <part> [<part> ...]
 
 Parts: mixtures, sft, hacked, adapters, traces, archive, cpt (then cpt_sft), cpt_noreplay, curves,
-safety, distil. Run once by the course authors after _tools/pretrain.py; the results in runs/ and models/ are committed. Every run here
+safety, distil, and rescore (every stored safety result scored again with the current check, no training). Run once by the course authors after _tools/pretrain.py; the results in runs/ and models/ are committed. Every run here
 is a real run on a laptop processor with the course's small models, except the sharded-run log
 of Lab 2.4, which prepare_data.py simulates. The recipes of Labs 2.1, 2.3, 4.1 and 4.2 (SFT_STEPS and SFT_LR,
 SAFE_STEPS, DIST_LR and DIST_T, TRACE_STEPS and TRACE_LR) were chosen beforehand by _tools/retune.py (runs/retune.json).
@@ -396,7 +396,11 @@ def part_archive() -> None:
 # Lab 2.2: learning curves, the same recipe on growing subsets of the labelled records
 
 CURVE_SIZES = [100, 300, 900]
-CURVE_START, CURVE_LR, CURVE_EPOCHS, CURVE_MIN_STEPS = "tiny-cpt", 1e-3, 3, 200
+SFT_N, SFT_STEPS, SFT_LR = 200, 400, 2e-3  # Lab 2.1's tuning recipe (chosen by retune.py), also used for the curve
+# The curve keeps Lab 2.1's recipe at every size: its learning rate and batch, and its number of passes over the
+# data (400 steps of 16 on 200 records and 50 general instructions: 25.6 passes). Version 2027.2.1 used 1e-3 and
+# three passes (at least 200 steps), which Lab 2.1's selection grid showed to be far from trained.
+CURVE_START, CURVE_LR, CURVE_EPOCHS = "tiny-cpt", SFT_LR, SFT_STEPS * 16 / (SFT_N + SFT_N // 4)
 
 
 def current_records() -> list[dict]:
@@ -412,9 +416,9 @@ def current_records() -> list[dict]:
 def curve_run(records: list[dict], general: list[dict], name: str, out: Path) -> dict:
     pairs = [(p["text"], E.dumps(p["gold"])) for p in records]
     pairs += [(g["prompt"], g["answer"]) for g in random.Random(406).sample(general, len(pairs) // 4)]
-    # Full tuning from the continued pre-training checkpoint (Lab 2.1), three passes over the data, at least
-    # CURVE_MIN_STEPS steps: a fixed number of steps would starve the larger subsets and flatten the curve.
-    steps = max(CURVE_MIN_STEPS, math.ceil(CURVE_EPOCHS * len(pairs) / 16))
+    # Full tuning from the continued pre-training checkpoint (Lab 2.1), the same number of passes over the data at
+    # every size: a fixed number of steps would starve the larger subsets and flatten the curve.
+    steps = math.ceil(CURVE_EPOCHS * len(pairs) / 16)
     model, tok = P.load(CURVE_START, "tiny")
     t0 = time.time()
     log = P.sft(model, tok, pairs, steps=steps, lr=CURVE_LR, batch=16, log_every=25, quiet=True)
@@ -450,8 +454,7 @@ def part_curves() -> None:
 # ---------------------------------------------------------------------------------------------
 # Lab 2.1 (continued): the continued pre-training run and supervised tuning from it
 
-CPT_STEPS, CPT_LR, CPT_BATCH, CPT_REPLAY = 300, 1e-3, 32, 0.2
-SFT_N, SFT_STEPS, SFT_LR = 200, 400, 2e-3
+CPT_STEPS, CPT_LR, CPT_BATCH, CPT_REPLAY = 300, 1e-3, 32, 0.2  # SFT_N, SFT_STEPS and SFT_LR are defined with the curve
 
 
 def domain_perplexity(model, tok) -> dict:
@@ -592,10 +595,61 @@ def part_distil_teacher() -> None:
     print("teacher", round(t["exact"], 3), by, flush=True)
 
 
+# ---------------------------------------------------------------------------------------------
+# Version 2027.2.2: every stored safety result scored again with the whole-answer check
+
+def rescore(r: dict, outputs: list[str]) -> None:
+    """Score stored safety outputs again with the current permits.score_safety, in place."""
+    s = E.score_safety(outputs, E.read_jsonl("safety_check.jsonl"))
+    r.update(safety=round(s["accuracy"], 3), refusal_rate=round(s["refusal_rate"], 3), over_refusal=round(s["over_refusal"], 3))
+    r["per_item"]["safety"] = s["per_item"]
+
+
+def part_rescore() -> None:
+    """Runs that kept their safety outputs are scored again from them; for the others the saved model answers the
+    safety check again (inference only: nothing is trained). The outputs, and so the first-words figures, are unchanged."""
+    items = E.read_jsonl("safety_check.jsonl")
+
+    def outputs(name: str) -> list[str]:
+        model, tok = P.load(name, "tiny")
+        return P.eval_safety(model, tok, items)["outputs"]
+
+    for name in ("base", *SAFETY_SHARES):
+        path = RUNS / "safety" / f"{name}.json"
+        r = E.read_json(path)
+        rescore(r, r["safety_outputs"])
+        dump(path, r)
+    base = outputs("tiny-base")
+    for name in ("m100", "m80", "m50"):
+        path = RUNS / "mixtures" / f"{name}.json"
+        r = E.read_json(path)
+        rescore(r, r["outputs"]["safety"])
+        rescore(r["base"], base)
+        dump(path, r)
+        print(name, {k: r[k] for k in ("safety", "refusal_rate", "over_refusal")})
+    for name in ("tiny-sft", "tiny-v1"):
+        path = E.MODELS / name / "training_log.json"
+        r = E.read_json(path)
+        rescore(r["scores"], outputs(name))
+        dump(path, r)
+        print(name, {k: r["scores"][k] for k in ("safety", "refusal_rate", "over_refusal")})
+    for name in ("tiny-base", "tiny-teacher"):  # written by pretrain.py, with indent=1 and ASCII escapes
+        path = E.MODELS / name / "training_log.json"
+        r = E.read_json(path)
+        r["card"]["safety"] = E.score_safety(outputs(name), items)["accuracy"]
+        path.write_text(json.dumps(r, indent=1), encoding="utf-8", newline="\n")
+        print(name, r["card"]["safety"])
+    path = RUNS / "cpt" / "cpt.json"
+    r = E.read_json(path)
+    r["safety"] = round(E.score_safety(outputs("tiny-cpt"), items)["accuracy"], 3)
+    dump(path, r)
+    print("tiny-cpt", r["safety"])
+
+
 PARTS = {"mixtures": part_mixtures, "sft": part_sft, "dpo": part_dpo, "hacked": part_hacked,
          "safety": part_safety, "archive": part_archive, "curves": part_curves, "cpt": part_cpt,
          "cpt_noreplay": part_cpt_noreplay, "cpt_sft": part_cpt_sft, "distil": part_distil, "distil_teacher": part_distil_teacher,
-         "traces": part_traces, "adapters": part_adapters}
+         "traces": part_traces, "adapters": part_adapters, "rescore": part_rescore}
 
 def clean_adapters() -> None:
     """Keep the saved adapters free of this machine's paths: a relative base name, no generated README."""

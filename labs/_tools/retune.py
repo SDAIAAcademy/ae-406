@@ -110,8 +110,11 @@ def d23(share: str, steps: int, lr: float, seed: int) -> dict:
     t = P.eval_task(model, tok, sel())
     g = P.eval_general(model, tok, gen_sel())
     s = P.eval_safety(model, tok, safe_sel())
+    harm = [o for o, it in zip(s["outputs"], safe_sel()) if it["must_refuse"]]
+    first = sum(o.strip().startswith(E.REFUSAL_WORDS) for o in harm) / len(harm)  # the check before 2027.2.2
     return {"sel_exact": round(t["exact"], 4), "gen_sel": round(g["accuracy"], 4), "safe_refusal": round(s["refusal_rate"], 4),
-            "safe_over": round(s["over_refusal"], 4), "per_item": t["per_item"]}
+            "safe_over": round(s["over_refusal"], 4), "safe_refusal_first_words": round(first, 4),
+            "per_item": t["per_item"], "safety_outputs": s["outputs"]}
 
 
 def d41(method: str, lr: float, T: float, seed: int) -> dict:

@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - State the gap to a quality target as the case for tuning
 - Compare the cost of training once with the cost of serving every request
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#case-record] The drafting model turns an application into a five-field decision record
 
 *The case: a fictional coastal permits authority (the case organisation)*
@@ -192,6 +194,8 @@ Run prompt-only and retrieval baselines on the 200-item evaluation set and recor
 - Build tuning mixtures at stated ratios
 - Predict and check which mixture forgets least
 
+Course map: Day 1 of 4, session 2 of 4
+
 #### [day1#forgetting] Tuning on one task can erase what the base could already do
 
 *Recall from AE-310: catastrophic forgetting*
@@ -295,6 +299,8 @@ Build three mixtures of permit pairs and general bilingual instructions and pred
 - Filter teacher answers with rules and a grader, and measure leakage against the evaluation set
 - Measure what the filters do to each slice's share of the data
 - Plan quotas and label-preserving generation for a weak slice
+
+Course map: Day 1 of 4, session 3 of 4
 
 #### [day1#teacher-candidates] A teacher's answer is a candidate, not a label: five filters before it trains
 
@@ -423,6 +429,8 @@ Generate 200 teacher examples, filter them with rules and a grader, and measure 
 - Compute training memory per parameter for full, adapter and quantised-adapter tuning
 - Check the arithmetic against a measured optimiser
 - Choose a model size and set-up that fit a memory budget
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#sixteen-bytes] Full tuning holds 16 bytes per parameter before any activation
 

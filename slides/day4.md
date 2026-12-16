@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Compare token-level with sequence-level distillation at the same data and steps
 - Choose a distillation method from the tokeniser, the budget and the student's errors
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#recap-sequence] AE-310 distilled answers: the student copies the token the teacher wrote
 
 *Recap from AE-310*
@@ -196,6 +198,8 @@ Write the token-level loss, run a short distillation, and compare provided token
 - Tune a model on the successful traces
 - Score plans by running them with the tools
 
+Course map: Day 4 of 4, session 2 of 4
+
 #### [day4#traces] The pilot agent left 300 plans; each is a tool-call sequence with an outcome
 
 *Agent traces*
@@ -289,6 +293,8 @@ Filter 300 permit-agent traces by outcome and tool-call validity and tune on the
 - Merge two task vectors by averaging and by TIES
 - Measure interference against the separate adapters
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#task-vectors] An adapter is a change to the base; changes can be added
 
 *Task vectors*
@@ -367,6 +373,8 @@ Merge two provided task adapters by two methods and score each merged model on b
 - Run task, general, safety and dialect slices on an adapted model
 - Apply a release rule agreed before the evaluation
 - Write a model card with a release recommendation
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#four-slices] Four slices, two comparisons
 

@@ -69,6 +69,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - State the gap to a quality target as the case for tuning
 - Compare the cost of training once with the cost of serving every request
 
+Course map: Day 1 of 4, session 1 of 4
+
 #### [day1#case-record] The drafting model turns an application into a five-field decision record
 
 *The case: a fictional coastal permits authority (the case organisation)*
@@ -208,6 +210,8 @@ Run prompt-only and retrieval baselines on the 200-item evaluation set and recor
 - Build tuning mixtures at stated ratios
 - Predict and check which mixture forgets least
 
+Course map: Day 1 of 4, session 2 of 4
+
 #### [day1#forgetting] Tuning on one task can erase what the base could already do
 
 *Recall from AE-310: catastrophic forgetting*
@@ -311,6 +315,8 @@ Build three mixtures of permit pairs and general bilingual instructions and pred
 - Filter teacher answers with rules and a grader, and measure leakage against the evaluation set
 - Measure what the filters do to each slice's share of the data
 - Plan quotas and label-preserving generation for a weak slice
+
+Course map: Day 1 of 4, session 3 of 4
 
 #### [day1#teacher-candidates] A teacher's answer is a candidate, not a label: five filters before it trains
 
@@ -439,6 +445,8 @@ Generate 200 teacher examples, filter them with rules and a grader, and measure 
 - Compute training memory per parameter for full, adapter and quantised-adapter tuning
 - Check the arithmetic against a measured optimiser
 - Choose a model size and set-up that fit a memory budget
+
+Course map: Day 1 of 4, session 4 of 4
 
 #### [day1#sixteen-bytes] Full tuning holds 16 bytes per parameter before any activation
 
@@ -633,6 +641,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Run continued pre-training with a re-warmed schedule and general replay
 - Decide from tuned results whether reading the domain pays
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#recap-310] AE-310 tuned on labelled pairs; this session reads unlabelled text first
 
 *Recap from AE-310*
@@ -786,6 +796,8 @@ Measure perplexity on domain and general text, continue pre-training on an archi
 - Fit the score against the logarithm of the data and predict the records a target needs
 - Choose which records to label from the curve by language
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#labelling-cost] How many labelled records does the target need?
 
 *The question*
@@ -901,6 +913,8 @@ Fit a learning curve from provided runs on growing subsets, predict the records 
 - Measure lost refusals and over-refusals after tuning
 - Compare mixtures with different shares of safety examples and harmless look-alikes
 - Choose the smallest safety share that meets both floors, and record it with its evidence
+
+Course map: Day 2 of 4, session 3 of 4
 
 #### [day2#benign-erodes] Tuning on harmless data can still wear away refusals
 
@@ -1024,6 +1038,8 @@ Read four provided adapters tuned with 0%, 3% and 10% safety examples, with and 
 - Explain what each kind of parallelism splits
 - Break a sharded run's step time into data, compute and communication
 - Estimate throughput and cost per thousand examples
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#anatomy-of-a-step] Data, forward, backward, communication, optimiser
 
@@ -1161,6 +1177,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Drop edits that carry no preference
 - Measure agreement between officers with kappa
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#edit-is-preference] Every saved edit says the officer preferred one record to another
 
 *Where preferences come from*
@@ -1271,6 +1289,8 @@ Build 100 chosen and rejected pairs from officer edits and measure agreement on 
 - Run preference tuning from a supervised checkpoint
 - Compare rubric win rates before and after
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#dpo-loss] DPO raises the chosen answer relative to a frozen reference, more than the rejected
 
 *Direct preference optimisation*
@@ -1371,6 +1391,8 @@ Run a short preference tuning from a provided checkpoint and compare rubric win 
 - Write a reward that code can verify
 - Run a short group-relative policy-gradient loop
 - Read reward and accuracy together
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#verifiable] When code can check the answer, the reward needs no model
 
@@ -1486,6 +1508,8 @@ Write a reward for schema validity and field accuracy and run a short reinforcem
 - Detect a reward exploit from logs and samples
 - Name the gap between what the reward checks and what is wanted
 - Repair the reward and show the exploit no longer pays
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#goodhart] A policy optimises the reward you wrote, not the one you meant
 
@@ -1639,6 +1663,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Compare token-level with sequence-level distillation at the same data and steps
 - Choose a distillation method from the tokeniser, the budget and the student's errors
 
+Course map: Day 4 of 4, session 1 of 4
+
 #### [day4#recap-sequence] AE-310 distilled answers: the student copies the token the teacher wrote
 
 *Recap from AE-310*
@@ -1782,6 +1808,8 @@ Write the token-level loss, run a short distillation, and compare provided token
 - Tune a model on the successful traces
 - Score plans by running them with the tools
 
+Course map: Day 4 of 4, session 2 of 4
+
 #### [day4#traces] The pilot agent left 300 plans; each is a tool-call sequence with an outcome
 
 *Agent traces*
@@ -1875,6 +1903,8 @@ Filter 300 permit-agent traces by outcome and tool-call validity and tune on the
 - Merge two task vectors by averaging and by TIES
 - Measure interference against the separate adapters
 
+Course map: Day 4 of 4, session 3 of 4
+
 #### [day4#task-vectors] An adapter is a change to the base; changes can be added
 
 *Task vectors*
@@ -1953,6 +1983,8 @@ Merge two provided task adapters by two methods and score each merged model on b
 - Run task, general, safety and dialect slices on an adapted model
 - Apply a release rule agreed before the evaluation
 - Write a model card with a release recommendation
+
+Course map: Day 4 of 4, session 4 of 4
 
 #### [day4#four-slices] Four slices, two comparisons
 

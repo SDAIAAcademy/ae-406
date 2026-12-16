@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Run continued pre-training with a re-warmed schedule and general replay
 - Decide from tuned results whether reading the domain pays
 
+Course map: Day 2 of 4, session 1 of 4
+
 #### [day2#recap-310] AE-310 tuned on labelled pairs; this session reads unlabelled text first
 
 *Recap from AE-310*
@@ -206,6 +208,8 @@ Measure perplexity on domain and general text, continue pre-training on an archi
 - Fit the score against the logarithm of the data and predict the records a target needs
 - Choose which records to label from the curve by language
 
+Course map: Day 2 of 4, session 2 of 4
+
 #### [day2#labelling-cost] How many labelled records does the target need?
 
 *The question*
@@ -321,6 +325,8 @@ Fit a learning curve from provided runs on growing subsets, predict the records 
 - Measure lost refusals and over-refusals after tuning
 - Compare mixtures with different shares of safety examples and harmless look-alikes
 - Choose the smallest safety share that meets both floors, and record it with its evidence
+
+Course map: Day 2 of 4, session 3 of 4
 
 #### [day2#benign-erodes] Tuning on harmless data can still wear away refusals
 
@@ -444,6 +450,8 @@ Read four provided adapters tuned with 0%, 3% and 10% safety examples, with and 
 - Explain what each kind of parallelism splits
 - Break a sharded run's step time into data, compute and communication
 - Estimate throughput and cost per thousand examples
+
+Course map: Day 2 of 4, session 4 of 4
 
 #### [day2#anatomy-of-a-step] Data, forward, backward, communication, optimiser
 

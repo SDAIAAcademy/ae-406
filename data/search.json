@@ -1,6 +1,6 @@
 {
   "v": 1,
-  "engine": "1.0.6",
+  "engine": "1.1.1",
   "build": {
     "at": "2026-12-15T20:44:44Z",
     "version": "2027.2.2",
@@ -42,7 +42,7 @@
       "n": 4,
       "session": 1,
       "title": "When post-training beats prompting and retrieval",
-      "text": "Session 1 When post-training beats prompting and retrieval Measure prompt-only and retrieval baselines field by field State the gap to a quality target as the case for tuning Compare the cost of training once with the cost of serving every request 01",
+      "text": "Session 1 When post-training beats prompting and retrieval Measure prompt-only and retrieval baselines field by field State the gap to a quality target as the case for tuning Compare the cost of training once with the cost of serving every request 01 Day 1 Data decides the result You are here Day 2 Supervised tuning at scale Day 3 Preferences and rewards Day 4 Distillation, traces… Capstone",
       "href": "../slides/day1.html#s1"
     },
     {
@@ -141,7 +141,7 @@
       "n": 15,
       "session": 2,
       "title": "Data mixtures against forgetting",
-      "text": "Session 2 Data mixtures against forgetting Screen data sources for licence terms and personal data Build tuning mixtures at stated ratios Predict and check which mixture forgets least 02",
+      "text": "Session 2 Data mixtures against forgetting Screen data sources for licence terms and personal data Build tuning mixtures at stated ratios Predict and check which mixture forgets least 02 Day 1 Data decides the result You are here Day 2 Supervised tuning at scale Day 3 Preferences and rewards Day 4 Distillation, traces… Capstone",
       "href": "../slides/day1.html#s2"
     },
     {
@@ -222,7 +222,7 @@
       "n": 24,
       "session": 3,
       "title": "Synthetic data: correctness and coverage",
-      "text": "Session 3 Synthetic data: correctness and coverage Filter teacher answers with rules and a grader, and measure leakage against the evaluation set Measure what the filters do to each slice's share of the data Plan quotas and label-preserving generation for a weak slice 03",
+      "text": "Session 3 Synthetic data: correctness and coverage Filter teacher answers with rules and a grader, and measure leakage against the evaluation set Measure what the filters do to each slice's share of the data Plan quotas and label-preserving generation for a weak slice 03 Day 1 Data decides the result You are here Day 2 Supervised tuning at scale Day 3 Preferences and rewards Day 4 Distillation, traces… Capstone",
       "href": "../slides/day1.html#s3"
     },
     {
@@ -330,7 +330,7 @@
       "n": 36,
       "session": 4,
       "title": "Memory and compute accounting",
-      "text": "Session 4 Memory and compute accounting Compute training memory per parameter for full, adapter and quantised-adapter tuning Check the arithmetic against a measured optimiser Choose a model size and set-up that fit a memory budget 04",
+      "text": "Session 4 Memory and compute accounting Compute training memory per parameter for full, adapter and quantised-adapter tuning Check the arithmetic against a measured optimiser Choose a model size and set-up that fit a memory budget 04 Day 1 Data decides the result You are here Day 2 Supervised tuning at scale Day 3 Preferences and rewards Day 4 Distillation, traces… Capstone",
       "href": "../slides/day1.html#s4"
     },
     {
@@ -483,7 +483,7 @@
       "n": 4,
       "session": 1,
       "title": "Continued pre-training on domain text",
-      "text": "Session 1 Continued pre-training on domain text Measure a model's perplexity on domain text and on general text Run continued pre-training with a re-warmed schedule and general replay Decide from tuned results whether reading the domain pays 01",
+      "text": "Session 1 Continued pre-training on domain text Measure a model's perplexity on domain text and on general text Run continued pre-training with a re-warmed schedule and general replay Decide from tuned results whether reading the domain pays 01 Day 1 Data decides the result Day 2 Supervised tuning at scale You are here Day 3 Preferences and rewards Day 4 Distillation, traces… Capstone",
       "href": "../slides/day2.html#s1"
     },
     {
@@ -600,7 +600,7 @@
       "n": 17,
       "session": 2,
       "title": "How much data: learning curves for tuning",
-      "text": "Session 2 How much data: learning curves for tuning Build a learning curve from nested subsets and a fixed recipe Fit the score against the logarithm of the data and predict the records a target needs Choose which records to label from the curve by language 02",
+      "text": "Session 2 How much data: learning curves for tuning Build a learning curve from nested subsets and a fixed recipe Fit the score against the logarithm of the data and predict the records a target needs Choose which records to label from the curve by language 02 Day 1 Data decides the result Day 2 Supervised tuning at scale You are here Day 3 Preferences and rewards Day 4 Distillation, traces… Capstone",
       "href": "../slides/day2.html#s2"
     },
     {
@@ -699,7 +699,7 @@
       "n": 28,
       "session": 3,
       "title": "Safety after tuning: refusals against over-refusals",
-      "text": "Session 3 Safety after tuning: refusals against over-refusals Measure lost refusals and over-refusals after tuning Compare mixtures with different shares of safety examples and harmless look-alikes Choose the smallest safety share that meets both floors, and record it with its evidence 03",
+      "text": "Session 3 Safety after tuning: refusals against over-refusals Measure lost refusals and over-refusals after tuning Compare mixtures with different shares of safety examples and harmless look-alikes Choose the smallest safety share that meets both floors, and record it with its evidence 03 Day 1 Data decides the result Day 2 Supervised tuning at scale You are here Day 3 Preferences and rewards Day 4 Distillation, traces… Capstone",
       "href": "../slides/day2.html#s3"
     },
     {
@@ -807,7 +807,7 @@
       "n": 40,
       "session": 4,
       "title": "Scaling out",
-      "text": "Session 4 Scaling out Explain what each kind of parallelism splits Break a sharded run's step time into data, compute and communication Estimate throughput and cost per thousand examples 04",
+      "text": "Session 4 Scaling out Explain what each kind of parallelism splits Break a sharded run's step time into data, compute and communication Estimate throughput and cost per thousand examples 04 Day 1 Data decides the result Day 2 Supervised tuning at scale You are here Day 3 Preferences and rewards Day 4 Distillation, traces… Capstone",
       "href": "../slides/day2.html#s4"
     },
     {
@@ -924,7 +924,7 @@
       "n": 4,
       "session": 1,
       "title": "Preference data from expert edits",
-      "text": "Session 1 Preference data from expert edits Turn officer edits into chosen and rejected pairs Drop edits that carry no preference Measure agreement between officers with kappa 01",
+      "text": "Session 1 Preference data from expert edits Turn officer edits into chosen and rejected pairs Drop edits that carry no preference Measure agreement between officers with kappa 01 Day 1 Data decides the result Day 2 Supervised tuning at scale Day 3 Preferences and rewards You are here Day 4 Distillation, traces… Capstone",
       "href": "../slides/day3.html#s1"
     },
     {
@@ -996,7 +996,7 @@
       "n": 12,
       "session": 2,
       "title": "Direct preference optimisation",
-      "text": "Session 2 Direct preference optimisation Write the DPO loss from log-probabilities Run preference tuning from a supervised checkpoint Compare rubric win rates before and after 02",
+      "text": "Session 2 Direct preference optimisation Write the DPO loss from log-probabilities Run preference tuning from a supervised checkpoint Compare rubric win rates before and after 02 Day 1 Data decides the result Day 2 Supervised tuning at scale Day 3 Preferences and rewards You are here Day 4 Distillation, traces… Capstone",
       "href": "../slides/day3.html#s2"
     },
     {
@@ -1068,7 +1068,7 @@
       "n": 20,
       "session": 3,
       "title": "Verifiable rewards",
-      "text": "Session 3 Verifiable rewards Write a reward that code can verify Run a short group-relative policy-gradient loop Read reward and accuracy together 03",
+      "text": "Session 3 Verifiable rewards Write a reward that code can verify Run a short group-relative policy-gradient loop Read reward and accuracy together 03 Day 1 Data decides the result Day 2 Supervised tuning at scale Day 3 Preferences and rewards You are here Day 4 Distillation, traces… Capstone",
       "href": "../slides/day3.html#s3"
     },
     {
@@ -1140,7 +1140,7 @@
       "n": 28,
       "session": 4,
       "title": "Reward hacking",
-      "text": "Session 4 Reward hacking Detect a reward exploit from logs and samples Name the gap between what the reward checks and what is wanted Repair the reward and show the exploit no longer pays 04",
+      "text": "Session 4 Reward hacking Detect a reward exploit from logs and samples Name the gap between what the reward checks and what is wanted Repair the reward and show the exploit no longer pays 04 Day 1 Data decides the result Day 2 Supervised tuning at scale Day 3 Preferences and rewards You are here Day 4 Distillation, traces… Capstone",
       "href": "../slides/day3.html#s4"
     },
     {
@@ -1257,7 +1257,7 @@
       "n": 4,
       "session": 1,
       "title": "Distilling probabilities: token-level and on-policy distillation",
-      "text": "Session 1 Distilling probabilities: token-level and on-policy distillation Write the token-level distillation loss with a temperature Compare token-level with sequence-level distillation at the same data and steps Choose a distillation method from the tokeniser, the budget and the student's errors 01",
+      "text": "Session 1 Distilling probabilities: token-level and on-policy distillation Write the token-level distillation loss with a temperature Compare token-level with sequence-level distillation at the same data and steps Choose a distillation method from the tokeniser, the budget and the student's errors 01 Day 1 Data decides the result Day 2 Supervised tuning at scale Day 3 Preferences and rewards Day 4 Distillation, traces and the decision You are here Capstone",
       "href": "../slides/day4.html#s1"
     },
     {
@@ -1365,7 +1365,7 @@
       "n": 16,
       "session": 2,
       "title": "Training on agent traces",
-      "text": "Session 2 Training on agent traces Filter agent traces by outcome and by tool-call validity Tune a model on the successful traces Score plans by running them with the tools 02",
+      "text": "Session 2 Training on agent traces Filter agent traces by outcome and by tool-call validity Tune a model on the successful traces Score plans by running them with the tools 02 Day 1 Data decides the result Day 2 Supervised tuning at scale Day 3 Preferences and rewards Day 4 Distillation, traces and the decision You are here Capstone",
       "href": "../slides/day4.html#s2"
     },
     {
@@ -1428,7 +1428,7 @@
       "n": 23,
       "session": 3,
       "title": "Merging task adapters",
-      "text": "Session 3 Merging task adapters Express an adapter as a task vector Merge two task vectors by averaging and by TIES Measure interference against the separate adapters 03",
+      "text": "Session 3 Merging task adapters Express an adapter as a task vector Merge two task vectors by averaging and by TIES Measure interference against the separate adapters 03 Day 1 Data decides the result Day 2 Supervised tuning at scale Day 3 Preferences and rewards Day 4 Distillation, traces and the decision You are here Capstone",
       "href": "../slides/day4.html#s3"
     },
     {
@@ -1491,7 +1491,7 @@
       "n": 30,
       "session": 4,
       "title": "The release decision for a post-trained model",
-      "text": "Session 4 The release decision for a post-trained model Run task, general, safety and dialect slices on an adapted model Apply a release rule agreed before the evaluation Write a model card with a release recommendation 04",
+      "text": "Session 4 The release decision for a post-trained model Run task, general, safety and dialect slices on an adapted model Apply a release rule agreed before the evaluation Write a model card with a release recommendation 04 Day 1 Data decides the result Day 2 Supervised tuning at scale Day 3 Preferences and rewards Day 4 Distillation, traces and the decision You are here Capstone",
       "href": "../slides/day4.html#s4"
     },
     {

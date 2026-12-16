@@ -53,6 +53,8 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 - Drop edits that carry no preference
 - Measure agreement between officers with kappa
 
+Course map: Day 3 of 4, session 1 of 4
+
 #### [day3#edit-is-preference] Every saved edit says the officer preferred one record to another
 
 *Where preferences come from*
@@ -163,6 +165,8 @@ Build 100 chosen and rejected pairs from officer edits and measure agreement on 
 - Run preference tuning from a supervised checkpoint
 - Compare rubric win rates before and after
 
+Course map: Day 3 of 4, session 2 of 4
+
 #### [day3#dpo-loss] DPO raises the chosen answer relative to a frozen reference, more than the rejected
 
 *Direct preference optimisation*
@@ -263,6 +267,8 @@ Run a short preference tuning from a provided checkpoint and compare rubric win 
 - Write a reward that code can verify
 - Run a short group-relative policy-gradient loop
 - Read reward and accuracy together
+
+Course map: Day 3 of 4, session 3 of 4
 
 #### [day3#verifiable] When code can check the answer, the reward needs no model
 
@@ -378,6 +384,8 @@ Write a reward for schema validity and field accuracy and run a short reinforcem
 - Detect a reward exploit from logs and samples
 - Name the gap between what the reward checks and what is wanted
 - Repair the reward and show the exploit no longer pays
+
+Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#goodhart] A policy optimises the reward you wrote, not the one you meant
 

@@ -44,7 +44,7 @@
 
 <section class="slide" data-label="140 edits" id="unusable-edits" data-lo="LO4">
   <div class="kicker">The export, 140 edits</div>
-  <h2>Which edits would you not train on?</h2>
+  <h2>Of 140 edits, how many would you train on?</h2>
   <div class="bars">
     <div class="row"><span>exported</span><div class="bar c-navy" style="--w:100%"></div><span class="val">140</span></div>
     <div class="row frag" data-frag="a"><span>saved without a change</span><div class="bar c-amber" style="--w:14%"></div><span class="val">20</span></div>
@@ -52,7 +52,7 @@
     <div class="row frag" data-frag="c"><span>usable pairs</span><div class="bar c-teal" style="--w:71%"></div><span class="val">100</span></div>
   </div>
   <div class="callout warn small mt frag" data-frag="d"><b>A pair with no difference teaches nothing; a broken chosen record teaches the wrong thing.</b> Compare the two records field by field, and validate the saved one against the schema.</div>
-  <aside class="notes"><p>Ask the heading. Press 1: edits with no change. Press 2: edits whose saved record is broken. Press 3: what is left. Press 4: the two checks.</p><p>Unchanged edits are the officer agreeing with the draft: a useful signal for evaluation, not a pair. The broken saves come from the form storing a stray character in the decision field; training on them would teach the model to prefer an invalid record. Re-serialise both sides so formatting is never what the model learns to prefer.</p></aside>
+  <aside class="notes"><p>Ask for a guess. Press 1: edits with no change. Press 2: edits whose saved record is broken. Press 3: what is left. Press 4: the two checks.</p><p>Unchanged edits are the officer agreeing with the draft: a useful signal for evaluation, not a pair. The broken saves come from the form storing a stray character in the decision field; training on them would teach the model to prefer an invalid record. Re-serialise both sides so formatting is never what the model learns to prefer.</p></aside>
 </section>
 
 <section class="slide" data-label="34 edits" id="what-edits-fix" data-lo="LO4">
@@ -393,7 +393,7 @@ return right / len(obj)</code></pre>
 
 <section class="slide" data-label="The repair" id="repair" data-lo="LO4">
   <div class="kicker">The repair</div>
-  <h2>Does a repaired reward still pay for the late samples?</h2>
+  <h2>What does the repaired reward give the same samples?</h2>
   <p class="small">reward_v2 scores every field against the gold record, the decision included.</p>
   <table class="t small">
     <tr><th>Samples</th><th class="num">reward_v1</th><th class="num">reward_v2</th></tr>
@@ -437,7 +437,7 @@ return right / len(obj)</code></pre>
 
 <section class="slide dark" id="next" data-label="Next">
   <div class="kicker">Next</div>
-  <h2>Day 4: Distillation, traces and the decision</h2>
+  <h2>Day 4: Distillation, agents and the decision</h2>
   <p class="lead">A small model from a teacher and from an agent's own logs, two adapters joined into one, and the evaluation behind the release decision. Bring an idea for your capstone task.</p>
   <aside class="notes"><p>Tomorrow's last lab chooses the capstone task: ask participants to think tonight about a permits task or a public dataset with a licence that allows tuning.</p></aside>
 </section>

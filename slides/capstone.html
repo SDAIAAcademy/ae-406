@@ -18,22 +18,22 @@
   <h2>A post-trained small model that beats its baseline and says what it lost</h2>
   <div class="cols cols-2">
     <ul class="bullets small">
-      <li>One permits task (a decision record, a tool plan, the dialect slice) or a public dataset you choose.</li>
-      <li>A measured baseline that needs no training, and a target.</li>
-      <li>A versioned data mixture with its data card and leakage report.</li>
-      <li>A training run on the provided GPU hours: configuration, memory plan, logs.</li>
+      <li class="frag" data-frag="a">One permits task (a decision record, a tool plan, the dialect slice) or a public dataset you choose.</li>
+      <li class="frag" data-frag="a">A measured baseline that needs no training, and a target.</li>
+      <li class="frag" data-frag="b">A versioned data mixture with its data card and leakage report.</li>
+      <li class="frag" data-frag="c">A training run on the provided GPU hours: configuration, memory plan, logs.</li>
     </ul>
     <div class="flow v">
-      <div class="step c-teal"><b>Decide</b>baseline, gap, method, cost</div>
-      <div class="arrow">↓</div>
-      <div class="step c-cyan"><b>Data</b>mixture, card, leakage</div>
-      <div class="arrow">↓</div>
-      <div class="step c-coral"><b>Train</b>supervised, preferences or rewards</div>
-      <div class="arrow">↓</div>
-      <div class="step c-purple"><b>Evaluate</b>four slices, model card</div>
+      <div class="step c-teal frag" data-frag="a"><b>Decide</b>baseline, gap, method, cost</div>
+      <div class="arrow frag" data-frag="b">↓</div>
+      <div class="step c-cyan frag" data-frag="b"><b>Data</b>mixture, card, leakage</div>
+      <div class="arrow frag" data-frag="c">↓</div>
+      <div class="step c-coral frag" data-frag="c"><b>Train</b>supervised, preferences or rewards</div>
+      <div class="arrow frag" data-frag="d">↓</div>
+      <div class="step c-purple frag" data-frag="d"><b>Evaluate</b>four slices, model card</div>
     </div>
   </div>
-  <aside class="notes"><p>Lab 4.4 chose the task. The course's small models and data are a valid starting point; a public dataset is welcome if its licence allows it and its evaluation set is separate. A public dataset needs its own baseline: prompt and retrieval with a hosted or open-weight model.</p></aside>
+  <aside class="notes"><p>Press 1: decide. Press 2: the data. Press 3: the training run. Press 4: the evaluation.</p><p>Lab 4.4 chose the task. The course's small models and data are a valid starting point; a public dataset is welcome if its licence allows it and its evaluation set is separate. A public dataset needs its own baseline: prompt and retrieval with a hosted or open-weight model.</p></aside>
 </section>
 
 <section class="slide" id="report-table" data-label="Results" data-lo="LO6">
@@ -53,12 +53,12 @@
   <div class="kicker">What must be in the repository</div>
   <h2>Logs with timestamps, checkpoints, and a re-runnable evaluation</h2>
   <div class="cols cols-3 gap-s">
-    <div class="card c-teal flat"><h4>Training</h4><p class="small mb0">Configuration, memory and throughput calculation, loss curves, timestamped logs, the checkpoint or adapter.</p></div>
-    <div class="card c-cyan flat"><h4>Data</h4><p class="small mb0">Data card, mixture ratios, licences, personal-data handling, the leakage report.</p></div>
-    <div class="card c-coral flat"><h4>Evaluation</h4><p class="small mb0">The script and the outputs of every slice, so the assessor can re-run one.</p></div>
+    <div class="card c-teal flat frag"><h4>Training</h4><p class="small mb0">Configuration, memory and throughput calculation, loss curves, timestamped logs, the checkpoint or adapter.</p></div>
+    <div class="card c-cyan flat frag"><h4>Data</h4><p class="small mb0">Data card, mixture ratios, licences, personal-data handling, the leakage report.</p></div>
+    <div class="card c-coral flat frag"><h4>Evaluation</h4><p class="small mb0">The script and the outputs of every slice, so the assessor can re-run one.</p></div>
   </div>
-  <div class="callout warn small mt"><b>A preference or reward run</b> also commits its reward or pairs and, if one occurred, the documented fix of a reward exploit.</div>
-  <aside class="notes"><p>Authenticity: timestamped training and evaluation logs and checkpoints in the repository, and a live defence in which the participant re-runs one evaluation slice. A number in the README without a file behind it scores nothing. On the provided GPU hours, log the run with an experiment tracker (MLflow or TensorBoard are examples) or as timestamped JSON lines like the labs' training_log.json, and commit the exported logs: a tracker's server that the assessor cannot open is not evidence.</p></aside>
+  <div class="callout warn small mt frag"><b>A preference or reward run</b> also commits its reward or pairs and, if one occurred, the documented fix of a reward exploit.</div>
+  <aside class="notes"><p>Presses 1 to 3: training, data, evaluation. Press 4: the extra files of a preference or reward run.</p><p>The logs, the checkpoints and the slice re-run live show the assessor that the work is the participant's own. A number in the README without a file behind it scores nothing. On the provided GPU hours, log the run with an experiment tracker (MLflow or TensorBoard are examples) or as timestamped JSON lines like the labs' training_log.json, and commit the exported logs: a tracker's server that the assessor cannot open is not evidence.</p></aside>
 </section>
 
 <section class="slide" id="rubric" data-label="The rubric" data-lo="LO1 LO2 LO3 LO6">
@@ -78,12 +78,12 @@
   <div class="kicker">The defence</div>
   <h2>Ten minutes of results, then five minutes on one regression</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>4 min · the decision</h4><p class="small mb0">Baseline, gap, method, data and the cost of training and serving.</p></div>
-    <div class="card c-cyan"><h4>6 min · the evidence</h4><p class="small mb0">Training logs, the four slices, the model card; re-run one slice live.</p></div>
-    <div class="card c-coral"><h4>5 min · one regression</h4><p class="small mb0">The assessor picks it; you explain its cause and a remedy.</p></div>
+    <div class="card c-teal frag"><h4>4 min · the decision</h4><p class="small mb0">Baseline, gap, method, data and the cost of training and serving.</p></div>
+    <div class="card c-cyan frag"><h4>6 min · the evidence</h4><p class="small mb0">Training logs, the four slices, the model card; re-run one slice live.</p></div>
+    <div class="card c-coral frag"><h4>5 min · one regression</h4><p class="small mb0">The assessor picks it; you explain its cause and a remedy.</p></div>
   </div>
-  <div class="callout note small mt"><b>AI-full.</b> Assistants were allowed for the capstone; the defence is where you show the decisions are yours.</div>
-  <aside class="notes"><p>The catalog gives no length for the defence; the course sets ten minutes of presentation and five of questions. Assessors: choose the regression in advance from the README; if the participant reports none, pick the slice with the widest interval and ask why it is not a regression.</p></aside>
+  <div class="callout note small mt frag"><b>AI-full.</b> Assistants were allowed for the capstone; the defence is where you show the decisions are yours.</div>
+  <aside class="notes"><p>Presses 1 to 3: the three parts. Press 4: the rule on assistants.</p><p>Assessors: choose the regression in advance from the README; if the participant reports none, pick the slice with the widest interval and ask why it is not a regression.</p></aside>
 </section>
 
 <section class="slide order" id="running-order" data-label="Running order">
@@ -125,22 +125,22 @@
   <div class="kicker">After the defences</div>
   <h2>What the room learned</h2>
   <div class="cols cols-3">
-    <div class="card c-teal"><h4>The most common regression</h4><p class="small mb0">Which slice fell in most repositories, and the best remedy anyone found.</p></div>
-    <div class="card c-coral"><h4>The best data decision</h4><p class="small mb0">Which mixture, filter or leakage check changed a result most.</p></div>
-    <div class="card c-purple"><h4>The cheapest gain</h4><p class="small mb0">Whose gain over the baseline cost least to train and to serve.</p></div>
+    <div class="card c-teal frag"><h4>The most common regression</h4><p class="small mb0">Which slice fell in most repositories, and the best remedy anyone found.</p></div>
+    <div class="card c-coral frag"><h4>The best data decision</h4><p class="small mb0">Which mixture, filter or leakage check changed a result most.</p></div>
+    <div class="card c-purple frag"><h4>The cheapest gain</h4><p class="small mb0">Whose gain over the baseline cost least to train and to serve.</p></div>
   </div>
-  <aside class="notes"><p>Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.</p></aside>
+  <aside class="notes"><p>Presses 1 to 3: three questions. Let the room answer each one before you give your own notes.</p><p>Fill these in from your scoring notes during the last break. Name projects for strengths; keep gaps anonymous.</p></aside>
 </section>
 
 <section class="slide" id="what-next" data-label="After the course">
   <div class="kicker">After the course</div>
-  <h2>The follow-up task, and the AE Expert badge</h2>
+  <h2>One task at work, and where to go further</h2>
   <ul class="bullets">
-    <li><b>Follow-up task.</b> Within four weeks, apply one post-training method to a task at work and report its four slices against base and baseline.</li>
-    <li><b>Keep the repository.</b> It is the evidence the AE Expert badge looks at.</li>
-    <li><b>Further:</b> AE-401 for inference cost, DS-403 (Evaluating AI Systems: Statistics, Release Criteria and Evaluation Programmes) for evaluation programmes and release decisions.</li>
+    <li class="frag"><b>Follow-up task.</b> Within four weeks, apply one post-training method to a task at work and report its four slices against base and baseline.</li>
+    <li class="frag"><b>Keep the repository.</b> It shows what you measured and what you decided.</li>
+    <li class="frag"><b>Further:</b> AE-401 for inference cost; DS-403 for evaluation programmes and release decisions.</li>
   </ul>
-  <aside class="notes"><p>The catalog names a tracked follow-up task for this format; confirm its exact wording and deadline with the programme office before the cohort, then replace the first bullet if it differs.</p></aside>
+  <aside class="notes"><p>Press 1: the follow-up task. Press 2: the repository. Press 3: two courses. Read their prerequisites on the course pages before you advise anyone to enrol: neither course is a direct continuation of this one.</p><p>Confirm the wording and the deadline of the follow-up task with the programme office before the cohort, and change the first bullet if they differ.</p></aside>
 </section>
 
 <section class="slide dark" id="thanks" data-label="Thank you">

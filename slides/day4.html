@@ -52,8 +52,8 @@
   <aside class="notes"><p>Ask for a guess in percent. Press 1: 0.504. Ask where the other half went. Press 2: almost all of it to 30 days. Press 3: what a copied answer hides.</p><p>Measured with the course's teacher on pool request PL-0001 (runs/distil/teacher_answers.jsonl), at the first digit of the "days" field, teacher-forced on its own answer. The tokeniser writes numbers digit by digit, so "1" starts 14 and "9" starts 90. This answer passed the grader and is in the kept set: a sequence-level student learns "9" as if the teacher were sure. The point is what one answer hides. Lab 4.1 step 2 prints the same position. Hinton, Vinyals and Dean (2015) trained students on these softened probabilities: they tell the student how sure the teacher was and which wrong answers are nearly right.</p></aside>
 </section>
 
-<section class="slide" data-label="Softening" id="temperature" data-lo="LO5">
-  <div class="kicker">Softening</div>
+<section class="slide" data-label="The same token" id="temperature" data-lo="LO5">
+  <div class="kicker">The same token, from the same teacher</div>
   <h2>How can the small probabilities carry more signal?</h2>
   <p class="small frag" data-frag="a">Divide the logits by a <dfn>temperature</dfn> T before the softmax, p = softmax(logits / T), for the teacher and the student. T = 1 is the model as it is.</p>
   <table class="t small">
@@ -62,21 +62,21 @@
     <tr class="frag" data-frag="b"><td>Teacher, T = 2</td><td class="num">0.413</td><td class="num">0.409</td><td class="num">0.013</td><td class="num">0.013</td><td class="num">0.151</td></tr>
   </table>
   <div class="callout note small mt-s frag" data-frag="c"><b>Multiply the loss by T².</b> Softening shrinks the gradients by about 1/T²; the factor restores them.</div>
-  <aside class="notes"><p>The same position as the last slide. Press 1: the temperature. Ask which way the 0.001 moves at T = 2. Press 2: up, to 0.013, and the order stays the same. Press 3: the correction in the loss.</p><p>Hinton, Vinyals and Dean (2015) introduced the temperature and the T² factor. At T = 1 a confident teacher gives almost all its probability to one token, so its distribution says little more than its answer. At T = 2 or 3 the ranking of the other tokens becomes visible. The course uses T = 2; it is a setting to sweep like a learning rate.</p></aside>
+  <aside class="notes"><p>The same position as the last slide. Press 1: the temperature. Ask for a number: "at T = 2, what does the 0.001 become?" Press 2: 0.013, about ten times as much, and the order stays the same. Press 3: the correction in the loss.</p><p>Hinton, Vinyals and Dean (2015) introduced the temperature and the T² factor. At T = 1 a confident teacher gives almost all its probability to one token, so its distribution says little more than its answer. At T = 2 or 3 the ranking of the other tokens becomes visible. The course uses T = 2; it is a setting to sweep like a learning rate.</p></aside>
 </section>
 
 <section class="slide" data-label="The loss" id="token-kl" data-lo="LO5">
   <div class="kicker">The loss, token by token</div>
-  <h2><dfn data-term="token-level distillation|token-level|token level">Token-level distillation</dfn> matches the teacher's probabilities at every answer token</h2>
+  <h2><dfn data-term="token-level distillation|token-level|token level">Token-level distillation</dfn> learns from the teacher's probabilities, one token at a time</h2>
   <pre class="code s" data-file="post.py"><code class="language-python">def token_kl(student_logits, teacher_logits, labels, temperature=2.0):
     s = F.log_softmax(student_logits[:, :-1] / temperature, -1)
     t = F.log_softmax(teacher_logits[:, :-1] / temperature, -1)
-    keep = (labels[:, 1:] != -100).float()          # answer positions
+    keep = (labels[:, 1:] != -100).float()
     kl = (t.exp() * (t - s)).sum(-1)                # KL(teacher || student)
     return (kl * keep).sum() / keep.sum() * temperature ** 2</code></pre>
   <p class="small frag">The loss is the KL divergence from teacher to student. It is zero only when the two softened distributions are equal.</p>
   <p class="small frag">Prompt positions are skipped, as in supervised tuning.</p>
-  <aside class="notes"><p>Walk the code. Ask: "when is this loss zero?" Press 1: only when the distributions match. Ask what the line with -100 does. Press 2: it skips the prompt.</p><p>The teacher runs in inference mode on the same batch; only the student learns. KL(teacher ‖ student) is zero only when the two distributions match at every answer position. Lab 4.1 step 3 asks participants to write this function and check it against post.py. A fifth of each batch still replays general instructions with the plain next-token loss.</p></aside>
+  <aside class="notes"><p>Walk the code. Ask: "the teacher gave '9' 0.504. A student gives '9', the right token, a probability of 1. Is its loss zero?" Press 1: no, only when the two distributions are equal. Ask: "which tokens have the label -100?" Press 2: the prompt's, so the loss skips them.</p><p>The teacher runs in inference mode on the same batch; only the student learns. KL(teacher ‖ student) is zero only when the two distributions match at every answer position. Lab 4.1 step 3 asks participants to write this function and check it against post.py. A fifth of each batch still replays general instructions with the plain next-token loss.</p></aside>
 </section>
 
 <section class="slide" data-label="The price" id="shared-tokeniser" data-lo="LO5">
@@ -131,7 +131,7 @@
   </table>
   <p class="small mt-s">On a laptop processor, at an assumed 0.6 SAR per server hour.</p>
   <p class="small frag" data-frag="b">Both students have the same size and the same serving cost, so the choice between them rests on quality.</p>
-  <aside class="notes"><p>Ask for a guess at the student's latency. Press 1: 210 ms, about a fifth less, not a third of the time. Press 2: what the choice rests on.</p><p>How a student was trained does not change its size, so its speed and cost are the same for both kinds of distillation. Latency was measured one request at a time; the milliseconds vary with the machine and its load (a second run measured 305 against 329 ms), but the student is always faster. Cost per 1,000 = milliseconds / 1,000 × 1,000 / 3,600 × 0.6 SAR. On a real server the 0.5-billion and 1.5-billion models of the hub tier give the numbers.</p></aside>
+  <aside class="notes"><p>Ask for a guess at the student's latency. Press 1: 210 ms, about a fifth less, not a third of the time. Press 2: what the choice rests on.</p><p>How a student was trained does not change its size, so its speed and cost are the same for both kinds of distillation. Latency was measured one request at a time; the milliseconds vary with the machine and its load (a second run measured 305 against 329 ms), and the student is faster on a quiet machine. On a busy laptop the order can reverse: one run on a loaded machine gave 2,590 ms for the student and 2,096 for the teacher. Close other programs before you measure in front of the room. Cost per 1,000 = milliseconds / 1,000 × 1,000 / 3,600 × 0.6 SAR. On a real server the 0.5-billion and 1.5-billion models of the hub tier give the numbers.</p></aside>
 </section>
 
 <section class="slide" data-label="The decision" id="which-distillation" data-lo="LO5 LO1">
@@ -144,7 +144,7 @@
     <tr><td>The student's own answers drift where the teacher's never go</td><td class="frag">On-policy</td></tr>
   </table>
   <p class="small mt-s frag">The three can be combined: many teams start at the sequence level, then add another phase when the budget allows.</p>
-  <aside class="notes"><p>Ask for each row before its press. Presses 1 to 3: the three answers. Press 4: combining them.</p><p>A hosted teacher usually returns text, sometimes the top few log-probabilities, never the full distribution: that is sequence level by necessity. Check the teacher's terms for distillation as Day 1 did. Lab 4.1 step 5 asks the capstone question: a 7-billion teacher and a 1-billion student from another family.</p></aside>
+  <aside class="notes"><p>A summary, not a prediction: the last slides hold the answers, so let the room fill in the column from memory. Presses 1 to 3: the three answers. Press 4: combining them.</p><p>A hosted teacher usually returns text, sometimes the top few log-probabilities, never the full distribution: that is sequence level by necessity. Check the teacher's terms for distillation as Day 1 did. Lab 4.1 step 5 asks the capstone question: a 7-billion teacher and a 1-billion student from another family.</p></aside>
 </section>
 
 <section class="slide" id="check-distil" data-lo="LO5">
@@ -217,7 +217,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
   </table>
   <p class="small mt-s frag" data-frag="c">Kept minus all, paired on 200 items: +0.185 [0.115, 0.255]. Three seeds on 200 other applications: +0.16 [0.11, 0.21]. An earlier pair gained only +0.03, so read the plans too.</p>
   <p class="small frag" data-frag="d">The runs on all traces copied the accepted plans' mistakes: the misspelt tool name in 21 of 200 plans, a missing rules call in 11 (kept traces: 0 and 1), and the old turtle-beach rule.</p>
-  <aside class="notes"><p>Ask for two numbers: the share of successful plans after each training set. Press 1: all traces. Press 2: the kept ones. Press 3: the interval and the other runs. Ask: "what did the extra 135 traces teach?" Press 4: their mistakes.</p><p>The provided runs (runs/traces): a rank-16 adapter on tiny-sft, 800 steps at 3e-3, plans for all 200 evaluation applications executed against the tools; every plan is in all.json and filtered.json. The recipe was chosen before these runs on 200 other synthetic applications, averaged over three seeds (runs/retune.json): 800 steps at 3e-3 gave 0.60 (all) and 0.76 (kept) successful plans, and 1,600 steps did no better on average. At this learning rate a processor run does not repeat exactly: two more pairs of the same recipe gave +0.155 (0.495 against 0.65; plans in runs/traces/second_pair_plans.json, adapters not supplied) and +0.03 (0.545 against 0.575, the course's previous provided pair). The plans show the mechanism: the run on all traces learnt the misspelt fees call and the missing rules call from traces the officer accepted anyway, and the old turtle-beach rule from those overturned (right decisions at E7: 23 of 46, against 36 of 46 for the kept traces). Most errors left in the kept-trace run are zone names it garbles when copying them into find_zone (30 of 200 plans). Fewer, cleaner traces beat more traces; one pair of runs is weak evidence of it, which is why the seeds and the pairs are stated. Runs on the kept traces gave 0.65, 0.65 and 0.575 successful plans on 200 items, and the lab's own run in full mode 0.555, 0.64 and 0.565 in three tries; runs on all traces gave 0.465, 0.495 and 0.545. In quick mode a participant's own run (600 steps, 50 items) varies from run to run on a processor: the course's check gave 0.82 valid and 0.46 successful. Fifty items cannot separate those; the provided runs on 200 items are the comparison.</p></aside>
+  <aside class="notes"><p>Ask for two numbers: the share of successful plans after each training set. Press 1: all traces. Press 2: the kept ones. Press 3: the interval and the other runs. Ask: "some accepted traces misspell a tool's name. In how many of the 200 plans did the run on all traces copy that?" Press 4: 21, and the other mistakes it copied.</p><p>The provided runs (runs/traces): a rank-16 adapter on tiny-sft, 800 steps at 3e-3, plans for all 200 evaluation applications executed against the tools; every plan is in all.json and filtered.json. The recipe was chosen before these runs on 200 other synthetic applications, averaged over three seeds (runs/retune.json): 800 steps at 3e-3 gave 0.60 (all) and 0.76 (kept) successful plans, and 1,600 steps did no better on average. At this learning rate a processor run does not repeat exactly: two more pairs of the same recipe gave +0.155 (0.495 against 0.65; plans in runs/traces/second_pair_plans.json, adapters not supplied) and +0.03 (0.545 against 0.575, the course's previous provided pair). The plans show the mechanism: the run on all traces learnt the misspelt fees call and the missing rules call from traces the officer accepted anyway, and the old turtle-beach rule from those overturned (right decisions at E7: 23 of 46, against 36 of 46 for the kept traces). Most errors left in the kept-trace run are zone names it garbles when copying them into find_zone (30 of 200 plans). Fewer, cleaner traces beat more traces; one pair of runs is weak evidence of it, which is why the seeds and the pairs are stated. Runs on the kept traces gave 0.65, 0.65 and 0.575 successful plans on 200 items, and the lab's own run in full mode 0.555, 0.64 and 0.565 in three tries; runs on all traces gave 0.465, 0.495 and 0.545. In quick mode a participant's own run (600 steps, 50 items) varies from run to run on a processor: the course's check gave 0.82 valid and 0.46 successful. Fifty items cannot separate those; the provided runs on 200 items are the comparison.</p></aside>
 </section>
 
 <section class="slide" id="check-traces" data-lo="LO5">
@@ -293,7 +293,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <div class="card c-coral frag"><h4>Merge</h4><p class="small mb0">One set of weights, any serving stack. Pays the merge's loss on each task, measured on both.</p></div>
   </div>
   <p class="small mt frag">If the merge loses little on both tasks, one set of weights is simpler to run.</p>
-  <aside class="notes"><p>Ask what each choice gains and costs the authority. Press 1: serving both. Press 2: merging. Press 3: when to merge.</p><p>vLLM and other engines serve several LoRA adapters on one base. Merging pays off when the stack cannot, or when the tasks are mixed inside one request.</p></aside>
+  <aside class="notes"><p>The last slide showed what a merge costs. Ask: "what would serving both adapters cost the authority instead?" Press 1: nothing in score, but the serving stack must support it. Press 2: merging. Press 3: when to merge.</p><p>vLLM and other engines serve several LoRA adapters on one base. Merging pays off when the stack cannot, or when the tasks are mixed inside one request.</p></aside>
 </section>
 
 <section class="slide" id="check-merge" data-lo="LO5">

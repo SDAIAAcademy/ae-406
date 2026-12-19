@@ -79,14 +79,14 @@
   <div class="kicker">Prompt alone, 200 applications</div>
   <h2>How many records does prompting alone get completely right?</h2>
   <div class="cols cols-2">
-    <div class="stat center"><div class="big frag" data-frag="a">0.085</div><div class="lbl"><dfn data-term="exact-record accuracy|exact record">exact-record accuracy</dfn>: the share with all five fields right</div></div>
+    <div class="stat center"><div class="big frag" data-frag="a">0.085</div><div class="lbl">exact-record accuracy: the share with all five fields right</div></div>
     <table class="t small">
       <tr><th>Field</th><th class="num">Right</th></tr>
-      <tr><td>type</td><td class="num frag" data-frag="b">0.89</td></tr>
-      <tr><td>days</td><td class="num frag" data-frag="b">0.86</td></tr>
-      <tr><td>zone</td><td class="num frag" data-frag="b">0.65</td></tr>
-      <tr><td>decision</td><td class="num frag" data-frag="b">0.62</td></tr>
-      <tr><td>fee</td><td class="num frag" data-frag="b">0.15</td></tr>
+      <tr><td>type</td><td class="num frag" data-frag="b">0.890</td></tr>
+      <tr><td>days</td><td class="num frag" data-frag="b">0.865</td></tr>
+      <tr><td>zone</td><td class="num frag" data-frag="b">0.645</td></tr>
+      <tr><td>decision</td><td class="num frag" data-frag="b">0.625</td></tr>
+      <tr><td>fee</td><td class="num frag" data-frag="b">0.155</td></tr>
     </table>
   </div>
   <div class="callout note small mt-s frag" data-frag="c">What the application states is mostly right; what the regulations decide is not. This score is a <dfn>baseline</dfn>: a result to beat.</div>
@@ -149,7 +149,7 @@
     <tr><td>Tuned small model on its own server</td><td class="num">172</td><td class="num frag" data-frag="b">432.0</td></tr>
   </table>
   <div class="callout warn small mt-s frag" data-frag="c"><b>At these prices cost does not justify tuning.</b> The gap does, and the rule that applications stay on the authority's own servers. Training is paid once; serving never stops.</div>
-  <aside class="notes"><p>Ask the room to rank the three by monthly cost. Press 1: the two hosted options. Press 2: the server runs all month, busy or not. Press 3: what does justify tuning.</p><p>40,000 applications a month at the course's assumed prices (labs/permits.py, ASSUMED): 1.5 SAR per million input tokens, 6 per million output tokens, 0.6 SAR per server hour. They are assumptions for the arithmetic, not quotes; replace them with contract prices. Tokens counted with the course tokeniser. The honest finding matters: a memo that claims tuning is cheaper when it is not will not survive review. Training cost joins this table on Day 2. Depth on hosted against self-hosted economics is in AE-312.</p></aside>
+  <aside class="notes"><p>Press 1: the two hosted options; retrieval adds about half to the bill. Say that the tuned model needs its own server, and ask: "how many times the 30.9 will that cost?" Press 2: 432.0, about 14 times, because the server runs all month, busy or not. Press 3: what does justify tuning.</p><p>40,000 applications a month at the course's assumed prices (labs/permits.py, ASSUMED): 1.5 SAR per million input tokens, 6 per million output tokens, 0.6 SAR per server hour. They are assumptions for the arithmetic, not quotes; replace them with contract prices. Tokens counted with the course tokeniser. The honest finding matters: a memo that claims tuning is cheaper when it is not will not survive review. Training cost joins this table on Day 2. Depth on hosted against self-hosted economics is in AE-312.</p></aside>
 </section>
 
 <section class="slide" data-label="Three sizes" id="licences-first" data-lo="LO1">
@@ -295,7 +295,7 @@
     </div>
     <div class="callout tip why"><b>Why.</b> Two things changed at once. Keep the size fixed and vary only the ratio, as the three recipes do.</div>
   </div>
-  <aside class="notes"><p>Answer: D. Same steps with twice the data also means each permit example is seen half as often, a third change. Ask what the cleanest comparison would be.</p></aside>
+  <aside class="notes"><p>Answer: D. Ask: "the steps were the same. What third thing changed for the permit examples?" Each was seen half as often, because twice the data shared the same steps.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-2" data-auto="lab" data-lab="1.2">
@@ -419,7 +419,7 @@
     <div class="card c-purple flat frag"><h4>A copy inside the training data</h4><p class="small mb0">A <dfn>near-duplicate</dfn> counts one example twice. Compare sets of 5-grams (runs of five characters): an overlap of 0.9 or more (Jaccard similarity) found <b>2 pairs</b>.</p></div>
     <div class="card c-coral flat frag"><h4>A copy of an evaluation item</h4><p class="small mb0">It inflates every later score. <b>2 found</b> and removed, each named in the leakage report.</p></div>
   </div>
-  <aside class="notes"><p>Ask the heading, for an application sent twice with a changed space or full stop. Press 1: it counts double. Press 2: a copy of an evaluation item tests memory, not skill, which is the worse harm.</p><p>The leakage report is part of LO2's evidence: the threshold, the method, the number of leaks and which evaluation items they matched. A leak count of zero is suspicious when the pool and the evaluation set come from the same office; say so in the report rather than celebrate it.</p></aside>
+  <aside class="notes"><p>Ask: "one application was sent twice, with a changed full stop, and both copies are in the training data. What harm does that do?" Press 1: it counts double. Press 2, without a question, because the refresher in Session 1 gave the idea: a copy of an evaluation item tests memory, not skill, which is the worse harm. New here: how many were found.</p><p>The leakage report is part of LO2's evidence: the threshold, the method, the number of leaks and which evaluation items they matched. A leak count of zero is suspicious when the pool and the evaluation set come from the same office; say so in the report rather than celebrate it.</p></aside>
 </section>
 
 <section class="slide" id="check-coverage" data-lo="LO2">
@@ -435,7 +435,7 @@
     </div>
     <div class="callout tip why"><b>Why.</b> 91 examples are missing; each candidate passes with probability 9 / 49 ≈ 0.18; 91 / 0.18 ≈ 500.</div>
   </div>
-  <aside class="notes"><p>Answer: A. Then ask whether the teacher is the right source for those 500, given that it gets four in five wrong: officers' labels or label-preserving rewrites are cheaper per kept example.</p></aside>
+  <aside class="notes"><p>Answer: A. Then ask: "a better teacher passes twice as often. How many now?" About 250. Either way most of the work is thrown away; officers' labels or label-preserving rewrites are cheaper per kept example.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-1-3" data-auto="lab" data-lab="1.3">
@@ -561,18 +561,18 @@ total = vocab*h + layers*per_layer + h</code></pre>
   </div>
   <p class="small mt-s frag" data-frag="a"><dfn>Activations</dfn> are the layer outputs kept for the backward pass. They grow with batch and sequence: here 4 sequences of 2,048 tokens per GPU, rough figures.</p>
   <p class="small frag" data-frag="b"><dfn data-term="activation checkpointing|checkpointing">Activation checkpointing</dfn> keeps only each layer's input and computes the rest again: less memory, more compute.</p>
-  <aside class="notes"><p>Press 1: what activations are, and their size. Ask: "the 3B has 16.8 − 12.3 = 4.5 GB left and needs 20.5. What would you give up to make it fit?" Press 2: compute, about a third more.</p><p>The rule of thumb is 34 bytes per token per hidden unit per layer in 16-bit precision without the attention scores, from Korthikanti et al. (2022); with full activation checkpointing a layer keeps its input, about 2 bytes, and recomputes the rest, costing about a third more compute. These are estimates for planning, to be replaced by a measured peak. Lab 1.4 stretch.</p></aside>
+  <aside class="notes"><p>Press 1: what activations are, and their size. Ask: "fully sharded, the 3B holds 12.3 GB on each 24 GB GPU, so 24 − 12.3 = 11.7 GB is left, and its activations need 20.5. What would you give up to make it fit?" Press 2: compute, about a third more.</p><p>The rule of thumb is 34 bytes per token per hidden unit per layer in 16-bit precision without the attention scores, from Korthikanti et al. (2022); with full activation checkpointing a layer keeps its input, about 2 bytes, and recomputes the rest, costing about a third more compute. These are estimates for planning, to be replaced by a measured peak. Lab 1.4 stretch.</p></aside>
 </section>
 
 <section class="slide" data-label="The decision" id="pick-a-setup" data-lo="LO3 LO1">
   <div class="kicker">The decision</div>
   <h2>Which set-up would you defend?</h2>
   <div class="cols cols-2">
-    <div class="card c-teal frag"><h4>Chosen</h4><p class="small mb0">The 1.5B candidate, full tuning, full sharding over four GPUs: about 6.2 GB per GPU, room for long sequences, Apache-2.0.</p></div>
+    <div class="card c-teal frag"><h4>Chosen</h4><p class="small mb0">The 1.5B candidate, full tuning, full sharding over four GPUs: about 6.2 GB per GPU, room for long sequences.</p></div>
     <div class="card c-coral frag"><h4>Fallback</h4><p class="small mb0">An adapter on the same model, if full tuning at the same budget buys nothing more.</p></div>
   </div>
-  <div class="callout tip mt frag"><b>The 3B fits too, but its licence rules it out.</b> Write the reasons next to the numbers: memory is not the only constraint.</div>
-  <aside class="notes"><p>Ask the heading; let two people argue. Press 1: one good answer. Press 2: the fallback. Ask: "why not take the largest candidate, since it fits?" Press 3: its licence.</p><p>This is the answer of Lab 1.4 step 5, not the only defensible one: the 0.5B full or the 1.5B adapter are fine with reasons. The 3B with a research licence is not, for a fee-charging service, unless the authority's lawyers say otherwise.</p></aside>
+  <div class="callout tip mt frag"><b>The 3B fits too, but its research licence rules it out;</b> the 1.5B is Apache-2.0. Write the reasons next to the numbers: memory is not the only constraint.</div>
+  <aside class="notes"><p>Ask the heading; let two people argue. Press 1: one good answer. Press 2: the fallback. Ask: "why not take the largest candidate, since it fits?" Press 3: its licence, read in Session 1.</p><p>This is the answer of Lab 1.4 step 5, not the only defensible one: the 0.5B full or the 1.5B adapter are fine with reasons. The 3B with a research licence is not, for a fee-charging service, unless the authority's lawyers say otherwise.</p></aside>
 </section>
 
 <section class="slide" id="check-memory" data-lo="LO3">

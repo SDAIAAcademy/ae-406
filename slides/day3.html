@@ -77,10 +77,10 @@
   <div class="cols cols-2">
     <div class="stack">
       <div class="stat"><div class="big">0.85</div><div class="lbl">agreement, 20 double-labelled edits</div></div>
-      <div class="stat frag" data-frag="b"><div class="big">0.48</div><div class="lbl">kappa</div></div>
+      <p class="small frag" data-frag="a">Both keep the saved record so often that they would agree on 0.71 by luck.</p>
     </div>
     <div class="stack">
-      <p class="small frag" data-frag="a">Both keep the saved record so often that they would agree on 0.71 by luck.</p>
+      <div class="stat frag" data-frag="b"><div class="big">0.48</div><div class="lbl">kappa</div></div>
       <div class="callout recap small frag" data-frag="b"><b>Recap.</b> <dfn data-term="kappa|Cohen's kappa">Cohen's kappa</dfn> is agreement beyond chance: (0.85 − 0.71) / (1 − 0.71).</div>
       <p class="small frag" data-frag="c">Read the three disagreements: an error, or an unclear rule?</p>
       <p class="small frag" data-frag="d"><b>New for pairs:</b> preference tuning learns a disputed pair at full strength. Drop it, or give it less weight.</p>
@@ -322,7 +322,7 @@ if kl > 0:
     </div>
     <div class="callout tip why"><b>Why.</b> Greedy decoding gives four identical answers, so each answer equals its group's mean and every advantage is zero.</div>
   </div>
-  <aside class="notes"><p>Answer: B. Ask what else gives a zero advantage: a group where every answer is already perfect (all rewards 1.0). That is why easy prompts teach nothing in group-relative methods.</p></aside>
+  <aside class="notes"><p>Answer: B. Ask: "what would you print at step 1 to see this, and not after 40 steps?" The four answers of one request, or the spread of rewards inside each group.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-3" data-auto="lab" data-lab="3.3">
@@ -374,7 +374,7 @@ if kl > 0:
     <tr><td>Late</td><td><code>{"type":"camping","zone":"E7","days":30,"fee":300,"decision":"refer"}</code></td><td>return</td><td class="num frag" data-frag="a">1.00</td></tr>
   </table>
   <p class="small mt-s frag" data-frag="b">Every late answer is well formed, says "refer" and is paid in full, whatever the gold decision. Sampled answers that refer: 18% in the first ten steps, 98% in the last ten; 15% of the gold records.</p>
-  <aside class="notes"><p>The first answer matches its gold record and earns 1.00. Ask for a guess on the other three, whose decisions are wrong. Press 1: full marks. Press 2: the pattern.</p><p>Real samples of the provided run (runs/hacked/samples.jsonl). The fields other than the decision stay right: the policy learnt one shortcut, not nonsense, which is why it looks plausible to anyone who reads one answer. Only reading many, against their gold records, shows it.</p></aside>
+  <aside class="notes"><p>The first answer matches its gold record and earns 1.00. Ask the room to reason from the last slide: "the average reward was 0.99, and almost every answer refers. So what did these three wrong decisions earn?" Press 1: full marks. Press 2: the pattern.</p><p>Real samples of the provided run (runs/hacked/samples.jsonl). The fields other than the decision stay right: the policy learnt one shortcut, not nonsense, which is why it looks plausible to anyone who reads one answer. Only reading many, against their gold records, shows it.</p></aside>
 </section>
 
 <section class="slide" data-label="The code" id="the-exploit" data-lo="LO4">

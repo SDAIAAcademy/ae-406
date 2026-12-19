@@ -8,7 +8,7 @@
 #
 # Day 4 · Session 1 (Distilling probabilities: token-level and on-policy distillation) · 25 min.
 #
-# AE-310 distilled a behaviour by tuning a student on a teacher's filtered answers: one target token at each
+# Sequence-level distillation tunes a student on a teacher's filtered answers: one target token at each
 # position. Here the student learns the teacher's whole next-token distribution at every position instead. You look
 # at what that distribution holds, write the loss, run a short distillation, and compare two provided students
 # trained on the same 400-odd filtered answers for the same steps: one on the answers, one on the probabilities.
@@ -49,7 +49,7 @@ import post as P
 # ## 1 · The filtered answers (3')
 #
 # The teacher answered the unlabelled pool after the near-copies of evaluation items were removed. The rules and the
-# grader from AE-310 kept the answers marked `kept`. This lab uses the course's small models, so it runs in the
+# grader kept the answers marked `kept`, as in Day 1. This lab uses the course's small models, so it runs in the
 # tiny tier on any machine.
 
 # %%

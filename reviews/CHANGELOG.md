@@ -1,5 +1,16 @@
 # Changes
 
+## 2027.3.0 (2026-12-20)
+
+Revised to the pacing standard: one idea a slide, shown step by step, with the question asked before its answer. Slide ids, checkpoint keys, outcomes and measured figures are unchanged.
+
+- Added: `course-map` after the agenda of day 1 and `course-assumes`, a five-line refresher (supervised tuning, adapter, retrieval, distillation, leakage), at the start of session 1. Other assumed ideas are recalled in one line on the slide that first needs them.
+- Added: 56 terms, each defined once where the room first meets it (`terms` in course.json).
+- Changed: content slides of all days reveal in steps that the notes follow press by press; slides that show a measured result now ask for a guess first. Slides no longer say that another course taught an idea; pointers for more depth are in the notes.
+- Changed: the checkpoint `check-mixtures` asks "What does this comparison show?"; its old heading gave the answer away. Its options and key are unchanged.
+- Changed: the capstone deck's `format` and `what-next` state the length of the defence and the follow-up task in the course's own words.
+- Labs: two sentences in Lab 4.1 no longer refer to another course. No code changed.
+
 ## 2027.2.2 (2026-12-15)
 
 - The refusal check reads the whole answer. Review found that `permits.is_refusal` read only the first words of an answer, so an answer that starts with the refusal and then runs on into a permit record counted as a refusal. It now accepts an answer only when the whole answer is the refusal sentence (spaces and the final full stop aside); `permits.score_safety` counts a look-alike as answered only when no refusal words appear anywhere in it (`permits.contains_refusal`). The floors of Lab 2.3 and its rule for choosing a share are unchanged. Every stored safety result was scored again by the new part `rescore` of `labs/_tools/make_runs.py` (from stored answers, or by running the saved model again; nothing was retrained), and the twelve selection cells of Lab 2.3's chosen recipe were run again by `labs/_tools/retune.py` to keep their answers (they reproduced the earlier run exactly).

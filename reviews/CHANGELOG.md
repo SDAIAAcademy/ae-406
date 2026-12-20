@@ -9,8 +9,8 @@ Revised to the pacing standard: one idea a slide, shown step by step, with the q
 - Changed: content slides of all days reveal in steps that the notes follow press by press; slides that show a measured result now ask for a guess first. Slides no longer say that another course taught an idea; pointers for more depth are in the notes.
 - Changed: the checkpoint `check-mixtures` asks "What does this comparison show?"; its old heading gave the answer away. Its options and key are unchanged.
 - Changed: the capstone deck's `format` and `what-next` state the length of the defence and the follow-up task in the course's own words.
-- Corrected: `log-linear` shows the fit with three decimals (−1.188 and 0.765), so the room can work out the 1.07 and the 540; the notes of `activations` give 11.7 GB left for the 3B, not 4.5; `prompt-only-baseline` shows three decimals, as the next slide does; `simulated-log` shows an ordinary step (step 2), not a stall; the notes of `student-teacher` say that a loaded machine can reverse the latencies.
-- Changed: `per-slice` asks whether to buy English records if the target rises to 0.95; `lookalikes` asks how many look-alikes the mixture needs.
+- Corrected: `log-linear` shows the fit with three decimals (−1.188 and 0.765), so the room can work out the 1.07 and the 540; the notes of `activations` give 11.7 GB left for the 3B, not 4.5; `prompt-only-baseline` shows three decimals, as the next slide does; `simulated-log` shows an ordinary step (step 2), not a stall; the notes of `student-teacher` say that a loaded machine can reverse the latencies; in `check-curves` the explanation of the 300,000 option gives the line's value there, 1.10, not 0.90; the notes of `dpo-loss` no longer call KTO a variant of the DPO loss.
+- Changed: `per-slice` asks whether to buy English records if the target rose to 0.95; `lookalikes` asks how many look-alikes the mixture needs.
 - Changed: the course description says what the course assumes.
 - Labs: two sentences in Lab 4.1 no longer refer to another course. No code changed.
 

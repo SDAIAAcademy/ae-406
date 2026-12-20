@@ -139,7 +139,7 @@
     <li class="frag">The <dfn>margin</dfn> grows when the policy, compared with the reference, raises the chosen answer more than the rejected one. Then the loss falls.</li>
     <li class="frag">At the start the policy is the reference: margin 0, loss log 2 = 0.693.</li>
   </ul>
-  <aside class="notes"><p>Read the two definitions, then the code. Press 1: the four inputs. Press 2: the margin. Ask: "before the first step, what is the margin, and what is the loss?" Press 3: 0 and log 2.</p><p>Rafailov et al. (2023) derive this loss from the reinforcement learning objective with a KL penalty: the optimal policy can be written in closed form, and the reward model cancels out. Do not derive it on the board; show that every term is a log-probability the participant already knows how to compute. TRL implements the same loss with variants (IPO, KTO and others); those names change, the structure does not. Sources: Rafailov et al. (2023).</p></aside>
+  <aside class="notes"><p>Read the two definitions, then the code. Press 1: the four inputs. Press 2: the margin. Ask: "before the first step, what is the margin, and what is the loss?" Press 3: 0 and log 2.</p><p>Rafailov et al. (2023) derive this loss from the reinforcement learning objective with a KL penalty: the optimal policy can be written in closed form, and the reward model cancels out. Do not derive it on the board; show that every term is a log-probability the participant already knows how to compute. TRL implements the same loss in its DPO trainer, with variants such as IPO. KTO is a separate method with its own trainer: it learns from single answers marked good or bad, not from pairs. Sources: Rafailov et al. (2023).</p></aside>
 </section>
 
 <section class="slide" data-label="One setting" id="beta" data-lo="LO4">
@@ -207,7 +207,7 @@
     </div>
     <div class="callout tip why"><b>Why.</b> Policy and reference are equal, so both differences are zero, the margin is zero, and −log sigmoid(0) = log 2.</div>
   </div>
-  <aside class="notes"><p>Answer: B. The lab checks the same fact with an assertion. A first loss far from 0.693 means the reference and policy differ (a different checkpoint, or dropout left on).</p></aside>
+  <aside class="notes"><p>Answer: B. After the vote, ask: "your first loss reads 0.52. What is wrong?" The margin is already above zero, so the policy is not the reference: look for a different checkpoint. The lab checks the 0.693 with an assertion. Dropout left on also makes the two differ.</p></aside>
 </section>
 
 <section class="slide lab" id="lab-3-2" data-auto="lab" data-lab="3.2">

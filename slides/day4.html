@@ -62,7 +62,7 @@
     <tr class="frag" data-frag="b"><td>Teacher, T = 2</td><td class="num">0.413</td><td class="num">0.409</td><td class="num">0.013</td><td class="num">0.013</td><td class="num">0.151</td></tr>
   </table>
   <div class="callout note small mt-s frag" data-frag="c"><b>Multiply the loss by T².</b> Softening shrinks the gradients by about 1/T²; the factor restores them.</div>
-  <aside class="notes"><p>The same position as the last slide. Press 1: the temperature. Ask for a number: "at T = 2, what does the 0.001 become?" Press 2: 0.013, about ten times as much, and the order stays the same. Press 3: the correction in the loss.</p><p>Hinton, Vinyals and Dean (2015) introduced the temperature and the T² factor. At T = 1 a confident teacher gives almost all its probability to one token, so its distribution says little more than its answer. At T = 2 or 3 the ranking of the other tokens becomes visible. The course uses T = 2; it is a setting to sweep like a learning rate.</p></aside>
+  <aside class="notes"><p>The same position as the last slide. Press 1: the temperature. Ask for a number: "at T = 2, what does the 0.001 become?" Press 2: 0.013, about 26 times as much (the 0.001 is 0.0005 before rounding), and the order stays the same. Press 3: the correction in the loss.</p><p>Hinton, Vinyals and Dean (2015) introduced the temperature and the T² factor. At T = 1 a confident teacher gives almost all its probability to one token, so its distribution says little more than its answer. At T = 2 or 3 the ranking of the other tokens becomes visible. The course uses T = 2; it is a setting to sweep like a learning rate.</p></aside>
 </section>
 
 <section class="slide" data-label="The loss" id="token-kl" data-lo="LO5">

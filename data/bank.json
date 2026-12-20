@@ -6,7 +6,7 @@
     "code": "AE-406",
     "title": "Post-Training Open Models on Domain Data",
     "lang": "en",
-    "version": "2027.2.2"
+    "version": "2027.3.0"
   },
   "questions": [
     {
@@ -131,7 +131,7 @@
       "correct": [
         3
       ],
-      "explanation": "Near-duplicates differ in small edits; shingle overlap finds them where exact matching does not.",
+      "explanation": "Near-duplicates differ in small edits; 5-gram overlap finds them where exact matching does not.",
       "misconceptions": [
         "Exact matching misses copies with changed spacing, punctuation or names",
         "Masks personal data, which protects people but not the evaluation",
@@ -194,7 +194,7 @@
       "misconceptions": [
         "Reads the gain as linear in the number of records",
         "That is the size that gives 0.70, already measured",
-        "Two more tenfold steps would reach 0.90, not 0.80",
+        "300,000 is a hundred times 3,000: the line would give 1.10, not 0.80",
         ""
       ],
       "lo": [

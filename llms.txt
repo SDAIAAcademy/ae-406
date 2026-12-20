@@ -1,22 +1,22 @@
 # Post-Training Open Models on Domain Data
 
-> Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality. SDAIA Academy course AE-406, version 2027.2.2, in English.
+> Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality. SDAIA Academy course AE-406, version 2027.3.0, in English.
 
 Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by that id, and each citation is a link (slides/day1.html#slide-id). These files are what a trainee sees: no speaker notes and no answer keys.
 
 ## Course
 
 - [Course page](https://sdaiaacademy.github.io/ae-406/index.md): overview, outcomes, schedule and labs; the page itself is https://sdaiaacademy.github.io/ae-406/index.html
-- [The whole course](https://sdaiaacademy.github.io/ae-406/llms-full.txt): every unit, session and slide in one file, about 23,472 tokens
+- [The whole course](https://sdaiaacademy.github.io/ae-406/llms-full.txt): every unit, session and slide in one file, about 23,058 tokens
 - [Practice questions](https://sdaiaacademy.github.io/ae-406/practice.html): questions to check yourself, with feedback after each answer
 
 ## Slides
 
-- [Day 1: Data decides the result](https://sdaiaacademy.github.io/ae-406/slides/day1.md): Measure the gap, build the data and size the hardware before any training; sessions: When post-training beats prompting and retrieval, Data mixtures against forgetting, Synthetic data: correctness and coverage, Memory and compute accounting; page: https://sdaiaacademy.github.io/ae-406/slides/day1.html; about 5,721 tokens
-- [Day 2: Supervised tuning at scale](https://sdaiaacademy.github.io/ae-406/slides/day2.md): Reading the domain first, how much labelled data a target needs, keeping refusals after tuning, and a sharded run; sessions: Continued pre-training on domain text, How much data: learning curves for tuning, Safety after tuning: refusals against over-refusals, Scaling out; page: https://sdaiaacademy.github.io/ae-406/slides/day2.html; about 5,555 tokens
-- [Day 3: Preferences and rewards](https://sdaiaacademy.github.io/ae-406/slides/day3.md): Officer edits become preferences, rules become rewards, and rewards get gamed; sessions: Preference data from expert edits, Direct preference optimisation, Verifiable rewards, Reward hacking; page: https://sdaiaacademy.github.io/ae-406/slides/day3.html; about 4,925 tokens
-- [Day 4: Distillation, traces and the decision](https://sdaiaacademy.github.io/ae-406/slides/day4.md): Distilling probabilities, small models from traces, merged adapters, and the release decision; sessions: Distilling probabilities: token-level and on-policy distillation, Training on agent traces, Merging task adapters, The release decision for a post-trained model; page: https://sdaiaacademy.github.io/ae-406/slides/day4.html; about 5,159 tokens
-- [Capstone: Capstone project presentations](https://sdaiaacademy.github.io/ae-406/slides/capstone.md): Each participant defends a post-trained model: ten minutes of measured results, then five in which the assessor picks a regression; page: https://sdaiaacademy.github.io/ae-406/slides/capstone.html; about 1,252 tokens
+- [Day 1: Data decides the result](https://sdaiaacademy.github.io/ae-406/slides/day1.md): Measure the gap, build the data and size the hardware before any training; sessions: When post-training beats prompting and retrieval, Data mixtures against forgetting, Synthetic data: correctness and coverage, Memory and compute accounting; page: https://sdaiaacademy.github.io/ae-406/slides/day1.html; about 5,826 tokens
+- [Day 2: Supervised tuning at scale](https://sdaiaacademy.github.io/ae-406/slides/day2.md): Reading the domain first, how much labelled data a target needs, keeping refusals after tuning, and a sharded run; sessions: Continued pre-training on domain text, How much data: learning curves for tuning, Safety after tuning: refusals against over-refusals, Scaling out; page: https://sdaiaacademy.github.io/ae-406/slides/day2.html; about 5,564 tokens
+- [Day 3: Preferences and rewards](https://sdaiaacademy.github.io/ae-406/slides/day3.md): Officer edits become preferences, rules become rewards, and rewards get gamed; sessions: Preference data from expert edits, Direct preference optimisation, Verifiable rewards, Reward hacking; page: https://sdaiaacademy.github.io/ae-406/slides/day3.html; about 4,640 tokens
+- [Day 4: Distillation, traces and the decision](https://sdaiaacademy.github.io/ae-406/slides/day4.md): Distilling probabilities, small models from traces, merged adapters, and the release decision; sessions: Distilling probabilities: token-level and on-policy distillation, Training on agent traces, Merging task adapters, The release decision for a post-trained model; page: https://sdaiaacademy.github.io/ae-406/slides/day4.html; about 4,928 tokens
+- [Capstone: Capstone project presentations](https://sdaiaacademy.github.io/ae-406/slides/capstone.md): Each participant defends a post-trained model: ten minutes of measured results, then five in which the assessor picks a regression; page: https://sdaiaacademy.github.io/ae-406/slides/capstone.html; about 1,232 tokens
 
 ## Labs
 
@@ -39,9 +39,9 @@ Each slide is a heading such as "#### [day1#slide-id] Title": cite slides by tha
 
 ## Context files
 
-- [context/course.md](https://sdaiaacademy.github.io/ae-406/context/course.md): the whole course, for an assistant that takes a file, about 23,472 tokens
-- [context/day1.md](https://sdaiaacademy.github.io/ae-406/context/day1.md): Day 1, about 5,721 tokens
-- [context/day2.md](https://sdaiaacademy.github.io/ae-406/context/day2.md): Day 2, about 5,555 tokens
-- [context/day3.md](https://sdaiaacademy.github.io/ae-406/context/day3.md): Day 3, about 4,925 tokens
-- [context/day4.md](https://sdaiaacademy.github.io/ae-406/context/day4.md): Day 4, about 5,159 tokens
-- [context/capstone.md](https://sdaiaacademy.github.io/ae-406/context/capstone.md): Capstone, about 1,252 tokens
+- [context/course.md](https://sdaiaacademy.github.io/ae-406/context/course.md): the whole course, for an assistant that takes a file, about 23,058 tokens
+- [context/day1.md](https://sdaiaacademy.github.io/ae-406/context/day1.md): Day 1, about 5,826 tokens
+- [context/day2.md](https://sdaiaacademy.github.io/ae-406/context/day2.md): Day 2, about 5,564 tokens
+- [context/day3.md](https://sdaiaacademy.github.io/ae-406/context/day3.md): Day 3, about 4,640 tokens
+- [context/day4.md](https://sdaiaacademy.github.io/ae-406/context/day4.md): Day 4, about 4,928 tokens
+- [context/capstone.md](https://sdaiaacademy.github.io/ae-406/context/capstone.md): Capstone, about 1,232 tokens

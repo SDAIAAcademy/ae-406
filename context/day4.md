@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.2.2"
+version: "2027.3.0"
 deck: "day4"
 day: 4
 language: "en"
@@ -55,40 +55,43 @@ AI Engineering Track · 4 teaching days + capstone day · 4 sessions · 4 labs �
 
 Course map: Day 4 of 4, session 1 of 4
 
-#### [day4#recap-sequence] AE-310 distilled answers: the student copies the token the teacher wrote
+#### [day4#recap-sequence] A student can copy the answers a teacher wrote
 
-*Recap from AE-310*
+*Copying answers*
 
 1. **Pool** evaluation copies removed
 2. **Teacher** answers every request
 3. **Filter** rules and grader
 4. **Student** tuned on the answers kept
 
-This is sequence-level distillation. The filter stays: a student learns every error it is shown.
+> **Recap.** This is sequence-level distillation: the student learns the teacher's finished text. The filter matters, because a student learns every error it is shown.
 
-Today goes one step further: the student also learns how sure the teacher was about each token.
-
-#### [day4#soft-targets] The teacher's distribution holds more than the token it wrote
+#### [day4#soft-targets] How sure was the teacher when it wrote "90 days"?
 
 *What an answer hides*
 
+A Gulf-dialect request for three months of marine works. The teacher wrote 90 days, which is right. This is the first digit.
+
 | Next token | "9" (90 days) | "3" (30 days) | "1" (14 days) | "7" (7 days) | All others |
+| --- | --- | --- | --- | --- | --- |
+| Teacher's probability | 0.504 | 0.494 | 0.001 | 0.001 | 0.000 |
+
+It gave one month almost one chance in two. Copying the written answer throws that doubt away; the full distribution keeps it.
+
+#### [day4#temperature] How can the small probabilities carry more signal?
+
+*The same token, from the same teacher*
+
+Divide the logits by a temperature T before the softmax, p = softmax(logits / T), for the teacher and the student. T = 1 is the model as it is.
+
+| Next token | "9" | "3" | "1" | "7" | All others |
 | --- | --- | --- | --- | --- | --- |
 | Teacher, T = 1 | 0.504 | 0.494 | 0.001 | 0.001 | 0.000 |
 | Teacher, T = 2 | 0.413 | 0.409 | 0.013 | 0.013 | 0.151 |
 
-A Gulf-dialect request for three months of marine works. The teacher wrote 90 days, which is right, yet it gave "3" (30 days, one month) almost one chance in two. Copying the written answer throws that doubt away.
+> **Multiply the loss by T².** Softening shrinks the gradients by about 1/T²; the factor restores them.
 
-#### [day4#temperature] A temperature above 1 lets the small probabilities carry signal
-
-*Softening*
-
-- **Soften both.** p = softmax(logits / T) for the teacher and the student. T = 1 is the model as it is.
-- **Scale the loss.** Multiply the loss by T². Softening shrinks the gradients by about 1/T²; the factor restores them.
-
-Example: a teacher gives three tokens 0.90, 0.09 and 0.01. At T = 2 they become about 0.70, 0.22 and 0.07, so the student also learns which wrong tokens were nearly right.
-
-#### [day4#token-kl] Kullback-Leibler divergence from the teacher to the student, on answer tokens only
+#### [day4#token-kl] Token-level distillation learns from the teacher's probabilities, one token at a time
 
 *The loss, token by token*
 
@@ -97,25 +100,25 @@ Example: a teacher gives three tokens 0.90, 0.09 and 0.01. At T = 2 they become 
 def token_kl(student_logits, teacher_logits, labels, temperature=2.0):
     s = F.log_softmax(student_logits[:, :-1] / temperature, -1)
     t = F.log_softmax(teacher_logits[:, :-1] / temperature, -1)
-    keep = (labels[:, 1:] != -100).float()          # answer positions
+    keep = (labels[:, 1:] != -100).float()
     kl = (t.exp() * (t - s)).sum(-1)                # KL(teacher || student)
     return (kl * keep).sum() / keep.sum() * temperature ** 2
 ```
 
-The prompt positions are skipped, as in supervised tuning. The loss is zero only when the student's softened distribution equals the teacher's at every answer token.
+The loss is the KL divergence from teacher to student. It is zero only when the two softened distributions are equal.
 
-#### [day4#shared-tokeniser] Token-level distillation needs one vocabulary and the teacher at every step
+Prompt positions are skipped, as in supervised tuning.
+
+#### [day4#shared-tokeniser] What does this need that copying answers does not?
 
 *The price of the token level*
 
-- **One vocabulary.** The two distributions must be over the same tokens. Choose a student from the teacher's family, or distil the text.
+- **One vocabulary.** Two tokenisers split one word differently, so their distributions cannot be compared position by position. Choose a student from the teacher's family, or distil the text.
 - **Teacher compute.** The teacher runs forward on every batch, not once. Storing its top probabilities instead saves compute but costs disk.
 
-With two vocabularies, one word is split into different tokens, so the two distributions cannot be compared position by position.
+#### [day4#token-vs-sequence] Which student writes more exact records?
 
-#### [day4#token-vs-sequence] At the same data and steps, the sequence-level student writes more exact records; the token-level one keeps more general ability
-
-*Measured: Lab 4.1*
+*The same data, the same steps*
 
 | Model | Exact, 200 items | English | Arabic | Gulf | General |
 | --- | --- | --- | --- | --- | --- |
@@ -123,34 +126,36 @@ With two vocabularies, one word is split into different tokens, so the two distr
 | Sequence-level student | 0.765 | 0.74 | 0.86 | 0.68 | 0.87 |
 | Token-level student, T = 2 | 0.51 | 0.49 | 0.60 | 0.42 | 0.95 |
 
-Token minus sequence, paired on 200 items: −0.26 [−0.32, −0.19]. Three seeds on 200 other applications: −0.08 [−0.12, −0.04], behind on every seed. Both students beat the teacher on Gulf dialect: they saw only answers that passed the filter.
+Token minus sequence, paired on 200 items: −0.26 [−0.32, −0.19]. Three seeds on 200 other applications: −0.08 [−0.12, −0.04], behind on every seed.
 
-#### [day4#on-policy] The student writes its own answer; the teacher scores every token of it
+Both students beat the teacher on Gulf dialect: they saw only answers that passed the filter.
 
-*On-policy distillation*
+#### [day4#on-policy] In on-policy distillation the student writes and the teacher scores every token
+
+*A third way to distil*
 
 1. **Student** samples an answer
 2. **Teacher** gives its distribution at each token
 3. **Loss** KL on the student's own path
 
-- Off-policy, the student only sees the teacher's paths, never its own mistakes.
-- On-policy, it learns what to do after its own errors.
+- Trained on the teacher's answers only, the student never sees its own mistakes. Here it learns what to do after them.
 - The cost: a generation step for every batch.
 - The direction of the KL matters. KL(teacher ‖ student), as in Lab 4.1, spreads the student over every token the teacher allows; the reverse makes it settle on the teacher's main choice.
-- In one line: practise on your own attempts, with a teacher correcting each step.
 
-#### [day4#student-teacher] Both students cost the same to serve: 3.3 times fewer parameters than the teacher
+#### [day4#student-teacher] How much does a student 3.3 times smaller save?
 
-*Quality, latency and cost*
+*Serving, one request at a time*
 
 | Model | Parameters | Median ms | SAR per 1,000 |
 | --- | --- | --- | --- |
-| Student (either kind) | 430,752 | 210 | 0.035 |
 | Teacher | 1,435,040 | 266 | 0.044 |
+| Student (either kind) | 430,752 | 210 | 0.035 |
 
-One request at a time on a laptop processor, at an assumed 0.6 SAR per server hour. The same size means the same serving cost, so the choice between the two students rests on quality.
+On a laptop processor, at an assumed 0.6 SAR per server hour.
 
-#### [day4#which-distillation] Choose the distillation by the tokeniser, the budget and where the student fails
+Both students have the same size and the same serving cost, so the choice between them rests on quality.
+
+#### [day4#which-distillation] Which kind of distillation fits each situation?
 
 *The decision*
 
@@ -160,7 +165,7 @@ One request at a time on a laptop processor, at an assumed 0.6 SAR per server ho
 | Shared tokeniser, teacher runs locally, budget allows a teacher pass per batch | Token level |
 | The student's own answers drift where the teacher's never go | On-policy |
 
-The three can be combined: many teams start at the sequence level, then add a token-level or on-policy phase when the budget allows.
+The three can be combined: many teams start at the sequence level, then add another phase when the budget allows.
 
 #### [day4#check-distil] Which distillation can you use?
 
@@ -200,25 +205,23 @@ Write the token-level loss, run a short distillation, and compare provided token
 
 Course map: Day 4 of 4, session 2 of 4
 
-#### [day4#traces] The pilot agent left 300 plans; each is a tool-call sequence with an outcome
+#### [day4#traces] Each of 300 traces is an agent's list of tool calls, with its outcome
 
-*Agent traces*
+*What the pilot agent left behind*
 
 ```text
 # file: data/traces_300.jsonl
 find_zone(E5) > fee(kiosk,30) > rules(E5,kiosk,30,complete) > submit(approve)
 ```
 
-- **accepted** or **overturned** by the officer.
+- **accepted** or **overturned**: the officer's verdict on the record.
 - **tool errors**: a call that failed before the agent retried.
 
-> **Accepted is not the same as good.** An agent can reach the right record by a path you would not teach.
+> **Accepted is not the same as good.** A student copies every step of a trace, the failed and wasted ones included, not only the final decision.
 
-A student tuned on traces copies every step of the plan, the wasted ones included, not only the final decision.
+#### [day4#trace-filter] Of 300 traces, how many would you train on?
 
-#### [day4#trace-filter] 165 of 300 traces are accepted and clean
-
-*Measured: Lab 4.2*
+*The filter*
 
 | Item | Value |
 | --- | --- |
@@ -227,7 +230,7 @@ A student tuned on traces copies every step of the plan, the wasted ones include
 | accepted with tool errors | 66 |
 | kept | 165 |
 
-Kept means the officer accepted the record and no tool call failed on the way. Overturned traces teach a wrong decision; traces with tool errors teach a wasteful path. This is rejection sampling: keep only what passes a check of its outcome, here the officer's verdict and a clean run of every call.
+Overturned traces teach a wrong decision; traces with tool errors teach a wasteful path. Keeping only what passes a check of its outcome is rejection sampling.
 
 #### [day4#run-the-plan] A plan is judged by executing it against the tools
 
@@ -240,13 +243,13 @@ valid = not res["errors"]
 success = valid and res["record"] == item["gold"]
 ```
 
+A plan is **valid** when every call runs without an error. It is **successful** when its record also equals the gold record.
+
 The same idea as Day 3's verifiable reward: the check is code, not a judgement.
 
-A plan is valid when every call runs without an error. It is successful when it is valid and its record equals the gold record.
+#### [day4#filtered-vs-all] 165 clean traces or all 300: what share of plans succeeds?
 
-#### [day4#filtered-vs-all] Tuning on the 165 kept traces gave more successful plans than all 300, in every pair of runs
-
-*The provided runs*
+*Two runs of one recipe*
 
 | Tuned on | Valid plans | Successful plans |
 | --- | --- | --- |
@@ -297,46 +300,46 @@ Course map: Day 4 of 4, session 3 of 4
 
 #### [day4#task-vectors] An adapter is a change to the base; changes can be added
 
-*Task vectors*
-
-- Task vector: tuned weights minus base weights. For LoRA, scale × B · A.
-- Add two task vectors to the base, and both tasks may work at once.
-- They interfere where both change the same weight in opposite directions.
-- In plain words: tuning moved the weights; the task vector is that movement, and it can be added to the base again.
+*Two adapters, one GPU*
 
 - **The drafting model's two adapters.** One writes decision records; one writes tool plans. The authority wants one model on one GPU.
 
-#### [day4#two-merges] Averaging halves each change; TIES keeps the strong, agreeing ones
+- A task vector is the tuned weights minus the base weights. For LoRA: scale × B · A.
+- Add two task vectors to the base, and both tasks may work at once.
+- They interfere where both change the same weight in opposite directions.
 
-*Two ways to merge*
+#### [day4#two-merges] How can two task vectors become one model?
 
-- **Average.** The mean of the task vectors, weight by weight. Simple, and each task gets half its change.
+*Three ways to combine*
+
+- **Add.** A weight of 1 on each vector: each task gets its whole change.
+- **Average.** A weight of 0.5 on each: each task gets half its change.
 - **TIES.** **Trim** each vector to its largest entries, **elect** a sign per entry, **merge** the entries that agree with it.
 
-Adding is task arithmetic with a weight of 1 on each vector; averaging uses 0.5 on each. Where two vectors pull one weight in opposite directions, averaging lets them cancel; TIES keeps only the direction with the larger total change.
+Where two vectors pull one weight in opposite directions, averaging lets them cancel; TIES keeps only the direction with the larger total change.
 
-#### [day4#merge-table] Adding keeps most of both tasks; averaging and TIES lose every plan
+#### [day4#merge-table] Which merge keeps both tasks?
 
-*Measured: Lab 4.3*
+*Each model scored on both tasks*
 
 | Model | Record exact | Plan success |
 | --- | --- | --- |
 | Record adapter alone | 0.99 | 0 |
 | Plan adapter alone | 0.845 | 0.46 |
-| Sum of the two task vectors | 0.87 | 0.485 |
 | Average | 0.94 | 0 |
-| TIES, density 0.2 | 0.83 | 0 |
+| TIES, density 0.2 (a fifth of the entries) | 0.83 | 0 |
+| Sum of the two task vectors | 0.87 | 0.485 |
 
-Each row is one model scored on both tasks. Only the sum keeps plans, and it pays about 0.1 on records for them (0.87 against 0.99).
+Only the sum keeps plans, and it pays about 0.1 on records for them (0.87 against 0.99).
 
 #### [day4#merge-or-serve-two] Merge, or serve two adapters on one base?
 
-*The decision*
+*The choice*
 
 - **Serve both adapters.** One base in memory, the adapter chosen per request. Each task keeps its full score; the serving stack must support it.
 - **Merge.** One set of weights, any serving stack. Pays the merge's loss on each task, measured on both.
 
-Decide with the merge table: if the merge loses little on both tasks, one set of weights is simpler to run.
+If the merge loses little on both tasks, one set of weights is simpler to run.
 
 #### [day4#check-merge] Why did the average lose?
 
@@ -376,7 +379,7 @@ Merge two provided task adapters by two methods and score each merged model on b
 
 Course map: Day 4 of 4, session 4 of 4
 
-#### [day4#four-slices] Four slices, two comparisons
+#### [day4#four-slices] Four slices: what do you compare each one with?
 
 *The release evaluation*
 
@@ -389,20 +392,20 @@ Course map: Day 4 of 4, session 4 of 4
 
 Every comparison is paired by item. The base shows what tuning changed; the baseline shows whether training was worth its cost.
 
-#### [day4#release-rule] Release when the task beats the baseline and nothing regresses beyond 0.05
+#### [day4#release-rule] What must a model show before it is released?
 
-*Agreed before the numbers*
+*The rule*
 
 - **Task gain.** The paired interval against the baseline is wholly above zero.
 - **No large regression.** No slice's interval against the base lies wholly below −0.05.
 
-> **Write the rule before running the evaluation.** A rule written after the numbers is fitted to them.
+> **Write the release rule before the evaluation.** A rule written after the numbers is fitted to them.
 
-In plain words: the new model must be clearly better at its task, and no group of requests may be clearly worse by more than 0.05. A small slice passes this rule too easily, because its interval is rarely wholly below −0.05: size each slice before the rule is used.
+A small slice passes this rule too easily, because its interval is rarely wholly below −0.05: size each slice first.
 
-#### [day4#release-table] tiny-v1 beats the baseline on the task and the dialect, and no slice regresses
+#### [day4#release-table] Does the candidate pass the rule?
 
-*Measured: Lab 4.4*
+*The candidate: tiny-v1, tuned on pairs, then on officers' edits*
 
 | Slice | tiny-v1 | vs base, 95% interval | vs baseline, 95% interval |
 | --- | --- | --- | --- |
@@ -413,9 +416,11 @@ In plain words: the new model must be clearly better at its task, and no group o
 
 Baseline: prompt with retrieval, 0.755 on the task and 0.76 on the dialect, from the scripted stand-in (no hosted key was set).
 
-#### [day4#model-card] The card's recommendation follows from the rule: release as a drafting aid
+**It passes.** The task and the dialect beat the baseline, and no slice regresses.
 
-*The model card*
+#### [day4#model-card] A model card says what a model is for, where it fails and whether to release it
+
+*What travels with the model*
 
 - **Intended use:** drafting permit decision records for officers to review.
 - **Out of scope:** permit types or zones outside the 2026 regulations; general chat.
@@ -428,7 +433,7 @@ Baseline: prompt with retrieval, 0.755 on the task and 0.76 on the dialect, from
 *Choose the capstone task*
 
 ```python
-# file: Lab 4.4, step 5
+# file: Lab 4.4
 capstone = {"task": "permit decision records in Gulf dialect",
             "baseline": "prompt + retrieval on the dialect slice",
             "method": "adapter on a 0.5B open-weight model, then preference tuning",

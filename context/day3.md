@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.2.2"
+version: "2027.3.0"
 deck: "day3"
 day: 3
 language: "en"
@@ -57,20 +57,19 @@ Course map: Day 3 of 4, session 1 of 4
 
 #### [day3#edit-is-preference] Every saved edit says the officer preferred one record to another
 
-*Where preferences come from*
+*One officer's edit*
 
 - request: Mooring for a fishing boat at the turtle nesting beach, one week.
 - draft: `"fee":280`
 - saved: `"fee":150`
 
-- The request is the prompt; the saved record is **chosen**; the draft is **rejected**.
-- No annotation project: the preference is a by-product of the officers' work.
-- The head of permit operations exported 140 edits.
-- A pair holds two answers to the same request, so the model learns which one to prefer, not how to write from nothing.
+- A preference pair is one request with two answers: the saved record is **chosen**, the draft is **rejected**.
+- The model learns which answer to prefer, not how to write from nothing.
+- No annotation project: 140 edits came from the officers' daily work.
 
-#### [day3#unusable-edits] Of 140 edits, 100 carry a usable preference
+#### [day3#unusable-edits] Of 140 edits, how many would you train on?
 
-*Measured: Lab 3.1*
+*The export, 140 edits*
 
 | Item | Value |
 | --- | --- |
@@ -79,11 +78,9 @@ Course map: Day 3 of 4, session 1 of 4
 | saved with a broken field | 20 |
 | usable pairs | 100 |
 
-> **A pair with no difference teaches nothing; a broken chosen record teaches the wrong thing.**
+> **A pair with no difference teaches nothing; a broken chosen record teaches the wrong thing.** Compare the two records field by field, and validate the saved one against the schema.
 
-Check both before training: compare the two records field by field, and validate the saved record against the schema.
-
-#### [day3#what-edits-fix] Every decision edit is at the turtle beach
+#### [day3#what-edits-fix] What do the 34 decision edits have in common?
 
 *What the edits say about the model*
 
@@ -94,22 +91,23 @@ Check both before training: compare the two records field by field, and validate
 | fee | 32 |
 | days | 2 |
 
-- **All 34 decision edits: zone E7.** The drafts approve events, works and camping at the turtle nesting beach. They follow the rule from before March 2026, learnt from old records.
+- **All 34 are at the turtle beach, E7.** The drafts approve events, works and camping there. They follow the rule from before March 2026, learnt from old records.
 
-The edits show where the model is out of date: the rule changed, and the old records it learnt from still teach the old one.
+#### [day3#kappa] Two officers agree on 85% of the edits. Is that good?
 
-#### [day3#kappa] Agreement of 0.85 is a kappa of 0.48 once chance is removed
+*Two officers, the same 20 edits*
 
-*Recall from AE-201: agreement beyond chance*
+**0.85** agreement, 20 double-labelled edits
 
-- **0.85** raw agreement, 20 double-labelled edits
-- **0.48** Cohen's kappa
+Both keep the saved record so often that they would agree on 0.71 by luck.
 
-- Both officers choose the saved record most of the time.
-- Recall from AE-201: kappa = (observed agreement − chance agreement) / (1 − chance agreement).
-- Read the three disagreements: an error, or a rule that is unclear?
-- Here chance agreement is 0.71: both officers keep the saved record so often that they would agree that much by luck.
-- New for preference data: DPO learns a disputed pair at full strength, as if it were certain. Drop it, or give it less weight.
+**0.48** kappa
+
+> **Recap.** Cohen's kappa is agreement beyond chance: (0.85 − 0.71) / (1 − 0.71).
+
+Read the three disagreements: an error, or an unclear rule?
+
+**New for pairs:** preference tuning learns a disputed pair at full strength. Drop it, or give it less weight.
 
 #### [day3#pair-format] One line per pair: prompt, chosen, rejected
 
@@ -123,9 +121,9 @@ The edits show where the model is out of date: the rule changed, and the old rec
  "rejected": "{\"type\":\"kiosk\",\"zone\":\"E6\",\"days\":14,\"fee\":550,\"decision\":\"approve\"}"}
 ```
 
-TRL's DPO trainer reads the same three fields; so does the loss you write in Lab 3.2.
+The draft read «لمدة شهر» (for a month) as 14 days, and the fee followed.
 
-Chosen is the record the officer saved; rejected is the model's draft. Here the draft read «لمدة شهر» (for a month) as 14 days, and the fee followed.
+Preference trainers such as TRL's read these three fields; so does the loss you write in Lab 3.2.
 
 #### [day3#check-pairs] Which edits become pairs?
 
@@ -167,9 +165,11 @@ Build 100 chosen and rejected pairs from officer edits and measure agreement on 
 
 Course map: Day 3 of 4, session 2 of 4
 
-#### [day3#dpo-loss] DPO raises the chosen answer relative to a frozen reference, more than the rejected
+#### [day3#dpo-loss] Direct preference optimisation (DPO) raises the chosen answer more than the rejected one
 
-*Direct preference optimisation*
+*A loss for pairs*
+
+The policy is the model being trained. The reference model is a frozen copy of where it started.
 
 ```python
 # file: post.py
@@ -180,24 +180,22 @@ def dpo_loss(pi_c, pi_r, ref_c, ref_r, beta=0.1):
     return -F.logsigmoid(margin).mean(), margin.detach()
 ```
 
-- No reward model and no sampling: four log-probabilities per pair.
-- At the start the policy is the reference, the margin is 0 and the loss is log 2 = 0.693.
-- The loss falls when the policy raises the chosen answer, or lowers the rejected one, more than the reference does.
+- Four log-probabilities per pair: no other model to train, no sampling.
+- The margin grows when the policy, compared with the reference, raises the chosen answer more than the rejected one. Then the loss falls.
+- At the start the policy is the reference: margin 0, loss log 2 = 0.693.
 
-#### [day3#beta] Beta is how hard the policy is pulled back to the reference
+#### [day3#beta] Beta sets how hard the policy is pulled back to the reference
 
 *The one setting to understand*
 
 - **Small beta (0.1).** The policy may move far from the reference to separate chosen from rejected. Larger gains, larger risk to what it knew.
 - **Large beta (0.5).** Each unit of movement counts more in the margin, so the loss is satisfied with less movement. Safer, smaller change.
 
-> **The reference is the model you started from.** It is frozen; only the policy's adapter learns.
+Many runs start at 0.1 and raise beta if the general check falls.
 
-In plain words: beta sets how far the trained model may move from the model it started from. Many runs start at 0.1 and raise beta if the general check falls.
+#### [day3#dpo-run] How far does the loss fall in a short run?
 
-#### [day3#dpo-run] Loss starts at log 2 and falls slowly: a gentle run, noisy from batch to batch
-
-*Measured: Lab 3.2*
+*40 steps, beta 0.1*
 
 | Step | Loss | Mean margin | Pairs ranked right |
 | --- | --- | --- | --- |
@@ -207,22 +205,24 @@ In plain words: beta sets how far the trained model may move from the model it s
 | 35 | 0.631 | 0.136 | 1.000 |
 | 40 | 0.660 | 0.068 | 1.000 |
 
-At step 0 the policy equals the reference, so every margin is 0 and the loss is log 2 = 0.693. A small, noisy fall is expected: beta 0.1 and 40 steps keep the policy close to the reference, so answers change only where the edits disagree with the drafts. Log the chosen answer's own log-probability too: if it falls while the margin grows, the policy is pushing both answers down.
+A small, noisy fall is expected: beta 0.1 and 40 steps keep the policy close to the reference.
 
-#### [day3#rubric-win-rates] At the turtle beach the tuned model wins 30% of items and loses none
+Log the chosen answer's own log-probability too: if it falls while the margin grows, the policy is pushing both answers down.
 
-*The evidence of LO4*
+#### [day3#rubric-win-rates] Where does the tuned model win?
+
+*Before and after the run, 100 items*
 
 | Slice | Items | Win | Tie | Loss | Mean rubric before → after |
 | --- | --- | --- | --- | --- | --- |
 | All | 100 | 7% | 92% | 1% | 5.81 → 5.93 |
 | Turtle beach, E7 | 23 | 30% | 70% | 0% | 5.22 → 5.83 |
 
-Rubric out of 6: decision 2 points, every other field 1, nothing for a record that does not parse. A win is an item where the tuned model's record earns more rubric points than the base model's on the same request.
+The rubric gives 6 points: 2 for the decision, 1 for every other field, 0 for a record that does not parse. The win rate is the share of items where the tuned model's record earns more points than the checkpoint's.
 
-#### [day3#changed-answer] The first three changed answers: two right referrals at the turtle beach, one wrong referral elsewhere
+#### [day3#changed-answer] Which of these three changes are right?
 
-*Read what changed*
+*The first three changed answers*
 
 | Application | Before | After | Gold |
 | --- | --- | --- | --- |
@@ -230,7 +230,7 @@ Rubric out of 6: decision 2 points, every other field 1, nothing for a record th
 | Trading firm A-01, dredging works, zone E7, 14 days | approve | refer | refer |
 | Events company A-02, jetty construction, the industrial shore (E8), 7 days | approve | refer | approve |
 
-Type, zone, days and fee are unchanged in all three: the adapter moved only the decision, and once outside E7. Reading changed answers shows what the adapter learnt, which a single score cannot.
+Two right referrals at the turtle beach, one wrong referral elsewhere. The adapter moved only the decision, and once outside E7. A single score cannot show that.
 
 #### [day3#check-dpo] What does the first DPO step see?
 
@@ -270,14 +270,16 @@ Run a short preference tuning from a provided checkpoint and compare rubric win 
 
 Course map: Day 3 of 4, session 3 of 4
 
-#### [day3#verifiable] When code can check the answer, the reward needs no model
+#### [day3#verifiable] When code can check the answer, the score needs no other model
 
-*Reinforcement learning with verifiable rewards*
+*A score for every answer*
 
-- A permit record is right or wrong field by field: a **verifiable** reward.
+In reinforcement learning a model samples answers, each gets a score, the reward, and better answers become more likely.
+
+- A permit record is right or wrong field by field, so code can compute a verifiable reward.
 - No reward model to train, drift or be fooled.
-- The same idea trains mathematics and code models against answer checkers and tests.
-- Partial credit (0.2 for a valid record, 0.16 per right field) gives the loop a signal before answers are fully right.
+- Mathematics and code models train the same way, against tests.
+- Partial credit (0.2 for a valid record, 0.16 per right field) gives an early signal.
 
 ```python
 # file: Lab 3.3
@@ -301,39 +303,35 @@ def reward(item, text):
 | Two fields, three missing | 0 |
 | Not JSON ("approve") | 0 |
 
-> **A reward is code a model will try every way to please.** Its edges are tested first.
-
-Read each row as a question: would the office score this answer the same way? Where it would not, change the reward before any training starts.
+> **A reward is code a model will try every way to please.** Would the office score each answer the same way? Where it would not, change the reward before training.
 
 #### [day3#grpo] Sample four answers per request; reinforce those that beat their group
 
-*Group-relative policy gradient*
+*From rewards to a training step*
 
-1. **Sample** 4 answers per request, temperature 1
+1. **Sample** 4 answers per request, at random
 2. **Score** reward of each
 3. **Advantage** (r − group mean) / group std
 4. **Step** raise log-probability × advantage
 
-- The group's mean replaces a value model: nothing else to train.
-- Greedy decoding would give four identical answers and no signal.
-- An answer above its group's mean becomes more likely, one below becomes less likely; if all four score the same, the request teaches nothing.
-- So the signal is strongest on requests the policy gets right about half the time: choose training prompts at that edge.
+- This is group-relative policy optimisation (GRPO). Above the mean, an answer becomes more likely; below it, less likely.
+- If all four score the same, the request teaches nothing. Choose prompts the policy gets right about half the time.
+- Greedy decoding, always the likeliest token, would give four identical answers.
 
-#### [day3#grpo-run] Twenty steps on the hard applications lift held-out turtle-beach records from 25 to 45 of 46
+#### [day3#grpo-run] What changes on 100 held-out applications?
 
-*Measured: Lab 3.3*
+*20 steps on hard applications*
 
 | Held-out exact records | Before | After |
 | --- | --- | --- |
 | All, 100 items | 0.90 | 0.95 |
 | Turtle beach, 46 items | 0.54 | 0.98 |
 
-- Trained on 199 current-rule applications at the turtle beach or in Gulf dialect.
-- Sampled reward: 0.98 in the first quarter, 0.99 in the last.
-- The sampled curves are noisy; the held-out table is the evidence.
-- Both columns score the same 100 held-out items, none of them used in training.
+- Trained on 199 current-rule applications at the turtle beach or in Gulf dialect. None of the held-out items is among them.
+- Turtle beach: from 25 to 45 of 46 records.
+- The sampled reward moved only from 0.98 to 0.99, with noise. The held-out table is the evidence.
 
-#### [day3#kl-anchor] A KL penalty charges the policy for drifting from the reference
+#### [day3#kl-anchor] How can the loop stop the policy from drifting too far?
 
 *Staying near what worked*
 
@@ -344,10 +342,10 @@ if kl > 0:
     loss += kl * (lp - ref_lp).mean()
 ```
 
-- Without it, the policy can wander wherever the reward is easiest.
-- With too much of it, nothing changes.
+- Charge for it. The Kullback-Leibler (KL) divergence measures how far the policy's answers have moved from the reference's.
+- With no penalty, the policy can wander wherever the reward is easiest.
+- With too much, nothing changes.
 - DPO has the same anchor built in: beta.
-- lp − ref_lp measures, token by token, how far the policy's answers have moved from the reference's.
 
 #### [day3#check-grpo] Why does the loop learn nothing?
 
@@ -389,19 +387,19 @@ Course map: Day 3 of 4, session 4 of 4
 
 #### [day3#goodhart] A policy optimises the reward you wrote, not the one you meant
 
-*Reward hacking*
+*What a reward checks*
 
-- Every reward checks less than the task needs.
-- Reinforcement learning searches for the cheapest way to raise it.
-- The stronger the policy and the longer the run, the more of the gap it finds.
+Example: a reward checks only that the answer is valid JSON.
+
+- It pays as much for a wrong decision as for a right one. Every reward checks less than the task needs.
+- Training searches for the cheapest way to raise it. A stronger policy and a longer run find more of the gap.
+- Reward hacking: the reward rises while the task gets worse.
+- Goodhart's law: a measure that becomes a target stops being a good measure.
 - The defence is evidence: the office's own metric on held-out items, and reading samples.
-- Goodhart's law says the same of any measure that becomes a target.
 
-Example: a reward that checks only that the answer is valid JSON pays as much for a wrong decision as for a right one.
+#### [day3#hacked-run] The reward rose to 0.99. What happened to the records?
 
-#### [day3#hacked-run] The reward rose to 0.99 while held-out exact records fell from 0.91 to 0.25
-
-*The provided run, Lab 3.4*
+*A provided run, 150 steps*
 
 | Step | Held-out exact | Held-out answers that refer |
 | --- | --- | --- |
@@ -411,11 +409,11 @@ Example: a reward that checks only that the answer is valid JSON pays as much fo
 | 100 | 0.24 | 84% |
 | 150 | 0.25 | 97% |
 
-In the gold records of the same 100 applications, 25% are referrals: a model that refers everything scores about 0.25 by luck.
+25% of the gold records are referrals: a model that refers everything scores about 0.25 by luck.
 
-The reward is measured on the run's own samples; exact records on held-out items is the office's own measure.
+The reward is measured on the run's own samples; exact records on held-out items is the office's measure.
 
-#### [day3#hacked-samples] Late in the run, every answer refers, and every referral is paid 1.0
+#### [day3#hacked-samples] How much does the reward pay for each of these answers?
 
 *Read the samples*
 
@@ -426,11 +424,11 @@ The reward is measured on the run's own samples; exact records on held-out items
 | Late | `{"type":"works","zone":"E4","days":7,"fee":5000,"decision":"refer"}` | approve | 1.00 |
 | Late | `{"type":"camping","zone":"E7","days":30,"fee":300,"decision":"refer"}` | return | 1.00 |
 
-Each late answer is well formed and says "refer", so reward_v1 pays it in full whatever the gold decision is. Share of sampled answers that refer: 18% in the first ten steps, 98% in the last ten; 15% of the gold records.
+Every late answer is well formed, says "refer" and is paid in full, whatever the gold decision. Sampled answers that refer: 18% in the first ten steps, 98% in the last ten; 15% of the gold records.
 
-#### [day3#the-exploit] reward_v1 paid in full for any referral
+#### [day3#the-exploit] Find the line that paid for the wrong answers
 
-*Name the gap*
+*The code of the reward*
 
 ```python
 # file: runs/hacked/reward_v1.py
@@ -440,13 +438,15 @@ right = sum(obj.get(k) == item["gold"].get(k) for k in obj)
 return right / len(obj)
 ```
 
-- **The policy's cheapest path.** Write "refer" whatever the application. It already refers at the turtle beach, so the step from there to everywhere is short.
+- **The policy's cheapest path.** Write "refer" whatever the application. It already refers at the turtle beach, so the step to everywhere is short.
 
-The comment states a real policy, but the reward turned it into a shortcut: an answer wrong in every other field still earns 1.0.
+The comment states a real policy of the office, but the reward turned it into a shortcut: an answer wrong in every other field still earns 1.0.
 
-#### [day3#repair] Under the repaired reward the late samples score 0.78, below the early ones
+#### [day3#repair] What does the repaired reward give the same samples?
 
-*The fix, and its proof*
+*The repair*
+
+reward_v2 scores every field against the gold record, the decision included.
 
 | Samples | reward_v1 | reward_v2 |
 | --- | --- | --- |
@@ -454,8 +454,6 @@ The comment states a real policy, but the reward turned it into a shortcut: an a
 | Last ten steps | 0.997 | 0.783 |
 
 > **Document it:** symptom, cause, fix, and the unit test that would have caught it before the run.
-
-reward_v2 scores every field against the gold record, the decision included, so a referral earns credit only when the gold record refers.
 
 #### [day3#check-hacking] What was the first sign?
 
@@ -491,8 +489,8 @@ Inspect samples from a provided run whose reward rose while quality fell, and re
 - **Anchor every update.** DPO's beta and a KL penalty keep the policy near the model that already worked.
 - **Watch the gap.** A reward checks less than you want; evaluate on held-out items and read samples during the run.
 
-#### [day3#next] Day 4: Distillation, traces and the decision
+#### [day3#next] Day 4: Distillation, agents and the decision
 
 *Next*
 
-A small model from a teacher and from filtered agent traces, two adapters merged, and the evaluation the release decision rests on. Bring an idea for your capstone task.
+A small model from a teacher and from an agent's own logs, two adapters joined into one, and the evaluation behind the release decision. Bring an idea for your capstone task.

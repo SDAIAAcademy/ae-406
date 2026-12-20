@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.2.2"
+version: "2027.3.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -124,13 +124,13 @@ Clone your public repository into a new folder and run one evaluation slice from
 - **The best data decision.** Which mixture, filter or leakage check changed a result most.
 - **The cheapest gain.** Whose gain over the baseline cost least to train and to serve.
 
-#### [capstone#what-next] The follow-up task, and the AE Expert badge
+#### [capstone#what-next] One task at work, and where to go further
 
 *After the course*
 
 - **Follow-up task.** Within four weeks, apply one post-training method to a task at work and report its four slices against base and baseline.
-- **Keep the repository.** It is the evidence the AE Expert badge looks at.
-- **Further:** AE-401 for inference cost, DS-403 (Evaluating AI Systems: Statistics, Release Criteria and Evaluation Programmes) for evaluation programmes and release decisions.
+- **Keep the repository.** It shows what you measured and what you decided.
+- **Further:** AE-401 for inference cost; DS-403 for evaluation programmes and release decisions.
 
 #### [capstone#thanks] Thank you
 

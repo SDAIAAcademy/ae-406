@@ -2,16 +2,16 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T10:31:41Z",
-    "version": "2027.3.1",
-    "commit": "3e05af6"
+    "at": "2026-12-20T13:37:07Z",
+    "version": "2027.4.0",
+    "commit": "037aca3"
   },
   "lang": "en",
   "dir": "ltr",
   "totals": {
     "decks": 5,
     "slides": 189,
-    "words": 12467,
+    "words": 12463,
     "notes": 168,
     "notes_ratio": 0.89,
     "activities": 19,
@@ -881,7 +881,7 @@
       "label": "Capstone",
       "title": "Capstone project presentations",
       "slides": 13,
-      "words": 610,
+      "words": 606,
       "notes": 12,
       "notes_ratio": 0.92,
       "activities": 0,

@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.3.1"
+version: "2027.4.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-406/index.html"
@@ -19,7 +19,7 @@ Participants post-train open-weight models on domain data and prove the result i
 
 **Who it is for:** Specialists. Engineers who have completed the level 300 core and the practicum, or can show equivalent work: an AI system they built, operated and defended in review.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 ## The case study
 
@@ -225,4 +225,4 @@ A post-trained small model for one permits task or a public dataset, trained on 
 
 SDAIA Academy · AI Engineering Track · Post-Training Open Models on Domain Data
 
-Course version 2027.3.1 · engine 1.1.2 · built 2026-12-20 · commit 3e05af6
+Course version 2027.4.0 · engine 1.1.2 · built 2026-12-20 · commit 037aca3

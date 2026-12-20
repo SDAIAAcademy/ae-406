@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.3.1"
+version: "2027.4.0"
 deck: "capstone"
 day: 5
 language: "en"
@@ -77,7 +77,7 @@ AI Engineering Track · 4 teaching days + capstone day · 10 min talk and demo �
 | Evaluation against base and baseline | 35% |
 | Model card | 15% |
 
-> **Pass:** 70% overall and at least 60% on this rubric. The repository is 60% of the result, the live defence 20%, the supervised check 20%.
+> **Pass:** 70% overall and at least 60% on this rubric. The repository is 75% of the result, the live defence 25%.
 
 #### [capstone#format] Ten minutes of results, then five minutes on one regression
 

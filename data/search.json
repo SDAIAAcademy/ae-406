@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T10:31:41Z",
-    "version": "2027.3.1",
-    "commit": "3e05af6"
+    "at": "2026-12-20T13:37:07Z",
+    "version": "2027.4.0",
+    "commit": "037aca3"
   },
   "lang": "en",
   "dir": "ltr",
@@ -1644,7 +1644,7 @@
       "n": 6,
       "session": 0,
       "title": "Four criteria, 100 points",
-      "text": "How the repository is scored Four criteria, 100 points Decision and data 25% Training 25% Evaluation against base and baseline 35% Model card 15% Pass: 70% overall and at least 60% on this rubric. The repository is 60% of the result, the live defence 20%, the supervised check 20%.",
+      "text": "How the repository is scored Four criteria, 100 points Decision and data 25% Training 25% Evaluation against base and baseline 35% Model card 15% Pass: 70% overall and at least 60% on this rubric. The repository is 75% of the result, the live defence 25%.",
       "href": "../slides/capstone.html#rubric"
     },
     {

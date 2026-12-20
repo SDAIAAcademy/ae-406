@@ -9,7 +9,7 @@ Post-train small open-weight models on domain data, and prove with paired eviden
 
 Participants post-train open-weight models on domain data and prove the result is worth serving. For a fictional coastal permits authority they turn synthetic bilingual permit records, an archive of unlabelled decision letters, officer edits and agent traces into training data. They continue pre-training on domain text, plan labelled data from learning curves, keep refusals without over-refusal, run sharded supervised tuning, preference optimisation and a short reinforcement learning loop with verifiable rewards, distil a teacher's token probabilities into a small student and tune on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. The course assumes supervised tuning, adapters, retrieval, distillation and leakage in outline; a one-slide refresher recalls them on Day 1.
 
-**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with guided pre-work and a tracked follow-up task
+**Format:** Intensive: 4 teaching days of four sessions and a capstone day, with a short revision list before Day 1 and a tracked follow-up task
 
 **Course page:** https://sdaiaacademy.github.io/ae-406/
 <!-- /academy:title -->
@@ -71,6 +71,10 @@ Every lab is a notebook in `labs/`. Open it in Google Colab from the course page
 A post-trained small model for one permits task or a public dataset, trained on provided GPU hours, with data card, training logs, evaluation against base and baseline, and model card, in a public repository whose README reports measured results, defended live
 
 **Submission:** the link to a public GitHub repository, sent to the trainer before the deadline on the capstone day. It holds the data card, the training configuration and timestamped logs, the checkpoint or adapter, the evaluation script and outputs of all four slices, and the model card; the README reports the measured results.
+
+## Before Day 1
+
+Revise three topics: writing and debugging a training loop in a deep-learning framework, tuning a model with adapters and comparing it with its base, and evaluating a language model application on a fixed test set. Run [`labs/00_setup_check.ipynb`](labs/00_setup_check.ipynb) once, on your laptop or in Colab. The practice questions on the course page are a self-check: they are not supervised and carry no marks.
 
 ## Prerequisites
 

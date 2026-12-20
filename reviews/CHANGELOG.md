@@ -1,5 +1,12 @@
 # Changes
 
+## 2027.4.0 (2026-12-20)
+
+The course promises only what it has. No slide id, checkpoint key, outcome, lab or data file changed.
+
+- The supervised check is no longer promised, because the course has no paper for it. Its 20% goes to the other two parts in proportion: the repository is now 75% of the result and the live defence 25% (`rubric`, capstone). The points inside the rubric stay, and so does passing: 70% overall and at least 60% on the rubric.
+- The format line promised guided pre-work that the course does not have. It now says a short revision list, and the README gives that list under "Before Day 1": three topics, the setup check notebook, and the practice questions as a self-check.
+
 ## 2027.3.1 (2026-12-20)
 
 Corrections from a check of the course's figures against full runs of the labs. Slide ids, checkpoint keys and outcomes are unchanged, and no lab computes anything differently.

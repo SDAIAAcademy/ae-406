@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:40:56Z",
-    "version": "2027.3.0",
-    "commit": "7b338a5"
+    "at": "2026-12-20T10:31:41Z",
+    "version": "2027.3.1",
+    "commit": "3e05af6"
   },
   "lang": "en",
   "dir": "ltr",
@@ -852,7 +852,7 @@
       "n": 43,
       "session": 4,
       "title": "Which part takes more time than it should?",
-      "text": "Share of the slowest rank's time Which part takes more time than it should? data 18% forward 21% backward 43% communication 14% optimiser 3% Median step 1.57 seconds; averaged over 300 steps. Data loading: it should overlap compute and take almost none.",
+      "text": "Share of the time, all four ranks together Which part takes more time than it should? data 18% forward 21% backward 43% communication 14% optimiser 3% Median step 1.57 seconds; averaged over 300 steps. Data loading: it should overlap compute and take almost none.",
       "href": "../slides/day2.html#shares"
     },
     {
@@ -861,7 +861,7 @@
       "n": 44,
       "session": 4,
       "title": "What causes each of these patterns?",
-      "text": "Two patterns in the log What causes each of these patterns? Every 8th step Data time jumps on all ranks. The loader runs out of prepared batches. The fix: more workers, or prefetching, which prepares batches in advance. Rank 3 Communication share 0.28, against about 0.13 on the others. A slower link or a busy node. Every rank waits for it.",
+      "text": "Two patterns in the log What causes each of these patterns? Every 8th step Data time jumps on all ranks. The loader runs out of prepared batches. The fix: more workers, or prefetching, which prepares batches in advance. Rank 3 Communication takes 0.28 s a step, against 0.24 s on the others. A slower link or a busy node. Every rank waits for it.",
       "href": "../slides/day2.html#stall-and-rank"
     },
     {
@@ -870,7 +870,7 @@
       "n": 45,
       "session": 4,
       "title": "What is removing the stall worth?",
-      "text": "Four GPUs at an assumed 7.5 SAR an hour each What is removing the stall worth? 8.7 examples per second now: the throughput 0.96 SAR per 1,000 examples now 0.81 SAR per 1,000 after the fix: 15% less Eight GPUs with the same stall cost 1.09: scaling does not fix a stall.",
+      "text": "Four GPUs at an assumed 7.5 SAR an hour each What is removing the stall worth? 8.7 examples per second now: the throughput 0.96 SAR per 1,000 examples now 0.81 SAR per 1,000 after the fix: 15% less Eight GPUs with the same stall cost 1.38: scaling does not fix a stall.",
       "href": "../slides/day2.html#throughput-cost"
     },
     {
@@ -1428,7 +1428,7 @@
       "n": 21,
       "session": 2,
       "title": "Which traces do you train on?",
-      "text": "Checkpoint Which traces do you train on? A trace was accepted by the officer, but one call was to \"fees\" instead of \"fee\", which failed before the agent retried. Do you keep it for tuning? No: the student would learn the misspelt call too Yes: the officer accepted it Yes, after correcting the spelling by hand No: it was overturned",
+      "text": "Checkpoint Which traces do you train on? A trace was accepted by the officer, but one call was to \"fees\" instead of \"fee\", which failed before the agent retried. Do you keep it for tuning? No: the student would learn the misspelt call too Yes: the officer accepted it Yes, after correcting the spelling by hand, without running it again No: it was overturned",
       "href": "../slides/day4.html#check-traces"
     },
     {

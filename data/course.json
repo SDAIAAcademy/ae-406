@@ -1,10 +1,10 @@
 {
   "v": 1,
-  "engine": "1.1.1",
+  "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T01:40:56Z",
-    "version": "2027.3.0",
-    "commit": "7b338a5"
+    "at": "2026-12-20T10:31:41Z",
+    "version": "2027.3.1",
+    "commit": "3e05af6"
   },
   "lang": "en",
   "dir": "ltr",
@@ -15,7 +15,7 @@
   "course": {
     "id": "ae-406",
     "code": "AE-406",
-    "version": "2027.3.0",
+    "version": "2027.3.1",
     "title": "Post-Training Open Models on Domain Data",
     "tagline": "Post-train small open-weight models on domain data, and prove with paired evidence that the result beats prompting and retrieval without losing general ability, safety or Arabic quality",
     "description": "Participants post-train open-weight models on domain data and prove the result is worth serving. For a fictional coastal permits authority they turn synthetic bilingual permit records, an archive of unlabelled decision letters, officer edits and agent traces into training data. They continue pre-training on domain text, plan labelled data from learning curves, keep refusals without over-refusal, run sharded supervised tuning, preference optimisation and a short reinforcement learning loop with verifiable rewards, distil a teacher's token probabilities into a small student and tune on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. The course assumes supervised tuning, adapters, retrieval, distillation and leakage in outline; a one-slide refresher recalls them on Day 1.",

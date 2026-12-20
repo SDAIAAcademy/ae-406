@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.3.0"
+version: "2027.3.1"
 deck: "day2"
 day: 2
 language: "en"
@@ -490,7 +490,7 @@ Each GPU runs one process, called a rank here, and logs its own times.
 
 #### [day2#shares] Which part takes more time than it should?
 
-*Share of the slowest rank's time*
+*Share of the time, all four ranks together*
 
 | Item | Value |
 | --- | --- |
@@ -509,7 +509,7 @@ Median step 1.57 seconds; averaged over 300 steps.
 *Two patterns in the log*
 
 - **Every 8th step.** Data time jumps on all ranks. The loader runs out of prepared batches. The fix: more workers, or prefetching, which prepares batches in advance.
-- **Rank 3.** Communication share 0.28, against about 0.13 on the others. A slower link or a busy node. Every rank waits for it.
+- **Rank 3.** Communication takes 0.28 s a step, against 0.24 s on the others. A slower link or a busy node. Every rank waits for it.
 
 #### [day2#throughput-cost] What is removing the stall worth?
 
@@ -519,7 +519,7 @@ Median step 1.57 seconds; averaged over 300 steps.
 - **0.96** SAR per 1,000 examples now
 - **0.81** SAR per 1,000 after the fix: 15% less
 
-Eight GPUs with the same stall cost 1.09: scaling does not fix a stall.
+Eight GPUs with the same stall cost 1.38: scaling does not fix a stall.
 
 #### [day2#check-sharded] What do you fix first?
 

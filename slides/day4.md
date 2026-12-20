@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.3.0"
+version: "2027.3.1"
 deck: "day4"
 day: 4
 language: "en"
@@ -268,7 +268,7 @@ The runs on all traces copied the accepted plans' mistakes: the misspelt tool na
 
 - A. No: the student would learn the misspelt call too
 - B. Yes: the officer accepted it
-- C. Yes, after correcting the spelling by hand
+- C. Yes, after correcting the spelling by hand, without running it again
 - D. No: it was overturned
 
 #### [day4#lab-4-2] Trace tuning

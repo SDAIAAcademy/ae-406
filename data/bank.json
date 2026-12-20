@@ -6,7 +6,7 @@
     "code": "AE-406",
     "title": "Post-Training Open Models on Domain Data",
     "lang": "en",
-    "version": "2027.3.0"
+    "version": "2027.3.1"
   },
   "questions": [
     {
@@ -483,7 +483,7 @@
       "options": [
         "No: the student would learn the misspelt call too",
         "Yes: the officer accepted it",
-        "Yes, after correcting the spelling by hand",
+        "Yes, after correcting the spelling by hand, without running it again",
         "No: it was overturned"
       ],
       "correct": [
@@ -817,7 +817,7 @@
       "options": [
         "Keep them; more data is better",
         "Relabel or drop them, and record the rule change in the data card",
-        "Keep them and rely on preference tuning to correct the decision later",
+        "Keep them without a note, and rely on preference tuning to correct them later",
         "Move them to the evaluation set"
       ],
       "correct": [
@@ -1126,7 +1126,7 @@
       "prompt": "An agent trace was accepted by the officer, but one of its tool calls failed before the agent retried. Do you tune on it?",
       "options": [
         "Yes, the officer accepted the outcome",
-        "Yes, after fixing the call by hand",
+        "Yes, after fixing the call by hand, without running it again",
         "No, because it was overturned",
         "No, the student would learn the failed call too"
       ],

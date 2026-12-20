@@ -63,8 +63,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 15
     },
     {
@@ -99,8 +99,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 24
     },
     {
@@ -135,8 +135,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 36
     },
     {
@@ -160,8 +160,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "unit": "GB",
       "slide": 48
     },
@@ -197,8 +197,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 3
     },
     {
@@ -233,8 +233,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 15
     },
     {
@@ -269,8 +269,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 26
     },
     {
@@ -305,8 +305,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 38
     },
     {
@@ -341,8 +341,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 46
     },
     {
@@ -377,8 +377,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 3
     },
     {
@@ -414,8 +414,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 10
     },
     {
@@ -450,8 +450,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 18
     },
     {
@@ -486,8 +486,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 26
     },
     {
@@ -522,8 +522,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 34
     },
     {
@@ -558,8 +558,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 3
     },
     {
@@ -594,8 +594,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 14
     },
     {
@@ -605,7 +605,7 @@
       "options": [
         "No: the student would learn the misspelt call too",
         "Yes: the officer accepted it",
-        "Yes, after correcting the spelling by hand",
+        "Yes, after correcting the spelling by hand, without running it again",
         "No: it was overturned"
       ],
       "key": {
@@ -630,8 +630,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 21
     },
     {
@@ -666,8 +666,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 28
     },
     {
@@ -702,8 +702,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 36
     },
     {
@@ -738,8 +738,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 10
     },
     {
@@ -774,8 +774,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 13
     },
     {
@@ -810,8 +810,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 32
     },
     {
@@ -846,8 +846,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 14
     },
     {
@@ -882,8 +882,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 19
     },
     {
@@ -918,8 +918,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 19
     },
     {
@@ -954,8 +954,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 27
     },
     {
@@ -986,8 +986,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 35
     },
     {
@@ -997,7 +997,7 @@
       "options": [
         "Keep them; more data is better",
         "Relabel or drop them, and record the rule change in the data card",
-        "Keep them and rely on preference tuning to correct the decision later",
+        "Keep them without a note, and rely on preference tuning to correct them later",
         "Move them to the evaluation set"
       ],
       "key": {
@@ -1022,8 +1022,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 23
     },
     {
@@ -1058,8 +1058,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 39
     },
     {
@@ -1094,8 +1094,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 42
     },
     {
@@ -1130,8 +1130,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 44
     },
     {
@@ -1166,8 +1166,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 10
     },
     {
@@ -1202,8 +1202,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 18
     },
     {
@@ -1238,8 +1238,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 34
     },
     {
@@ -1274,8 +1274,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 26
     },
     {
@@ -1310,8 +1310,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 32
     },
     {
@@ -1346,8 +1346,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 5
     },
     {
@@ -1356,7 +1356,7 @@
       "prompt": "An agent trace was accepted by the officer, but one of its tool calls failed before the agent retried. Do you tune on it?",
       "options": [
         "Yes, the officer accepted the outcome",
-        "Yes, after fixing the call by hand",
+        "Yes, after fixing the call by hand, without running it again",
         "No, because it was overturned",
         "No, the student would learn the failed call too"
       ],
@@ -1382,8 +1382,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 21
     },
     {
@@ -1418,8 +1418,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 28
     },
     {
@@ -1454,8 +1454,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 27
     },
     {
@@ -1490,8 +1490,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 37
     },
     {
@@ -1526,8 +1526,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 37
     },
     {
@@ -1562,8 +1562,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 31
     },
     {
@@ -1598,8 +1598,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 36
     },
     {
@@ -1634,8 +1634,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 12
     },
     {
@@ -1670,8 +1670,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 13
     },
     {
@@ -1706,8 +1706,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 21
     },
     {
@@ -1742,8 +1742,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 31
     },
     {
@@ -1778,8 +1778,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 45
     },
     {
@@ -1815,8 +1815,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 13
     },
     {
@@ -1851,8 +1851,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 11
     },
     {
@@ -1888,8 +1888,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 22
     },
     {
@@ -1924,8 +1924,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 23
     },
     {
@@ -1960,8 +1960,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 45
     },
     {
@@ -1998,8 +1998,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 13
     },
     {
@@ -2034,8 +2034,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 29
     },
     {
@@ -2071,8 +2071,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 36
     },
     {
@@ -2109,8 +2109,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 35
     },
     {
@@ -2145,8 +2145,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 10
     },
     {
@@ -2181,8 +2181,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 18
     },
     {
@@ -2217,8 +2217,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 26
     },
     {
@@ -2253,8 +2253,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 32
     },
     {
@@ -2289,8 +2289,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 6
     },
     {
@@ -2325,8 +2325,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 13
     },
     {
@@ -2361,8 +2361,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 18
     },
     {
@@ -2397,8 +2397,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 26
     },
     {
@@ -2434,8 +2434,8 @@
       "liveContext": false,
       "basis": "best",
       "confidence": true,
-      "createdAt": 1797730856000,
-      "updatedAt": 1797730856000,
+      "createdAt": 1797762701000,
+      "updatedAt": 1797762701000,
       "slide": 32
     }
   ]

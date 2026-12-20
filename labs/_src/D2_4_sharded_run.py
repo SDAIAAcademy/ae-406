@@ -199,4 +199,4 @@ print(f"eight GPUs: {cost_per_1000(step_times(eight), gpus=8):.2f} SAR per thous
 # 3. Cost per thousand examples: it joins the training cost to the size of the data.
 # </details>
 #
-# **Carry forward.** The cost per thousand examples goes into the training-cost line of the decision memo (Lab 4.4).
+# **Carry forward.** The cost per thousand examples is the training-cost line of your decision memo.

@@ -159,8 +159,8 @@ E.check(scores["sum"]["plan success"] > scores["average"]["plan success"], "addi
 # %% [markdown]
 # ## ✱ Stretch · Weights
 #
-# Merge with `w × tv_rec + (1 - w) × tv_plan` for `w` in 0.25, 0.5, 0.75 (task arithmetic with weights) and trace
-# both scores.
+# Merge with `2 × (w × tv_rec + (1 - w) × tv_plan)` for `w` in 0.25, 0.5, 0.75 (task arithmetic with weights; at 0.5
+# it is the sum of step 3) and trace both scores.
 
 # %%
 # BEGIN SOLUTION

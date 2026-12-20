@@ -17,7 +17,7 @@
     </div>
     <div class="callout tip why"><b>Why.</b> Near-duplicates differ in small edits; 5-gram overlap finds them where exact matching does not.</div>
   </div>
-  <aside class="notes"><p>Answer: D. Ask who found both leaks among the 200 requests of Lab 1.3 (EV-0003 and EV-0117), and what threshold they used. The whole pool of 600 holds 12; Lab 4.1 removes them all before distilling.</p></aside>
+  <aside class="notes"><p>Answer: D. Ask who found both leaks among the 200 requests of Lab 1.3 (EV-0003 and EV-0117), and what threshold they used. At Lab 1.3's threshold of 0.9 the whole pool of 600 holds 13 (12 were planted). Before Lab 4.1's distillation a looser threshold, 0.8, removed 15.</p></aside>
 </section>
 
 <!-- Session 1 -->
@@ -153,7 +153,7 @@
     <tr class="frag" data-frag="b"><td>One GPU at 40% of 312 teraFLOP/s</td><td class="num">1.25e14 per second</td></tr>
     <tr class="hl frag" data-frag="c"><td>Time and cost per pass, at 7.5 SAR per GPU hour</td><td class="num">1 hour, 7.5 SAR</td></tr>
   </table>
-  <aside class="notes"><p>Ask for a guess: hours, days or weeks on one GPU? Press 1: the rule of 6. Press 2: what one GPU does. Press 3: one hour.</p><p>The rule of 6 operations per parameter per token (2 forward, 4 backward) is from Kaplan et al. (2020). 312 teraFLOP/s is the 16-bit peak of one data-centre GPU of the A100 class; 40% utilisation is a planning assumption. 4.5e17 / 1.25e14 = 3,600 seconds. Reading is cheap next to labelling: 50 million tokens is about 300,000 letters, which no team could label.</p></aside>
+  <aside class="notes"><p>Ask for a guess: hours, days or weeks on one GPU? Press 1: the rule of 6. Press 2: what one GPU does. Press 3: one hour.</p><p>The rule of 6 operations per parameter per token (2 forward, 4 backward) is from Kaplan et al. (2020). 312 teraFLOP/s is the 16-bit peak of one data-centre GPU of the A100 class; 40% utilisation is a planning assumption. 4.5e17 / 1.25e14 = 3,600 seconds. Reading is cheap next to labelling: at 65 tokens a letter, the average in this archive, 50 million tokens is about 770,000 letters, which no team could label.</p></aside>
 </section>
 
 <section class="slide" id="check-cpt" data-lo="LO3">
@@ -468,7 +468,7 @@ need = 10 ** ((target - a) / b)</code></pre>
 </section>
 
 <section class="slide" data-label="Share of a step" id="shares" data-lo="LO3">
-  <div class="kicker">Share of the slowest rank's time</div>
+  <div class="kicker">Share of the time, all four ranks together</div>
   <h2>Which part takes more time than it should?</h2>
   <div class="bars">
     <div class="row"><span>data</span><div class="bar c-navy frag" data-frag="a" style="--w:43%"></div><span class="val frag" data-frag="a">18%</span></div>
@@ -487,9 +487,9 @@ need = 10 ** ((target - a) / b)</code></pre>
   <h2>What causes each of these patterns?</h2>
   <div class="cols cols-2">
     <div class="card c-navy"><h4>Every 8th step</h4><p class="small mb0">Data time jumps on all ranks. <span class="frag">The loader runs out of prepared batches. The fix: more workers, or <dfn>prefetching</dfn>, which prepares batches in advance.</span></p></div>
-    <div class="card c-navy"><h4>Rank 3</h4><p class="small mb0">Communication share 0.28, against about 0.13 on the others. <span class="frag">A slower link or a busy node. Every rank waits for it.</span></p></div>
+    <div class="card c-navy"><h4>Rank 3</h4><p class="small mb0">Communication takes 0.28 s a step, against 0.24 s on the others. <span class="frag">A slower link or a busy node. Every rank waits for it.</span></p></div>
   </div>
-  <aside class="notes"><p>Ask about the left pattern: "why every eighth step, and not every step?" Press 1: the loader falls behind: its ready batches last for seven steps, and on the eighth all ranks wait. Ask what could slow one rank only. Press 2: one link or one node, and it slows everybody.</p><p>The period comes from the step times themselves (Lab 2.4 step 3); the slow rank from comparing per-rank shares. In a real run the next step is the cluster's own monitoring: link speed, other jobs on the node.</p></aside>
+  <aside class="notes"><p>Ask about the left pattern: "why every eighth step, and not every step?" Press 1: the loader falls behind: its ready batches last for seven steps, and on the eighth all ranks wait. Ask what could slow one rank only. Press 2: one link or one node, and it slows everybody.</p><p>The period comes from the step times themselves (Lab 2.4 step 3); the slow rank from comparing the mean communication time of each rank. In a real run the next step is the cluster's own monitoring: link speed, other jobs on the node.</p></aside>
 </section>
 
 <section class="slide" data-label="The fix" id="throughput-cost" data-lo="LO3">
@@ -500,8 +500,8 @@ need = 10 ** ((target - a) / b)</code></pre>
     <div class="stat"><div class="big">0.96</div><div class="lbl">SAR per 1,000 examples now</div></div>
     <div class="stat"><div class="big frag" data-frag="a">0.81</div><div class="lbl">SAR per 1,000 after the fix<span class="frag" data-frag="a">: 15% less</span></div></div>
   </div>
-  <p class="small mt frag" data-frag="b">Eight GPUs with the same stall cost 1.09: scaling does not fix a stall.</p>
-  <aside class="notes"><p>Ask for a guess at the third number. Press 1: 0.81. Ask: "what if we keep the stall and double the GPUs?" Press 2: each example costs more.</p><p>The price per GPU hour is an assumption stated in the lab; replace it with the Academy's own rate for the capstone hours. The ML platform lead owns that budget and asks for this number.</p></aside>
+  <p class="small mt frag" data-frag="b">Eight GPUs with the same stall cost 1.38: scaling does not fix a stall.</p>
+  <aside class="notes"><p>Ask for a guess at the third number. Press 1: 0.81. Ask: "what if we keep the stall and double the GPUs?" Press 2: each example costs more.</p><p>The 1.38 takes the assumptions of Lab 2.4's stretch (compute per rank halves, communication grows by a third) and keeps the stall. The stretch itself starts from the fixed log: 1.09, against 0.81 on four GPUs. The price per GPU hour is an assumption stated in the lab; replace it with the Academy's own rate for the capstone hours. The ML platform lead owns that budget and asks for this number.</p></aside>
 </section>
 
 <section class="slide" id="check-sharded" data-lo="LO3">
@@ -521,7 +521,7 @@ need = 10 ** ((target - a) / b)</code></pre>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">
-  <aside class="notes"><p>AI-tutor lab, no model needed. Typical problems: averaging step times over ranks (the step takes the slowest rank's time); a stall period found by eye instead of from the data. Expected: median step 1.567 s; period 8; rank 3 communication 0.284; 8.71 examples per second; 0.96 to 0.81 SAR per 1,000.</p></aside>
+  <aside class="notes"><p>AI-tutor lab, no model needed. Typical problems: averaging step times over ranks (the step takes the slowest rank's time); a stall period found by eye instead of from the data. Expected: median step 1.567 s; period 8; rank 3 communication 0.284 s; 8.71 examples per second; 0.96 to 0.81 SAR per 1,000.</p></aside>
 </section>
 
 <section class="slide" data-label="Day 2 recap" id="wrap-up">

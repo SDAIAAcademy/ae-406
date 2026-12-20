@@ -228,7 +228,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <div class="opts">
       <div class="opt" data-ok>No: the student would learn the misspelt call too</div>
       <div class="opt" data-why="The officer judged the record, not the path to it">Yes: the officer accepted it</div>
-      <div class="opt" data-why="Editing traces by hand makes the training data something the agent never did, without a check">Yes, after correcting the spelling by hand</div>
+      <div class="opt" data-why="Editing traces by hand makes the training data something the agent never did, without a check">Yes, after correcting the spelling by hand, without running it again</div>
       <div class="opt" data-why="Overturned is the officer's verdict; this trace was accepted">No: it was overturned</div>
     </div>
     <div class="callout tip why"><b>Why.</b> Tuning teaches the whole sequence; a failed call in it is taught as readily as the right ones.</div>
@@ -282,7 +282,7 @@ success = valid and res["record"] == item["gold"]</code></pre>
     <tr><td>Sum of the two task vectors</td><td class="num frag" data-frag="c">0.87</td><td class="num frag" data-frag="c">0.485</td></tr>
   </table>
   <p class="small mt-s frag" data-frag="d">Only the sum keeps plans, and it pays about 0.1 on records for them (0.87 against 0.99).</p>
-  <aside class="notes"><p>Read the two adapters first, then take a vote on the heading. Press 1: the average loses every plan. Press 2: so does TIES. Press 3: the sum keeps most of both. Press 4: its price.</p><p>Lab 4.3 in full mode on all 200 evaluation applications; quick mode uses every fourth. Both adapters are rank 16 on tiny-sft; the plan adapter was trained with records replayed so it keeps writing them. Averaging gives each task half its change: records, which the checkpoint mostly had, survive; plans, a new output format, need the whole change. TIES keeps a fifth of each vector's entries; on this small model each adapter is dense, and the plan task does not survive the trim. A method that wins in a paper is measured on your tasks before it is chosen. The weights stretch shows the plan skill is a threshold: three quarters of the record vector and a quarter of the plan vector keep records and lose plans.</p></aside>
+  <aside class="notes"><p>Read the two adapters first, then take a vote on the heading. Press 1: the average loses every plan. Press 2: so does TIES. Press 3: the sum keeps most of both. Press 4: its price.</p><p>Lab 4.3 in full mode on all 200 evaluation applications; quick mode uses every fourth. Both adapters are rank 16 on tiny-sft; the plan adapter was trained with records replayed so it keeps writing them. Averaging gives each task half its change: records, which the checkpoint mostly had, survive; plans, a new output format, need the whole change. TIES keeps a fifth of each vector's entries; on this small model each adapter is dense, and the plan task does not survive the trim. A method that wins in a paper is measured on your tasks before it is chosen. The weights stretch shows the plan skill is a threshold: at the same total strength as the sum, 1.5 times the record vector and 0.5 times the plan vector keep records and lose plans.</p></aside>
 </section>
 
 <section class="slide" data-label="The choice" id="merge-or-serve-two" data-lo="LO5">

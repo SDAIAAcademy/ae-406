@@ -216,5 +216,5 @@ print(len(stale), "records follow the old rule;", Counter(p["gold"]["decision"] 
 # 3. More steps or a larger model at 80/20, or 50/50 with the permit examples repeated: then measure both again.
 # </details>
 #
-# **Carry forward.** `artifacts/mixtures/` and `artifacts/data_card.md`. Lab 2.3 uses the provided m100 and m50
-# runs as its starting point.
+# **Carry forward.** `artifacts/mixtures/` and `artifacts/data_card.md`. Lab 2.3 uses its own provided
+# runs, with 0%, 3% and 10% of safety examples in the mixture.

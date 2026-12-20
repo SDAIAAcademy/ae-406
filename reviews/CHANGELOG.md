@@ -1,5 +1,16 @@
 # Changes
 
+## 2027.3.1 (2026-12-20)
+
+Corrections from a check of the course's figures against full runs of the labs. Slide ids, checkpoint keys and outcomes are unchanged, and no lab computes anything differently.
+
+- Corrected, Day 2: `stall-and-rank` gives rank 3's communication in seconds (0.28 s a step against 0.24 s), not as a share; `throughput-cost` gives 1.38 SAR for eight GPUs that keep the stall (1.09 is the price after the fix); `shares` says that its shares are over all four ranks, not the slowest one; the notes of `review-day1` count 13 near-copies of evaluation items in the pool at the lab's threshold (12 were planted); the notes of `cpt-cost` give about 770,000 letters for 50 million tokens, at this archive's 65 tokens a letter, not 300,000.
+- Corrected, Day 3 notes: in `hacked-samples` the other fields mostly stay right (all four in 0.825 of the late answers, 0.963 of the early ones); `grpo` says which standard deviation gives advantages of +1 and −1, and that the lab's loop gives +0.87 and −0.87.
+- Corrected, Day 4: the stretch of Lab 4.3 and the notes of `merge-table` state the factor of 2 that the solution uses.
+- Corrected, lab text: Lab 1.2 says which runs Lab 2.3 uses; Lab 2.4 no longer sends its cost to a memo in Lab 4.4; the answer key gives units and conditions for Labs 2.4 and 4.3, and the count of records with personal data.
+- Changed: one wrong option in `check-traces`, `q-dist-02` and `q-data-05` is worded so that it cannot be defended. The keys are unchanged.
+- The README's outcome table repeats the outcomes of course.json again.
+
 ## 2027.3.0 (2026-12-20)
 
 Revised to the pacing standard: one idea a slide, shown step by step, with the question asked before its answer. Slide ids, checkpoint keys, outcomes and measured figures are unchanged.

@@ -2,9 +2,9 @@
   "v": 1,
   "engine": "1.1.2",
   "build": {
-    "at": "2026-12-20T13:37:07Z",
-    "version": "2027.4.0",
-    "commit": "037aca3"
+    "at": "2026-12-22T12:44:48Z",
+    "version": "2027.5.0",
+    "commit": "1026e04"
   },
   "lang": "en",
   "dir": "ltr",
@@ -830,8 +830,17 @@
     },
     {
       "deck": "day2",
-      "id": "anatomy-of-a-step",
+      "id": "what-parallelism-splits",
       "n": 41,
+      "session": 4,
+      "title": "What does each kind of parallelism split?",
+      "text": "Many GPUs, one training run What does each kind of parallelism split? Parallelism Divided among the GPUs Data the batch; each GPU keeps a full copy Tensor the matrices inside each layer Pipeline the layers, in consecutive groups Sharded the batch, and the stored training state",
+      "href": "../slides/day2.html#what-parallelism-splits"
+    },
+    {
+      "deck": "day2",
+      "id": "anatomy-of-a-step",
+      "n": 42,
       "session": 4,
       "title": "A sharded step: data, forward, backward, communication, optimiser",
       "text": "One sharded step A sharded step: data, forward, backward, communication, optimiser Data load and collate → Forward gather shards, compute → Backward gather, compute → Communication combine and scatter gradients → Optimiser update own shard",
@@ -840,7 +849,7 @@
     {
       "deck": "day2",
       "id": "simulated-log",
-      "n": 42,
+      "n": 43,
       "session": 4,
       "title": "A simulated log of 300 steps on four GPUs",
       "text": "The log A simulated log of 300 steps on four GPUs Each GPU runs one process, called a rank here, and logs its own times. {\"step\": 2, \"rank\": 0, \"data_wait_s\": 0.075, \"forward_s\": 0.364, \"backward_s\": 0.788, \"comm_s\": 0.245, \"optimizer_s\": 0.052, \"tokens\": 16384, \"examples\": 16, \"peak_mem_gb\": 18.07, \"loss\": 1.6608} Simulated, and labelled so. The course has no multi-GPU run to log; the numbers follow the shape of real logs, with two faults planted to find.",
@@ -849,7 +858,7 @@
     {
       "deck": "day2",
       "id": "shares",
-      "n": 43,
+      "n": 44,
       "session": 4,
       "title": "Which part takes more time than it should?",
       "text": "Share of the time, all four ranks together Which part takes more time than it should? data 18% forward 21% backward 43% communication 14% optimiser 3% Median step 1.57 seconds; averaged over 300 steps. Data loading: it should overlap compute and take almost none.",
@@ -858,7 +867,7 @@
     {
       "deck": "day2",
       "id": "stall-and-rank",
-      "n": 44,
+      "n": 45,
       "session": 4,
       "title": "What causes each of these patterns?",
       "text": "Two patterns in the log What causes each of these patterns? Every 8th step Data time jumps on all ranks. The loader runs out of prepared batches. The fix: more workers, or prefetching, which prepares batches in advance. Rank 3 Communication takes 0.28 s a step, against 0.24 s on the others. A slower link or a busy node. Every rank waits for it.",
@@ -867,7 +876,7 @@
     {
       "deck": "day2",
       "id": "throughput-cost",
-      "n": 45,
+      "n": 46,
       "session": 4,
       "title": "What is removing the stall worth?",
       "text": "Four GPUs at an assumed 7.5 SAR an hour each What is removing the stall worth? 8.7 examples per second now: the throughput 0.96 SAR per 1,000 examples now 0.81 SAR per 1,000 after the fix: 15% less Eight GPUs with the same stall cost 1.38: scaling does not fix a stall.",
@@ -876,7 +885,7 @@
     {
       "deck": "day2",
       "id": "check-sharded",
-      "n": 46,
+      "n": 47,
       "session": 4,
       "title": "What do you fix first?",
       "text": "Checkpoint What do you fix first? A sharded run's log shows data loading at 18% of each step, with a jump every eighth step on every rank. What is the first change? Double the number of GPUs More data-loader workers with prefetching Move from ZeRO-2 to ZeRO-3 A smaller learning rate",
@@ -885,16 +894,16 @@
     {
       "deck": "day2",
       "id": "lab-2-4",
-      "n": 47,
+      "n": 48,
       "session": 4,
       "title": "Read a sharded run",
-      "text": "Lab 2.4 · 25 min Read a sharded run Read logs of a sharded multi-GPU run, find the throughput bottleneck and estimate cost per thousand examples Open in Colab Load the four-rank log 4 min Break a step into data, compute and communication 7 min Find the bottleneck and the slow rank 5 min Throughput and cost per thousand examples 6 min Estimate the gain of the fix 3 min ✱ Stretch: Recompute the cost on eight GPUs if communication time grows by a third",
+      "text": "Lab 2.4 · 25 min Read a sharded run Read logs of a sharded multi-GPU run, find the throughput bottleneck, estimate cost per thousand examples and add the training cost to the decision memo Open in Colab Load the four-rank log 4 min Break a step into data, compute and communication 6 min Find the bottleneck and the slow rank 5 min Throughput and cost per thousand examples 5 min Estimate the gain of the fix 2 min Add the training cost to the decision memo 3 min ✱ Stretch: Recompute the cost on eight GPUs if communication time grows by a third",
       "href": "../slides/day2.html#lab-2-4"
     },
     {
       "deck": "day2",
       "id": "wrap-up",
-      "n": 48,
+      "n": 49,
       "session": 4,
       "title": "Three things to keep",
       "text": "Day 2 · wrap-up Three things to keep Read, then test Reading may pay where the text is new and labels are few. Decide from a paired test repeated over seeds, not from perplexity. Re-warm the rate and replay general data. Measure before buying labels A learning curve by language says how many records, and which ones. Two safety floors Refuse what must be refused, answer what only looks sensitive, and read the whole answer. Choose the smallest safety share that meets both.",
@@ -903,7 +912,7 @@
     {
       "deck": "day2",
       "id": "next",
-      "n": 49,
+      "n": 50,
       "session": 4,
       "title": "Day 3: Preferences and rewards",
       "text": "Next Day 3: Preferences and rewards Officers' edits become training data, code becomes a reward, and a model learns to cheat a reward until you repair it.",

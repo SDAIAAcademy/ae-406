@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.4.0"
+version: "2027.5.0"
 deck: "day2"
 day: 2
 language: "en"
@@ -463,6 +463,17 @@ Read four provided adapters tuned with 0%, 3% and 10% safety examples, with and 
 
 Course map: Day 2 of 4, session 4 of 4
 
+#### [day2#what-parallelism-splits] What does each kind of parallelism split?
+
+*Many GPUs, one training run*
+
+| Parallelism | Divided among the GPUs |
+| --- | --- |
+| Data | the batch; each GPU keeps a full copy |
+| Tensor | the matrices inside each layer |
+| Pipeline | the layers, in consecutive groups |
+| Sharded | the batch, and the stored training state |
+
 #### [day2#anatomy-of-a-step] A sharded step: data, forward, backward, communication, optimiser
 
 *One sharded step*
@@ -536,15 +547,16 @@ Eight GPUs with the same stall cost 1.38: scaling does not fix a stall.
 
 Lab 2.4 · 25 min
 
-Read logs of a sharded multi-GPU run, find the throughput bottleneck and estimate cost per thousand examples
+Read logs of a sharded multi-GPU run, find the throughput bottleneck, estimate cost per thousand examples and add the training cost to the decision memo
 
 [Open in Colab](https://colab.research.google.com/github/SDAIAAcademy/ae-406/blob/main/labs/D2_4_sharded_run.ipynb)
 
 - [ ] Load the four-rank log (4 min)
-- [ ] Break a step into data, compute and communication (7 min)
+- [ ] Break a step into data, compute and communication (6 min)
 - [ ] Find the bottleneck and the slow rank (5 min)
-- [ ] Throughput and cost per thousand examples (6 min)
-- [ ] Estimate the gain of the fix (3 min)
+- [ ] Throughput and cost per thousand examples (5 min)
+- [ ] Estimate the gain of the fix (2 min)
+- [ ] Add the training cost to the decision memo (3 min)
 - [ ] ✱ Stretch: Recompute the cost on eight GPUs if communication time grows by a third
 
 #### [day2#wrap-up] Three things to keep

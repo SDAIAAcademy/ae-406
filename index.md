@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.4.0"
+version: "2027.5.0"
 language: "en"
 view: "trainee"
 source: "https://sdaiaacademy.github.io/ae-406/index.html"
@@ -197,6 +197,7 @@ A post-trained small model for one permits task or a public dataset, trained on 
 
 - [Rajbhandari et al. (2019). ZeRO: Memory Optimizations Toward Training Trillion Parameter Models](https://arxiv.org/abs/1910.02054)
 - [PyTorch documentation: FullyShardedDataParallel](https://docs.pytorch.org/docs/stable/fsdp.html)
+- [Hugging Face Transformers documentation: Parallelism methods](https://huggingface.co/docs/transformers/perf_train_gpu_many)
 - [DeepSpeed documentation: ZeRO](https://deepspeed.readthedocs.io/en/latest/zero3.html)
 - [Korthikanti et al. (2022). Reducing Activation Recomputation in Large Transformer Models](https://arxiv.org/abs/2205.05198)
 - [Kaplan et al. (2020). Scaling Laws for Neural Language Models](https://arxiv.org/abs/2001.08361)
@@ -225,4 +226,4 @@ A post-trained small model for one permits task or a public dataset, trained on 
 
 SDAIA Academy · AI Engineering Track · Post-Training Open Models on Domain Data
 
-Course version 2027.4.0 · engine 1.1.2 · built 2026-12-20 · commit 037aca3
+Course version 2027.5.0 · engine 1.1.2 · built 2026-12-22 · commit 1026e04

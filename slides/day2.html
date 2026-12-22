@@ -439,6 +439,19 @@ need = 10 ** ((target - a) / b)</code></pre>
 
 <section class="slide section" id="s4" data-auto="section" data-session="4"></section>
 
+<section class="slide" data-label="Four kinds" id="what-parallelism-splits" data-lo="LO3">
+  <div class="kicker">Many GPUs, one training run</div>
+  <h2>What does each kind of parallelism split?</h2>
+  <table class="t">
+    <tr><th>Parallelism</th><th>Divided among the GPUs</th></tr>
+    <tr><td>Data</td><td class="frag">the batch; each GPU keeps a full copy</td></tr>
+    <tr><td>Tensor</td><td class="frag">the matrices inside each layer</td></tr>
+    <tr><td>Pipeline</td><td class="frag">the layers, in consecutive groups</td></tr>
+    <tr><td>Sharded</td><td class="frag">the batch, and the stored training state</td></tr>
+  </table>
+  <aside class="notes"><p>Presses 1 to 4: ask, then show each row. Our log is the last kind. Large runs combine them. Source: Hugging Face, Parallelism methods.</p></aside>
+</section>
+
 <section class="slide" data-label="One step" id="anatomy-of-a-step" data-lo="LO3">
   <div class="kicker">One sharded step</div>
   <h2>A sharded step: data, forward, backward, communication, optimiser</h2>
@@ -521,7 +534,7 @@ need = 10 ** ((target - a) / b)</code></pre>
 </section>
 
 <section class="slide lab" id="lab-2-4" data-auto="lab" data-lab="2.4">
-  <aside class="notes"><p>AI-tutor lab, no model needed. Typical problems: averaging step times over ranks (the step takes the slowest rank's time); a stall period found by eye instead of from the data. Expected: median step 1.567 s; period 8; rank 3 communication 0.284 s; 8.71 examples per second; 0.96 to 0.81 SAR per 1,000.</p></aside>
+  <aside class="notes"><p>AI-tutor lab, no model needed. Typical problems: averaging step times over ranks (the step takes the slowest rank's time); a stall period found by eye instead of from the data. Expected: median step 1.567 s; period 8; rank 3 communication 0.284 s; 8.71 examples per second; 0.96 to 0.81 SAR per 1,000; one run about 23 SAR.</p></aside>
 </section>
 
 <section class="slide" data-label="Day 2 recap" id="wrap-up">

@@ -1,5 +1,12 @@
 # Changes
 
+## 2027.5.0 (2026-12-22)
+
+Two approved additions, so that the course holds what its page promises. No existing result, checkpoint or answer key changed.
+
+- Day 2, session 4: a new slide, `what-parallelism-splits`, says what data, tensor, pipeline and sharded parallelism divide among the GPUs. Its source, the Hugging Face page on parallelism methods, is in the source list.
+- Lab 2.4: a sixth step adds the training cost to the decision memo that Lab 1.1 began. A run of 28,800 examples costs about 23 SAR on the lab's cluster after the fix, and three seeds about 70 SAR. The lab stays at 25 minutes: steps 2, 4 and 5 are one minute shorter each.
+
 ## 2027.4.0 (2026-12-20)
 
 The course promises only what it has. No slide id, checkpoint key, outcome, lab or data file changed.

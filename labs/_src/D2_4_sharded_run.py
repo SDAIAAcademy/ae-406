@@ -11,7 +11,7 @@
 # The ML platform lead's team ran supervised tuning of the 1.5-billion-parameter candidate with full sharding over four
 # GPUs, and it is slower than the arithmetic promised. You read the per-rank log of 300 steps, split each step into
 # waiting for data, computing and communicating, find what holds the run back, and price a thousand training
-# examples before and after the fix.
+# examples before and after the fix. The last step puts the cost of a training run into the decision memo.
 #
 # **Reference state.** `data/sharded_run_log.jsonl`: one row per step and rank. **The log is simulated** by the
 # course's data generator from the shape of a real fully sharded run; the course has no multi-GPU machine. Nothing
@@ -19,10 +19,11 @@
 #
 # **Tasks**
 # - [ ] 1 · Load the four-rank log (4')
-# - [ ] 2 · Break a step into data, compute and communication (7')
+# - [ ] 2 · Break a step into data, compute and communication (6')
 # - [ ] 3 · Find the bottleneck and the slow rank (5')
-# - [ ] 4 · Throughput and cost per thousand examples (6')
-# - [ ] 5 · Estimate the gain of the fix (3')
+# - [ ] 4 · Throughput and cost per thousand examples (5')
+# - [ ] 5 · Estimate the gain of the fix (2')
+# - [ ] 6 · Add the training cost to the decision memo (3')
 # - [ ] ✱ Stretch · Recompute the cost on eight GPUs if communication time grows by a third
 
 # %%
@@ -85,7 +86,7 @@ plt.xlabel("step"); plt.ylabel("seconds"); plt.title("Step time, slowest rank")
 plt.tight_layout(); plt.show()
 
 # %% [markdown]
-# ## 2 · Where a step goes (7')
+# ## 2 · Where a step goes (6')
 #
 # ✏️ **Exercise** · Write `phase_shares(log)`: for each phase, its share of the total time summed over every row.
 
@@ -133,7 +134,7 @@ E.check(period == 8, "a stall every eighth step")
 # communication is smaller; check its network link after the loader.
 
 # %% [markdown]
-# ## 4 · Throughput and cost (6')
+# ## 4 · Throughput and cost (5')
 #
 # Each step trains 16 examples (four per rank) of 4,096 tokens per rank. The price of one GPU hour is a course
 # assumption, `E.ASSUMED["gpu_hour_sar"]`.
@@ -158,7 +159,7 @@ throughput = 16 * len(times) / sum(times.values())
 print(f"{throughput:.2f} examples per second | {cost_now:.2f} SAR per thousand examples")
 
 # %% [markdown]
-# ## 5 · The gain of the fix (3')
+# ## 5 · The gain of the fix (2')
 #
 # Pre-tokenise the data and give the loader workers: assume a spike step then waits as long as a normal step.
 
@@ -171,6 +172,39 @@ cost_fixed = cost_per_1000(fixed_times)
 # END SOLUTION
 print(f"after the fix: {cost_fixed:.2f} SAR per thousand examples ({(1 - cost_fixed / cost_now) * 100:.0f}% less)")
 E.check(cost_fixed < cost_now, "the fix lowers the cost")
+
+# %% [markdown]
+# ## 6 · The training cost in the decision memo (3')
+#
+# Lab 1.1 wrote the memo's first lines: the baseline, the gap, and the cost of serving. Now add the cost of
+# training. The largest run of Lab 2.2 (900 records) trained 1,800 steps of 16 examples. Price a run of that length
+# on this cluster after the fix.
+#
+# ✏️ **Exercise** · Fill `memo_training`: the examples one run trains on, the cost of one run in SAR, and the cost
+# of three runs with different seeds, because one run is not a result.
+
+# %%
+# BEGIN SOLUTION
+examples = 1_800 * 16
+one_run = examples / 1000 * cost_fixed
+memo_training = {
+    "training_examples": examples,
+    "one_run_sar": round(one_run, 2),
+    "three_seeds_sar": round(3 * one_run, 2),
+}
+# END SOLUTION
+for k, v in memo_training.items():
+    print(f"{k}: {v}")
+server_month = 24 * 30 * E.ASSUMED["cpu_server_hour_sar"]
+print(f"for comparison: 900 labels at 6 SAR = {900 * 6:,} SAR | serving = {server_month:.0f} SAR a month")
+E.check(memo_training["training_examples"] == 28_800, "1,800 steps of 16 examples")
+E.check(abs(memo_training["one_run_sar"] - 28.8 * cost_fixed) < 0.1, "one run is priced per thousand examples")
+E.write_jsonl(E.ARTIFACTS / "d2_4_memo.jsonl", [memo_training])
+
+# %% [markdown]
+# 🔍 The GPU hours are the smallest line of the memo: labels and serving cost far more. The figure is an estimate:
+# this log's examples are longer than permit records, which makes it high, and failed runs are not in it, which
+# makes it low.
 
 # %% [markdown]
 # ## ✱ Stretch · Eight GPUs
@@ -199,4 +233,4 @@ print(f"eight GPUs: {cost_per_1000(step_times(eight), gpus=8):.2f} SAR per thous
 # 3. Cost per thousand examples: it joins the training cost to the size of the data.
 # </details>
 #
-# **Carry forward.** The cost per thousand examples is the training-cost line of your decision memo.
+# **Carry forward.** `artifacts/d2_4_memo.jsonl`: the training cost, beside the lines of Lab 1.1 in your decision memo.

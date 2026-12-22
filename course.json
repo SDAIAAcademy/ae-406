@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-406",
   "code": "AE-406",
-  "version": "2027.4.0",
+  "version": "2027.5.0",
   "lang": "en",
   "title": {
     "en": "Post-Training Open Models on Domain Data",
@@ -409,7 +409,7 @@
             "id": "2.4",
             "title": "Read a sharded run",
             "minutes": 25,
-            "summary": "Read logs of a sharded multi-GPU run, find the throughput bottleneck and estimate cost per thousand examples",
+            "summary": "Read logs of a sharded multi-GPU run, find the throughput bottleneck, estimate cost per thousand examples and add the training cost to the decision memo",
             "href": "D2_4_sharded_run.ipynb",
             "steps": [
               {
@@ -418,7 +418,7 @@
               },
               {
                 "text": "Break a step into data, compute and communication",
-                "minutes": 7
+                "minutes": 6
               },
               {
                 "text": "Find the bottleneck and the slow rank",
@@ -426,10 +426,14 @@
               },
               {
                 "text": "Throughput and cost per thousand examples",
-                "minutes": 6
+                "minutes": 5
               },
               {
                 "text": "Estimate the gain of the fix",
+                "minutes": 2
+              },
+              {
+                "text": "Add the training cost to the decision memo",
                 "minutes": 3
               }
             ],
@@ -968,6 +972,10 @@
         {
           "title": "PyTorch documentation: FullyShardedDataParallel",
           "url": "https://docs.pytorch.org/docs/stable/fsdp.html"
+        },
+        {
+          "title": "Hugging Face Transformers documentation: Parallelism methods",
+          "url": "https://huggingface.co/docs/transformers/perf_train_gpu_many"
         },
         {
           "title": "DeepSpeed documentation: ZeRO",

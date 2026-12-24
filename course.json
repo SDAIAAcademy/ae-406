@@ -3,7 +3,7 @@
   "engine": "1",
   "id": "ae-406",
   "code": "AE-406",
-  "version": "2027.5.0",
+  "version": "2027.5.1",
   "lang": "en",
   "title": {
     "en": "Post-Training Open Models on Domain Data",
@@ -17,7 +17,7 @@
     "name": "AI Engineering",
     "level": "Expert"
   },
-  "audience": "Specialists. Engineers who have completed the level 300 core and the practicum, or can show equivalent work: an AI system they built, operated and defended in review.",
+  "audience": "Practitioners. Engineers who have completed the level 300 core and the practicum, or can show equivalent work: an AI system they built, operated and defended in review.",
   "prerequisites": [
     "AE-310 Model Adaptation: Fine-Tuning, Distillation and Small Models",
     "AE-303 Evaluation-Driven Development for Language Model Applications",

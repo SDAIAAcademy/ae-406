@@ -1,5 +1,11 @@
 # Changes
 
+## 2027.5.1 (2026-12-24)
+
+No slide, lab, data, outcome or question changed.
+
+- The audience line now opens with "Practitioners", the word the Academy uses for people who do, or are training to do, the hands-on work of a field. It said "Specialists". Who the course is for has not changed.
+
 ## 2027.5.0 (2026-12-22)
 
 Two approved additions, so that the course holds what its page promises. No existing result, checkpoint or answer changed; the answer key has the new step.

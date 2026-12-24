@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.5.1"
+version: "2027.5.2"
 deck: "capstone"
 day: 5
 language: "en"

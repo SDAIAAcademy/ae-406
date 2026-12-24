@@ -1,7 +1,7 @@
 ---
 course: "Post-Training Open Models on Domain Data"
 code: "AE-406"
-version: "2027.5.0"
+version: "2027.5.1"
 scope: "course"
 language: "en"
 view: "trainee"
@@ -14,7 +14,7 @@ Post-train small open-weight models on domain data, and prove with paired eviden
 
 Participants post-train open-weight models on domain data and prove the result is worth serving. For a fictional coastal permits authority they turn synthetic bilingual permit records, an archive of unlabelled decision letters, officer edits and agent traces into training data. They continue pre-training on domain text, plan labelled data from learning curves, keep refusals without over-refusal, run sharded supervised tuning, preference optimisation and a short reinforcement learning loop with verifiable rewards, distil a teacher's token probabilities into a small student and tune on filtered agent traces. Each model is compared with its base and a prompting and retrieval baseline, for task gains and for regressions in general ability, safety and Arabic quality. The course assumes supervised tuning, adapters, retrieval, distillation and leakage in outline; a one-slide refresher recalls them on Day 1.
 
-- **Audience:** Specialists. Engineers who have completed the level 300 core and the practicum, or can show equivalent work: an AI system they built, operated and defended in review.
+- **Audience:** Practitioners. Engineers who have completed the level 300 core and the practicum, or can show equivalent work: an AI system they built, operated and defended in review.
 - **Prerequisites:** AE-310 Model Adaptation: Fine-Tuning, Distillation and Small Models; AE-303 Evaluation-Driven Development for Language Model Applications; Writes and debugs a training loop in a deep-learning framework; Has tuned a model with adapters and evaluated it against its base; Setup: a laptop with uv, or Google Colab. On a laptop the labs run on the course's small models in labs/models; on a Colab GPU they can use a small open-weight model downloaded into the runtime. Run 00_setup_check before Day 1; see labs/README.md.
 - **Case study:** A coastal permits authority: The case organisation is a fictional coastal permits authority that issues bilingual permits for beach kiosks, coastal events, boat moorings, marine works and beach camping in eight zones, two of them protected. Its permit-decision drafting model must turn an application written in English, Modern Standard Arabic or Gulf dialect into a decision record: type, zone, days, fee and decision. Participants measure prompting and retrieval baselines, build tuning mixtures from 3,000 permit records, teacher outputs and general bilingual instructions, account for memory and sharding, tune fully and with adapters, turn 140 officer edits into preference pairs, run a verifiable-reward loop and repair its exploit, distil a teacher, tune on 300 filtered agent traces, merge task adapters, and evaluate every model against its base and the baseline on task, general, safety and dialect slices. All data is synthetic and generated with a fixed seed; the labs run on a laptop processor on the course's own small models, and on a free notebook GPU with a small open-weight model.
 
